@@ -46,6 +46,10 @@
     "tslib": "^2.9.1"
   },
   "overrides": {
+    "mocha": {
+      "glob": "^14.0.2",
+      "minimatch": "^11.0.1"
+    },
     "@angular/build": {
       "vite": "~8.3.3"
     },
