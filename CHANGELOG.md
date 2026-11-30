@@ -1,3 +1,5 @@
+## [4.7.2](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.7.1...v4.7.2) (2026-11-30)
+
 ## [4.7.1](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.7.0...v4.7.1) (2026-11-26)
 
 
