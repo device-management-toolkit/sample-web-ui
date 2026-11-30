@@ -63,7 +63,7 @@
     "@angular/compiler-cli": "~22.3.0",
     "@angular/localize": "~22.3.0",
     "@eslint/js": "^10.0.1",
-    "@vitest/coverage-v8": "^5.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "22.8.0",
     "cypress": "^16.4.0",
     "eslint": "^10.15.0",
