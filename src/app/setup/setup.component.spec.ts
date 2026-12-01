@@ -68,6 +68,36 @@ describe('SetupComponent', () => {
     expect(replaceLocation).toHaveBeenCalledWith('https://console.example.test:8181/login')
   })
 
+  it('asks for the setup token when the URL has no fragment and submits the typed token', () => {
+    window.history.replaceState(null, document.title, '/setup')
+    authService.completeFirstRunSetup.mockReturnValue(of({ status: 'configured' }))
+    const withoutToken = TestBed.createComponent(SetupComponent)
+    withoutToken.detectChanges()
+    const page = withoutToken.componentInstance
+
+    expect(page.setupTokenFromFragment()).toBe(false)
+    expect(withoutToken.nativeElement.querySelector('input[formControlName="setupToken"]')).not.toBeNull()
+
+    page.form.patchValue({
+      username: 'admin',
+      password: 'Strong-password-123!',
+      confirmPassword: 'Strong-password-123!'
+    })
+    page.submit()
+    expect(authService.completeFirstRunSetup).not.toHaveBeenCalled()
+    expect(page.form.controls.setupToken.hasError('required')).toBe(true)
+
+    page.form.controls.setupToken.setValue('typed-token')
+    page.submit()
+
+    expect(authService.completeFirstRunSetup).toHaveBeenCalledWith(
+      'typed-token',
+      'admin',
+      'Strong-password-123!',
+      'Strong-password-123!'
+    )
+  })
+
   it('does not submit invalid, weak, or mismatched credentials', () => {
     component.form.setValue({
       setupToken: 'setup-token',
@@ -114,7 +144,7 @@ describe('SetupComponent', () => {
     component.submit()
 
     expect(component.statusIsError()).toBe(true)
-    expect(component.statusMessage()).toContain('missing or expired')
+    expect(component.statusMessage()).toContain('invalid or expired')
   })
 
   it('shows confirmation mismatch feedback and clears it when the password matches', () => {
