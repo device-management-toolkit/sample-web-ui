@@ -2663,7 +2663,7 @@
   },
   "account.passwordChange.success": {
     "description": "Success message after changing the administrator password",
-    "value": "Your password was changed."
+    "value": "Password changed successfully. Please sign in with your new password."
   },
   "account.passwordChange.incorrectCurrent": {
     "description": "Error when the current administrator password is wrong",

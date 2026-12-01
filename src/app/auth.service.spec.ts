@@ -431,6 +431,12 @@ describe('AuthService', () => {
       expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'])
     })
 
+    it('should pass navigation state to the login page', () => {
+      service.logout({ passwordChanged: true })
+
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'], { state: { passwordChanged: true } })
+    })
+
     describe('enterprise', () => {
       beforeEach(() => {
         environment.cloud = false

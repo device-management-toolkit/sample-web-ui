@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  **********************************************************************/
 
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createSpyObj, type SpyObj } from '../../test-helpers'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { LoginComponent } from './login.component'
@@ -159,6 +159,25 @@ describe('LoginComponent', () => {
       } finally {
         environment.authDisabled = original
       }
+    })
+  })
+
+  describe('password change confirmation', () => {
+    afterEach(() => {
+      history.replaceState(null, '')
+    })
+
+    it('should not show the confirmation on a normal visit', () => {
+      expect(fixture.nativeElement.querySelector('.password-changed')).toBeNull()
+    })
+
+    it('should show the confirmation after logout from a password change', () => {
+      history.replaceState({ passwordChanged: true }, '')
+      const afterChange = TestBed.createComponent(LoginComponent)
+      afterChange.detectChanges()
+
+      expect(afterChange.componentInstance.passwordChanged).toBe(true)
+      expect(afterChange.nativeElement.querySelector('.password-changed')).not.toBeNull()
     })
   })
 })
