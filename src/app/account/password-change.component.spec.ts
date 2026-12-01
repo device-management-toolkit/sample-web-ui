@@ -109,6 +109,24 @@ describe('PasswordChangeComponent', () => {
     expect(authService.logout).not.toHaveBeenCalled()
   })
 
+  it('should clear a server error as soon as the user edits the form', () => {
+    authService.changePassword.mockReturnValue(throwError(() => ({ status: 401 })))
+    component.form.setValue({
+      currentPassword: 'Wrong-Password-1!',
+      newPassword: 'New-Password-123!',
+      confirmPassword: 'New-Password-123!'
+    })
+    component.submit()
+    fixture.detectChanges()
+    expect(fixture.nativeElement.textContent).toContain('account.passwordChange.incorrectCurrent.value')
+
+    component.form.controls.currentPassword.setValue('Old-Password-1!')
+    fixture.detectChanges()
+
+    expect(component.statusMessage()).toBe('')
+    expect(fixture.nativeElement.textContent).not.toContain('account.passwordChange.incorrectCurrent.value')
+  })
+
   it('should explain instead of showing the form when Console does not support password change', () => {
     authService.isPasswordChangeSupported.mockReturnValue(of(false))
     const unsupported = TestBed.createComponent(PasswordChangeComponent)
