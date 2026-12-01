@@ -75,9 +75,9 @@ export class PasswordChangeComponent {
       .subscribe({
         next: () => {
           this.statusIsError.set(false)
-          this.statusMessage.set(this.translate.instant('account.passwordChange.success.value'))
           this.form.reset()
-          this.authService.logout()
+          // The login page shows the confirmation; this page is left immediately.
+          this.authService.logout({ passwordChanged: true })
         },
         error: (error: { status?: number; error?: { error?: string } }) => {
           this.statusIsError.set(true)

@@ -76,6 +76,8 @@ export class LoginComponent {
   public errorMessage = ''
   public loginPassInputType = signal('password')
   public useOAuth = environment.useOAuth
+  // Set by AuthService.logout after a successful password change.
+  public readonly passwordChanged = history.state?.passwordChanged === true
 
   constructor() {
     if (environment.authDisabled) {

@@ -227,7 +227,7 @@ export class AuthService {
     return runtimeConfig.__CONSOLE_SETUP_API__ || ''
   }
 
-  logout(): void {
+  logout(state?: Record<string, unknown>): void {
     if (environment.authDisabled) {
       return
     }
@@ -246,7 +246,11 @@ export class AuthService {
       this.http.post(`${this.url}/logout`, {}).subscribe({ error: () => undefined })
     }
 
-    this.router.navigate(['/login'])
+    if (state) {
+      this.router.navigate(['/login'], { state })
+    } else {
+      this.router.navigate(['/login'])
+    }
   }
 
   getMPSVersion(): Observable<any> {

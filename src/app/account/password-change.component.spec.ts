@@ -74,7 +74,7 @@ describe('PasswordChangeComponent', () => {
 
     expect(authService.changePassword).toHaveBeenCalledWith('Old-Password-1!', 'New-Password-123!', 'New-Password-123!')
     expect(component.statusIsError()).toBe(false)
-    expect(authService.logout).toHaveBeenCalledOnce()
+    expect(authService.logout).toHaveBeenCalledExactlyOnceWith({ passwordChanged: true })
     expect(component.form.getRawValue()).toEqual({
       currentPassword: '',
       newPassword: '',
