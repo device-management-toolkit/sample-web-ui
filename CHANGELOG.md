@@ -1,3 +1,10 @@
+## [4.7.3](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.7.2...v4.7.3) (2026-12-01)
+
+
+### Reverts
+
+* device status synchronization ([#3692](https://github.com/device-management-toolkit/sample-web-ui/issues/3692)) ([#3738](https://github.com/device-management-toolkit/sample-web-ui/issues/3738)) ([ccdf7ab](https://github.com/device-management-toolkit/sample-web-ui/commit/ccdf7abb645df316c5998a034d9f265b6d71b904)), closes [#3735](https://github.com/device-management-toolkit/sample-web-ui/issues/3735) [#3333](https://github.com/device-management-toolkit/sample-web-ui/issues/3333)
+
 ## [4.7.2](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.7.1...v4.7.2) (2026-11-30)
 
 ## [4.7.1](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.7.0...v4.7.1) (2026-11-26)
