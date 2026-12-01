@@ -4,6 +4,7 @@
  **********************************************************************/
 
 import { Component, inject, signal } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { MatButton } from '@angular/material/button'
 import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card'
@@ -52,6 +53,13 @@ export class PasswordChangeComponent {
   constructor() {
     this.authService.isPasswordChangeSupported().subscribe((supported) => {
       this.supported.set(supported)
+    })
+    // A server error describes the last submit; drop it once the user edits the form.
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.statusIsError()) {
+        this.statusMessage.set('')
+        this.statusIsError.set(false)
+      }
     })
   }
 
