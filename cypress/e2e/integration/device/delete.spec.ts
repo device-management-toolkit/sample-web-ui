@@ -140,6 +140,14 @@ describeWhenNoAutoDelete('Test Device Deletion', () => {
     })
 
     // Verify the device no longer appears in the list
-    testDeviceRows().should('not.exist')
+    // Count matching rows instead of chaining from cy.get('mat-row'): once the last
+    // device is deleted the table has no mat-row at all, and cy.get would fail.
+    const deletedDeviceName = `${Cypress.expose('DEVICE')} (${TEST_DEVICE_NAME})`
+    cy.get('body').should(($body) => {
+      const remaining = $body
+        .find('mat-row')
+        .filter((_, row) => normalizeText(Cypress.$(row).find('mat-cell.mat-column-hostname').text()) === deletedDeviceName)
+      expect(remaining, 'rows of the deleted device').to.have.length(0)
+    })
   })
 })
