@@ -108,7 +108,7 @@ export class SetupComponent {
             error.status === 409 || error.error?.code === 'SETUP_ALREADY_COMPLETED'
               ? $localize`Setup is already complete. Sign in with your administrator credentials.`
               : error.status === 401 || error.error?.code === 'INVALID_SETUP_TOKEN'
-                ? $localize`The setup link is missing or expired. Restart Console to create a new link.`
+                ? $localize`The setup token is invalid or expired. Check the token printed in the Console terminal, or restart Console to get a new one.`
                 : $localize`Setup could not be completed. Check the credentials and try again.`
           )
           if (error.status === 409 || error.error?.code === 'SETUP_ALREADY_COMPLETED') {
