@@ -17,6 +17,22 @@ const autoAddDevice = Cypress.expose('AUTO_ADD_DEVICE') === true || Cypress.expo
 // so skip the manual deletion tests
 const describeWhenNoAutoDelete = autoAddDevice ? describe.skip : describeWhenNotCloud
 
+const TEST_DEVICE_NAME = 'Test Device'
+
+// Activation can register the same address as a second device, so match the
+// row of create.spec.ts by the exact "hostname (friendly name)" text of its
+// hostname cell. A substring match would also select names such as "Test Device Backup".
+const normalizeText = (text: string): string => text.replace(/\s+/g, ' ').trim()
+
+const testDeviceRows = (): Cypress.Chainable<JQuery<HTMLElement>> =>
+  cy
+    .get('mat-row')
+    .filter(
+      (_, row) =>
+        normalizeText(Cypress.$(row).find('mat-cell.mat-column-hostname').text()) ===
+        `${Cypress.expose('DEVICE')} (${TEST_DEVICE_NAME})`
+    )
+
 // ---------------------------- Test section ----------------------------
 
 describeWhenNoAutoDelete('Test Device Deletion', () => {
@@ -78,7 +94,16 @@ describeWhenNoAutoDelete('Test Device Deletion', () => {
 
   it('should delete the device created in create.spec.ts', () => {
     cy.goToPage('Devices')
-    cy.wait('@get-devices')
+    cy.wait('@get-devices').then(({ response }) => {
+      const devices = response?.body.data as { hostname: string; friendlyName: string; guid: string }[]
+      expect(devices, 'initial device list').to.be.an('array')
+      const matchingDevices = devices.filter(
+        (device) => device.hostname === Cypress.expose('DEVICE') && device.friendlyName === TEST_DEVICE_NAME
+      )
+      expect(matchingDevices, 'matching device').to.have.length(1)
+      expect(matchingDevices[0].guid, 'device GUID').to.be.a('string').and.have.length.greaterThan(0)
+      cy.wrap(matchingDevices[0].guid).as('device-guid')
+    })
     cy.wait('@get-tags')
 
     // Verify the device is present before deletion
@@ -92,17 +117,40 @@ describeWhenNoAutoDelete('Test Device Deletion', () => {
     }).as('get-devices-after-delete')
 
     // Click delete and confirm
-    cy.get('mat-cell').contains('delete').click()
+    testDeviceRows().should('have.length', 1).find('mat-cell').contains('delete').click()
     cy.get('button').contains('Yes').click()
 
     // Wait for delete and list refresh requests
     cy.wait('@delete-device').then((req) => {
       cy.wrap(req).its('response.statusCode').should('eq', httpCodes.NO_CONTENT)
+      cy.get<string>('@device-guid').then((deviceGuid) => {
+        expect(new URL(req.request.url).pathname.split('/').pop(), 'deleted device GUID').to.eq(deviceGuid)
+      })
     })
-    cy.wait('@get-devices-after-delete').its('response.statusCode').should('eq', httpCodes.SUCCESS)
+    cy.wait('@get-devices-after-delete').then(({ response }) => {
+      expect(response?.statusCode).to.eq(httpCodes.SUCCESS)
+      const devices = response?.body.data as { guid: string }[]
+      expect(devices, 'refreshed device list').to.be.an('array')
+      cy.get<string>('@device-guid').then((deviceGuid) => {
+        expect(
+          devices.map((device) => device.guid),
+          'refreshed device GUIDs'
+        ).not.to.include(deviceGuid)
+      })
+    })
 
     // Verify the device no longer appears in the list
-    cy.contains(Cypress.expose('DEVICE')).should('not.exist')
-    cy.contains('Test Device').should('not.exist')
+    // Count matching rows instead of chaining from cy.get('mat-row'): once the last
+    // device is deleted the table has no mat-row at all, and cy.get would fail.
+    const deletedDeviceName = `${Cypress.expose('DEVICE')} (${TEST_DEVICE_NAME})`
+    cy.get('body').should(($body) => {
+      const remaining = $body
+        .find('mat-row')
+        .filter(
+          (_, row) =>
+            normalizeText(Cypress.$(row).find('mat-cell.mat-column-hostname').text()) === deletedDeviceName
+        )
+      expect(remaining, 'rows of the deleted device').to.have.length(0)
+    })
   })
 })
