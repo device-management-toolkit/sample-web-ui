@@ -78,6 +78,24 @@ describe('AuthService', () => {
       return rebuilt
     }
 
+    it('should ignore a repeated logout while the login navigation is pending', async () => {
+      let finish!: (ok: boolean) => void
+      routerSpy.navigate.mockReturnValue(new Promise<boolean>((resolve) => (finish = resolve)))
+
+      service.logout({ passwordChanged: true })
+      service.logout()
+
+      expect(routerSpy.navigate).toHaveBeenCalledTimes(1)
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'], { state: { passwordChanged: true } })
+
+      finish(true)
+      await Promise.resolve()
+      await Promise.resolve()
+      service.logout()
+
+      expect(routerSpy.navigate).toHaveBeenCalledTimes(2)
+    })
+
     describe('enterprise', () => {
       beforeEach(() => {
         environment.cloud = false
