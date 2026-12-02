@@ -208,6 +208,43 @@ export class AuthService {
     return notice
   }
 
+  // Console injects the loopback setup API only while keyring first-run setup
+  // is pending. Without it (config backend, or keyring already configured)
+  // there is nothing to set up.
+  getSetupStatus(): Observable<{ setupRequired: boolean }> {
+    if (!this.setupAPIBase()) {
+      return of({ setupRequired: false })
+    }
+    return this.http.get<{ setupRequired: boolean }>(`${this.setupAPIBase()}/api/v1/auth/setup/status`, {
+      withCredentials: false
+    })
+  }
+
+  completeFirstRunSetup(
+    token: string,
+    username: string,
+    password: string,
+    confirmPassword: string
+  ): Observable<{ status: string }> {
+    return this.http.post<{ status: string }>(
+      `${this.setupAPIBase()}/api/v1/auth/setup`,
+      { token, username, password, confirmPassword },
+      { withCredentials: false, context: new HttpContext().set(HANDLE_AUTH_FORM_ERRORS, true) }
+    )
+  }
+
+  clearLocalSession(): void {
+    this.isLoggedIn = false
+    this.loggedInSubject$.next(false)
+    localStorage.removeItem(SESSION_FLAG)
+    localStorage.removeItem(TOKEN_KEY)
+  }
+
+  private setupAPIBase(): string {
+    const runtimeConfig = window as Window & { __CONSOLE_SETUP_API__?: string }
+    return runtimeConfig.__CONSOLE_SETUP_API__ || ''
+  }
+
   logout(options?: { passwordChanged?: boolean }): void {
     if (environment.authDisabled || this.logoutNavigationPending) {
       return

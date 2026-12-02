@@ -19,11 +19,12 @@ export const errorHandlingInterceptor: HttpInterceptorFn = (request, next) => {
   return next(request).pipe(
     catchError((error: any) => {
       if (error instanceof HttpErrorResponse) {
-        // Credential rejection is not session expiry.
+        // Credential rejection is not session expiry; auth forms also own their conflict messages.
         if (
           request.context.get(HANDLE_AUTH_FORM_ERRORS) &&
-          error.status === 401 &&
-          error.error?.error === 'invalid credentials'
+          (error.status === 409 ||
+            (error.status === 401 &&
+              (error.error?.error === 'invalid credentials' || error.error?.code === 'INVALID_SETUP_TOKEN')))
         ) {
           return throwError(() => error)
         }
