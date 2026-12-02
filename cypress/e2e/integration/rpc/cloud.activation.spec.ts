@@ -127,14 +127,7 @@ if (Cypress.expose('ISOLATE').charAt(0).toLowerCase() !== 'y') {
 
     context('Negative Activation Test', () => {
       if (isAdminControlModeProfile) {
-        it('Should NOT activate ACM when domain suffix is not registered in RPS', function () {
-          // RPS switches ACM profiles to client control mode on AMT 19 and newer, so it
-          // never runs the domain suffix check that this test expects to fail.
-          if (parseInt(amtVersion) >= 19) {
-            cy.log('Skipping: RPS activates ACM profiles in client control mode on AMT 19+, so no domain suffix check')
-            this.skip()
-          }
-
+        it('Should NOT activate ACM when domain suffix is not registered in RPS', () => {
           return cy.env(['AMT_PASSWORD']).then(({ AMT_PASSWORD }) => {
             // Confirm the negative activation starts from an unprovisioned device.
             cy.setup()
@@ -151,7 +144,9 @@ if (Cypress.expose('ISOLATE').charAt(0).toLowerCase() !== 'y') {
               const { combined } = buildOutput(result)
               cy.log(combined)
               expect(combined).to.contain(
-                'Specified AMT domain suffix: dontmatch.com does not match list of available AMT domain suffixes.'
+                // No final period: RPS builds this text with a period for AMT below 19 (Validator.ts)
+                // and without one for AMT 19 and newer (domainCertFailureMessage in activation.ts).
+                'Specified AMT domain suffix: dontmatch.com does not match list of available AMT domain suffixes'
               )
             })
             getAmtInfoWithRetry(infoCommand).then((info) => {
