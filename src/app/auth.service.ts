@@ -35,6 +35,7 @@ export class AuthService {
   )
 
   isLoggedIn = false
+  private logoutNavigationPending = false
   url = `${environment.mpsServer}/api/v1/authorize`
 
   constructor() {
@@ -191,7 +192,7 @@ export class AuthService {
   }
 
   logout(state?: Record<string, unknown>): void {
-    if (environment.authDisabled) {
+    if (environment.authDisabled || this.logoutNavigationPending) {
       return
     }
 
@@ -209,11 +210,12 @@ export class AuthService {
       this.http.post(`${this.url}/logout`, {}).subscribe({ error: () => undefined })
     }
 
-    if (state) {
-      this.router.navigate(['/login'], { state })
-    } else {
-      this.router.navigate(['/login'])
-    }
+    // A late 401 must not replace this navigation and lose its state.
+    this.logoutNavigationPending = true
+    const navigation = state ? this.router.navigate(['/login'], { state }) : this.router.navigate(['/login'])
+    void Promise.resolve(navigation).finally(() => {
+      this.logoutNavigationPending = false
+    })
   }
 
   getMPSVersion(): Observable<any> {
