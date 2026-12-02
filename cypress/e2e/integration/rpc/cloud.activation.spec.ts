@@ -127,7 +127,14 @@ if (Cypress.expose('ISOLATE').charAt(0).toLowerCase() !== 'y') {
 
     context('Negative Activation Test', () => {
       if (isAdminControlModeProfile) {
-        it('Should NOT activate ACM when domain suffix is not registered in RPS', () => {
+        it('Should NOT activate ACM when domain suffix is not registered in RPS', function () {
+          // RPS switches ACM profiles to client control mode on AMT 19 and newer, so it
+          // never runs the domain suffix check that this test expects to fail.
+          if (parseInt(amtVersion) >= 19) {
+            cy.log('Skipping: RPS activates ACM profiles in client control mode on AMT 19+, so no domain suffix check')
+            this.skip()
+          }
+
           return cy.env(['AMT_PASSWORD']).then(({ AMT_PASSWORD }) => {
             // Confirm the negative activation starts from an unprovisioned device.
             cy.setup()
