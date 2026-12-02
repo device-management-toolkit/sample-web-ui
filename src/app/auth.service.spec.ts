@@ -292,6 +292,23 @@ describe('AuthService', () => {
       expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'])
       expect(dialog.open).toHaveBeenCalledOnce()
     })
+
+    it.each([
+      { status: 409, code: 'SETUP_ALREADY_COMPLETED' },
+      { status: 401, code: 'INVALID_SETUP_TOKEN' }
+    ])('leaves setup error $code to the setup page', ({ status, code }) => {
+      let responseCode = ''
+      service.completeFirstRunSetup('token', 'admin', 'Password-123!', 'Password-123!').subscribe({
+        error: (error) => (responseCode = error.error.code)
+      })
+      const request = httpMock.expectOne('/api/v1/auth/setup')
+      expect(request.request.withCredentials).toBe(false)
+      request.flush({ code }, { status, statusText: 'Setup rejected' })
+
+      expect(responseCode).toBe(code)
+      expect(dialog.open).not.toHaveBeenCalled()
+      expect(service.isLoggedIn).toBe(true)
+    })
   })
 
   describe('isPasswordChangeSupported', () => {
@@ -384,6 +401,56 @@ describe('AuthService', () => {
 
       httpMock.expectNone(passwordUrl)
       expect(supported).toBe(false)
+    })
+  })
+
+  describe('first-run setup', () => {
+    it('reports no setup required without a request when Console injects no setup API', () => {
+      const runtimeConfig = window as Window & { __CONSOLE_SETUP_API__?: string }
+      const originalSetupApi = runtimeConfig.__CONSOLE_SETUP_API__
+      runtimeConfig.__CONSOLE_SETUP_API__ = ''
+      let required: boolean | undefined
+
+      service.getSetupStatus().subscribe((status) => (required = status.setupRequired))
+
+      httpMock.expectNone(() => true)
+      expect(required).toBe(false)
+      runtimeConfig.__CONSOLE_SETUP_API__ = originalSetupApi
+    })
+
+    it('asks the injected setup API for status', () => {
+      const runtimeConfig = window as Window & { __CONSOLE_SETUP_API__?: string }
+      const originalSetupApi = runtimeConfig.__CONSOLE_SETUP_API__
+      runtimeConfig.__CONSOLE_SETUP_API__ = 'https://localhost:40000'
+      let required: boolean | undefined
+
+      service.getSetupStatus().subscribe((status) => (required = status.setupRequired))
+
+      const req = httpMock.expectOne('https://localhost:40000/api/v1/auth/setup/status')
+      expect(req.request.withCredentials).toBe(false)
+      req.flush({ setupRequired: true })
+      expect(required).toBe(true)
+      runtimeConfig.__CONSOLE_SETUP_API__ = originalSetupApi
+    })
+
+    it('sends the one-time token and credentials in a request without cookies', () => {
+      const runtimeConfig = window as Window & { __CONSOLE_SETUP_API__?: string }
+      const originalSetupApi = runtimeConfig.__CONSOLE_SETUP_API__
+      runtimeConfig.__CONSOLE_SETUP_API__ = 'https://localhost:40000'
+
+      service.completeFirstRunSetup('one-time-token', 'admin', 'Password-123!', 'Password-123!').subscribe()
+
+      const req = httpMock.expectOne('https://localhost:40000/api/v1/auth/setup')
+      expect(req.request.method).toBe('POST')
+      expect(req.request.body).toEqual({
+        token: 'one-time-token',
+        username: 'admin',
+        password: 'Password-123!',
+        confirmPassword: 'Password-123!'
+      })
+      expect(req.request.withCredentials).toBe(false)
+      req.flush({ status: 'configured' })
+      runtimeConfig.__CONSOLE_SETUP_API__ = originalSetupApi
     })
   })
 
