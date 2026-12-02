@@ -8,11 +8,12 @@ import { createSpyObj, type SpyObj } from '../test-helpers'
 import { Component } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideHttpClient, withInterceptors } from '@angular/common/http'
+import { HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http'
 import { MatDialog } from '@angular/material/dialog'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { AuthService } from './auth.service'
 import { provideRouter, Router } from '@angular/router'
+import { firstValueFrom } from 'rxjs'
 import { environment } from '../environments/environment'
 import { MPSVersion, RPSVersion } from '../models/models'
 import { provideTranslateService } from '@ngx-translate/core'
@@ -292,23 +293,6 @@ describe('AuthService', () => {
       expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'])
       expect(dialog.open).toHaveBeenCalledOnce()
     })
-
-    it.each([
-      { status: 409, code: 'SETUP_ALREADY_COMPLETED' },
-      { status: 401, code: 'INVALID_SETUP_TOKEN' }
-    ])('leaves setup error $code to the setup page', ({ status, code }) => {
-      let responseCode = ''
-      service.completeFirstRunSetup('token', 'admin', 'Password-123!', 'Password-123!').subscribe({
-        error: (error) => (responseCode = error.error.code)
-      })
-      const request = httpMock.expectOne('/api/v1/auth/setup')
-      expect(request.request.withCredentials).toBe(false)
-      request.flush({ code }, { status, statusText: 'Setup rejected' })
-
-      expect(responseCode).toBe(code)
-      expect(dialog.open).not.toHaveBeenCalled()
-      expect(service.isLoggedIn).toBe(true)
-    })
   })
 
   describe('isPasswordChangeSupported', () => {
@@ -418,39 +402,63 @@ describe('AuthService', () => {
       runtimeConfig.__CONSOLE_SETUP_API__ = originalSetupApi
     })
 
-    it('asks the injected setup API for status', () => {
+    describe('with an injected setup API', () => {
       const runtimeConfig = window as Window & { __CONSOLE_SETUP_API__?: string }
       const originalSetupApi = runtimeConfig.__CONSOLE_SETUP_API__
-      runtimeConfig.__CONSOLE_SETUP_API__ = 'https://localhost:40000'
-      let required: boolean | undefined
 
-      service.getSetupStatus().subscribe((status) => (required = status.setupRequired))
-
-      const req = httpMock.expectOne('https://localhost:40000/api/v1/auth/setup/status')
-      expect(req.request.withCredentials).toBe(false)
-      req.flush({ setupRequired: true })
-      expect(required).toBe(true)
-      runtimeConfig.__CONSOLE_SETUP_API__ = originalSetupApi
-    })
-
-    it('sends the one-time token and credentials in a request without cookies', () => {
-      const runtimeConfig = window as Window & { __CONSOLE_SETUP_API__?: string }
-      const originalSetupApi = runtimeConfig.__CONSOLE_SETUP_API__
-      runtimeConfig.__CONSOLE_SETUP_API__ = 'https://localhost:40000'
-
-      service.completeFirstRunSetup('one-time-token', 'admin', 'Password-123!', 'Password-123!').subscribe()
-
-      const req = httpMock.expectOne('https://localhost:40000/api/v1/auth/setup')
-      expect(req.request.method).toBe('POST')
-      expect(req.request.body).toEqual({
-        token: 'one-time-token',
-        username: 'admin',
-        password: 'Password-123!',
-        confirmPassword: 'Password-123!'
+      beforeEach(() => {
+        runtimeConfig.__CONSOLE_SETUP_API__ = 'https://localhost:40000'
       })
-      expect(req.request.withCredentials).toBe(false)
-      req.flush({ status: 'configured' })
-      runtimeConfig.__CONSOLE_SETUP_API__ = originalSetupApi
+
+      afterEach(() => {
+        runtimeConfig.__CONSOLE_SETUP_API__ = originalSetupApi
+      })
+
+      it('asks the injected setup API for status without cookies', async () => {
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ setupRequired: true }))
+
+        const status = await firstValueFrom(service.getSetupStatus())
+
+        expect(status.setupRequired).toBe(true)
+        expect(fetchSpy).toHaveBeenCalledWith(
+          'https://localhost:40000/api/v1/auth/setup/status',
+          expect.objectContaining({ credentials: 'omit' })
+        )
+      })
+
+      it('sends the one-time token and credentials without cookies', async () => {
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ status: 'configured' }))
+
+        await firstValueFrom(service.completeFirstRunSetup('one-time-token', 'admin', 'Password-123!', 'Password-123!'))
+
+        const [url, init] = fetchSpy.mock.calls[0]
+        expect(url).toBe('https://localhost:40000/api/v1/auth/setup')
+        expect(init?.method).toBe('POST')
+        expect(init?.credentials).toBe('omit')
+        expect(JSON.parse(init?.body as string)).toEqual({
+          token: 'one-time-token',
+          username: 'admin',
+          password: 'Password-123!',
+          confirmPassword: 'Password-123!'
+        })
+      })
+
+      it.each([
+        { status: 409, code: 'SETUP_ALREADY_COMPLETED' },
+        { status: 401, code: 'INVALID_SETUP_TOKEN' }
+      ])('reports setup error $code to the setup page without logging out', async ({ status, code }) => {
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ code }, { status }))
+        service.isLoggedIn = true
+
+        const error = await firstValueFrom(
+          service.completeFirstRunSetup('token', 'admin', 'Password-123!', 'Password-123!')
+        ).catch((e: HttpErrorResponse) => e)
+
+        expect(error).toBeInstanceOf(HttpErrorResponse)
+        expect((error as HttpErrorResponse).status).toBe(status)
+        expect((error as HttpErrorResponse).error.code).toBe(code)
+        expect(service.isLoggedIn).toBe(true)
+      })
     })
   })
 

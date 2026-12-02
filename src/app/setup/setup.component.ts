@@ -104,6 +104,10 @@ export class SetupComponent {
         },
         error: (error: { status?: number; error?: { code?: string } }) => {
           this.statusIsError.set(true)
+          if (error.status === 401 || error.error?.code === 'INVALID_SETUP_TOKEN') {
+            // The fragment is already cleared, so let the user paste the right token.
+            this.setupTokenFromFragment.set(false)
+          }
           this.statusMessage.set(
             error.status === 409 || error.error?.code === 'SETUP_ALREADY_COMPLETED'
               ? $localize`Setup is already complete. Sign in with your administrator credentials.`

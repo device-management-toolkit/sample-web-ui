@@ -147,6 +147,23 @@ describe('SetupComponent', () => {
     expect(component.statusMessage()).toContain('invalid or expired')
   })
 
+  it('shows the token field again when a token from the URL is rejected', () => {
+    component.setupTokenFromFragment.set(true)
+    authService.completeFirstRunSetup.mockReturnValue(
+      throwError(() => ({ status: 401, error: { code: 'INVALID_SETUP_TOKEN' } }))
+    )
+    component.form.setValue({
+      setupToken: 'wrong-token',
+      username: 'admin',
+      password: 'Strong-password-123!',
+      confirmPassword: 'Strong-password-123!'
+    })
+
+    component.submit()
+
+    expect(component.setupTokenFromFragment()).toBe(false)
+  })
+
   it('shows confirmation mismatch feedback and clears it when the password matches', () => {
     component.form.setValue({
       setupToken: 'setup-token',
