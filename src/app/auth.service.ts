@@ -5,7 +5,7 @@
 
 import { HttpClient, HttpContext, HttpContextToken, HttpErrorResponse } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core'
-import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs'
+import { BehaviorSubject, combineLatest, from, Observable, of } from 'rxjs'
 import { catchError, filter, map, shareReplay } from 'rxjs/operators'
 import { environment } from '../environments/environment'
 import { Router } from '@angular/router'
@@ -215,9 +215,7 @@ export class AuthService {
     if (!this.setupAPIBase()) {
       return of({ setupRequired: false })
     }
-    return this.http.get<{ setupRequired: boolean }>(`${this.setupAPIBase()}/api/v1/auth/setup/status`, {
-      withCredentials: false
-    })
+    return this.setupRequest<{ setupRequired: boolean }>('/api/v1/auth/setup/status')
   }
 
   completeFirstRunSetup(
@@ -226,10 +224,26 @@ export class AuthService {
     password: string,
     confirmPassword: string
   ): Observable<{ status: string }> {
-    return this.http.post<{ status: string }>(
-      `${this.setupAPIBase()}/api/v1/auth/setup`,
-      { token, username, password, confirmPassword },
-      { withCredentials: false, context: new HttpContext().set(HANDLE_AUTH_FORM_ERRORS, true) }
+    return this.setupRequest<{ status: string }>('/api/v1/auth/setup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, username, password, confirmPassword })
+    })
+  }
+
+  // HttpClient cannot set `credentials: 'omit'` on XHR, so the setup calls use
+  // fetch to keep cookies off a same-origin request. Errors keep the
+  // HttpErrorResponse shape the setup page reads.
+  private setupRequest<T>(path: string, init: RequestInit = {}): Observable<T> {
+    const url = `${this.setupAPIBase()}${path}`
+    return from(
+      fetch(url, { ...init, credentials: 'omit' }).then(async (response) => {
+        const body = await response.json().catch(() => null)
+        if (!response.ok) {
+          throw new HttpErrorResponse({ error: body, status: response.status, statusText: response.statusText, url })
+        }
+        return body as T
+      })
     )
   }
 
