@@ -213,9 +213,10 @@ export class AuthService {
     // A late 401 must not replace this navigation and lose its state.
     this.logoutNavigationPending = true
     const navigation = state ? this.router.navigate(['/login'], { state }) : this.router.navigate(['/login'])
-    void Promise.resolve(navigation).finally(() => {
+    const reset = (): void => {
       this.logoutNavigationPending = false
-    })
+    }
+    navigation.then(reset, reset)
   }
 
   getMPSVersion(): Observable<any> {
