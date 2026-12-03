@@ -5,13 +5,14 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createSpyObj, type SpyObj } from '../test-helpers'
+import { Component } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http'
 import { MatDialog } from '@angular/material/dialog'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { AuthService } from './auth.service'
-import { Router } from '@angular/router'
+import { provideRouter, Router } from '@angular/router'
 import { firstValueFrom } from 'rxjs'
 import { environment } from '../environments/environment'
 import { MPSVersion, RPSVersion } from '../models/models'
@@ -33,6 +34,7 @@ describe('AuthService', () => {
     // leftover flag makes the suite fail intermittently.
     localStorage.clear()
     routerSpy = createSpyObj('Router', ['navigate'])
+    routerSpy.navigate.mockResolvedValue(true)
     environment.mpsServer = mockEnvironment.mpsServer
     environment.rpsServer = mockEnvironment.rpsServer
     TestBed.configureTestingModule({
@@ -78,24 +80,6 @@ describe('AuthService', () => {
       httpMock = TestBed.inject(HttpTestingController)
       return rebuilt
     }
-
-    it('should ignore a repeated logout while the login navigation is pending', async () => {
-      let finish!: (ok: boolean) => void
-      routerSpy.navigate.mockReturnValue(new Promise<boolean>((resolve) => (finish = resolve)))
-
-      service.logout({ passwordChanged: true })
-      service.logout()
-
-      expect(routerSpy.navigate).toHaveBeenCalledTimes(1)
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'], { state: { passwordChanged: true } })
-
-      finish(true)
-      await Promise.resolve()
-      await Promise.resolve()
-      service.logout()
-
-      expect(routerSpy.navigate).toHaveBeenCalledTimes(2)
-    })
 
     describe('enterprise', () => {
       beforeEach(() => {
@@ -463,6 +447,24 @@ describe('AuthService', () => {
       expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'], { state: { passwordChanged: true } })
     })
 
+    it('should ignore a repeated logout while the login navigation is pending', async () => {
+      let finish!: (ok: boolean) => void
+      routerSpy.navigate.mockReturnValue(new Promise<boolean>((resolve) => (finish = resolve)))
+
+      service.logout({ passwordChanged: true })
+      service.logout()
+
+      expect(routerSpy.navigate).toHaveBeenCalledTimes(1)
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'], { state: { passwordChanged: true } })
+
+      finish(true)
+      await Promise.resolve()
+      await Promise.resolve()
+      service.logout()
+
+      expect(routerSpy.navigate).toHaveBeenCalledTimes(2)
+    })
+
     describe('enterprise', () => {
       beforeEach(() => {
         environment.cloud = false
@@ -645,5 +647,32 @@ describe('AuthService', () => {
       expect(service.compareSemver('1.2.0', '1.1.5')).toBeGreaterThan(0)
       expect(service.compareSemver('1.0.0', '1.0.0')).toBe(0)
     })
+  })
+})
+
+@Component({ template: '' })
+class LoginStubComponent {}
+
+describe('AuthService logout with the real router', () => {
+  afterEach(() => localStorage.clear())
+
+  it('keeps the password-changed state when a late 401 logs out again', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideTranslateService(),
+        provideRouter([{ path: 'login', component: LoginStubComponent }]),
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
+    })
+    const service = TestBed.inject(AuthService)
+    const router = TestBed.inject(Router)
+
+    service.logout({ passwordChanged: true })
+    service.logout()
+    await vi.waitFor(() => expect(router.lastSuccessfulNavigation()).not.toBeNull())
+
+    expect(router.url).toBe('/login')
+    expect(router.lastSuccessfulNavigation()?.extras.state).toEqual({ passwordChanged: true })
   })
 })
