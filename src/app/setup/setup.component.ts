@@ -103,21 +103,25 @@ export class SetupComponent {
           window.location.replace(new URL('/login', signInBase).href)
         },
         error: (error: { status?: number; error?: { code?: string } }) => {
+          const code = error.error?.code
           this.statusIsError.set(true)
-          if (error.status === 401 || error.error?.code === 'INVALID_SETUP_TOKEN') {
-            // The fragment is already cleared, so let the user paste the right token.
-            this.setupTokenFromFragment.set(false)
-          }
-          this.statusMessage.set(
-            error.status === 409 || error.error?.code === 'SETUP_ALREADY_COMPLETED'
-              ? $localize`Setup is already complete. Sign in with your administrator credentials.`
-              : error.status === 401 || error.error?.code === 'INVALID_SETUP_TOKEN'
-                ? $localize`The setup token is invalid or expired. Check the token printed in the Console terminal, or restart Console to get a new one.`
-                : $localize`Setup could not be completed. Check the credentials and try again.`
-          )
-          if (error.status === 409 || error.error?.code === 'SETUP_ALREADY_COMPLETED') {
+          if (error.status === 409 || code === 'SETUP_ALREADY_COMPLETED') {
+            this.statusMessage.set($localize`Setup is already complete. Sign in with your administrator credentials.`)
             this.setupRequired.set(false)
             this.setupToken = ''
+          } else if (code === 'SETUP_TOKEN_EXPIRED') {
+            // A restart issues a new token on a new port, so this page cannot be reused.
+            this.statusMessage.set(
+              $localize`The setup token has expired. Restart Console and open the new setup URL it prints.`
+            )
+          } else if (error.status === 401 || code === 'INVALID_SETUP_TOKEN') {
+            // The fragment is already cleared, so let the user paste the right token.
+            this.setupTokenFromFragment.set(false)
+            this.statusMessage.set(
+              $localize`The setup token is not valid. Check the token printed in the Console terminal.`
+            )
+          } else {
+            this.statusMessage.set($localize`Setup could not be completed. Check the credentials and try again.`)
           }
         }
       })
