@@ -80,6 +80,16 @@
       'addDevice.allowSelfSignedCertificates.value' | translate
     }}</mat-checkbox>
 
+    @if (addFailure(); as reason) {
+      <div class="add-failure" role="alert" data-cy="addFailure">
+        <p class="mat-font-body-sm" data-cy="addFailureReason">{{ reason }}</p>
+        <p class="mat-font-body-sm">{{ 'addDevice.addAnywayWarning.value' | translate }}</p>
+        <button mat-stroked-button type="button" data-cy="addAnyway" (click)="addAnyway()">
+          {{ 'addDevice.addAnyway.value' | translate }}
+        </button>
+      </div>
+    }
+
     <button mat-raised-button type="submit">{{ 'common.submit.value' | translate }}</button>
   </form>
 </div>

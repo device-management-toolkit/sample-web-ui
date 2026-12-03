@@ -47,6 +47,9 @@ export interface DeviceInfo {
   features: string
   ipAddress: string
   discovered?: boolean
+  // Set by Console when the device was added while its AMT UUID could not be read,
+  // so guid is a placeholder until the lookup succeeds.
+  guidUnresolved?: boolean
   firstDiscovered?: Date
   lastSynced?: Date
   // Reported by rpc-go during discovery; console stores and returns them as-is.

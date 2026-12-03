@@ -279,6 +279,14 @@
     "description": "Notice shown when editing a CIRA device",
     "value": "This device connects through CIRA and was registered during activation. Only its tags can be edited here."
   },
+  "addDevice.addAnyway": {
+    "description": "Button that saves a device even though Console could not reach it",
+    "value": "Add anyway"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "You can still add it. Console will check the device again when you open it."
+  },
   "alarm.errorAdding": {
     "description": "Error for adding",
     "value": "Error adding Alarm Occurrences"
@@ -1574,6 +1582,22 @@
   "devices.table.connectionType": {
     "description": "Table column header for the connection type (CIRA or Direct)",
     "value": "Connection"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "Unverified"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "Console could not reach this device when it was added. It is verified when you open it."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "Device verified"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "This device is already registered under its own record. Delete this duplicate entry?"
   },
   "deviceToolbar.power.off": {
     "description": "Power tooltip for Off",
