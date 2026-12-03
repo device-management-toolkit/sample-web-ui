@@ -131,6 +131,10 @@
     "description": "TLS ご利用に関するご案内",
     "value": "TLSを使用してください"
   },
+  "addDevice.ciraReadOnly": {
+    "description": "Notice shown when editing a CIRA device",
+    "value": "このデバイスは CIRA 経由で接続し、アクティベーション時に登録されました。ここで編集できるのはタグのみです。"
+  },
   "alarm.errorAdding": {
     "description": "エラーの追加について",
     "value": "アラーム発生の追加に失敗しました"
@@ -1097,6 +1101,10 @@
     "description": "タグ用テーブル列ヘッダー",
     "value": "タグ"
   },
+  "devices.table.connectionType": {
+    "description": "Table column header for the connection type (CIRA or Direct)",
+    "value": "接続"
+  },
   "deviceToolbar.power.off": {
     "description": "電源オフのツールチップ",
     "value": "電源: オフ"
@@ -1678,6 +1686,26 @@
   "general.deviceInfoDescription": {
     "description": "Subtitle for the device information card on the General tab",
     "value": "デバイスが報告した詳細"
+  },
+  "general.connectionType": {
+    "description": "Label for how the device connects to Console (CIRA or Direct)",
+    "value": "接続タイプ"
+  },
+  "general.createdDate": {
+    "description": "Label for when the device was added to Console",
+    "value": "追加日時"
+  },
+  "general.deviceId": {
+    "description": "Label for the Console-generated device ID",
+    "value": "デバイス ID"
+  },
+  "general.lastUpdated": {
+    "description": "Label for when the device record was last edited",
+    "value": "最終更新"
+  },
+  "general.productType": {
+    "description": "Label for the product type recorded on the device",
+    "value": "製品タイプ"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "AMT Trusted DNS サフィックスのラベル",

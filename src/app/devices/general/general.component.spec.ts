@@ -49,6 +49,7 @@ describe('GeneralComponent', () => {
   beforeEach(() => {
     devicesServiceSpy = createSpyObj('DevicesService', [
       'getDevices',
+      'getDevice',
       'updateDevice',
       'getTags',
       'getPowerState',
@@ -92,7 +93,16 @@ describe('GeneralComponent', () => {
     devicesServiceSpy.featuresChanges.mockReturnValue(of(null))
     devicesServiceSpy.getGeneralSettings.mockReturnValue(of({}))
     devicesServiceSpy.getAMTVersion.mockReturnValue(of(['']))
-    devicesServiceSpy.getDeviceShared.mockReturnValue(of(managedDevice))
+    devicesServiceSpy.getDeviceShared.mockReturnValue(
+      of({
+        ...managedDevice,
+        id: 'record-id-1',
+        createdDate: '2026-05-26T12:00:00Z',
+        lastUpdated: '2026-06-19T09:30:00Z',
+        connectionType: 'CIRA',
+        productType: 'vPro'
+      } as Device)
+    )
     TestBed.configureTestingModule({
       imports: [GeneralComponent],
       providers: [
@@ -353,5 +363,17 @@ describe('GeneralComponent', () => {
       expect(failed.nativeElement.querySelector('[data-cy="deviceInfoCard"]')).toBeNull()
       expect(failed.componentInstance.isLoading()).toBe(false)
     })
+  })
+
+  it('reads connection and product type from the loaded device record', () => {
+    component.device.set({
+      ...managedDevice,
+      id: 'record-id-2',
+      connectionType: 'Direct',
+      deviceInfo: { fwSku: '16400' }
+    } as Device)
+
+    expect(component.connectionType()).toBe('Direct')
+    expect(component.productType()).toBe('ISM')
   })
 })

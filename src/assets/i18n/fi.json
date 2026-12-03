@@ -131,6 +131,10 @@
     "description": "Viesti TLS:n käytöstä",
     "value": "Käytä TLS:ää."
   },
+  "addDevice.ciraReadOnly": {
+    "description": "Notice shown when editing a CIRA device",
+    "value": "Tämä laite muodostaa yhteyden CIRA:n kautta ja se rekisteröitiin aktivoinnin aikana. Tässä voi muokata vain sen tunnisteita."
+  },
   "alarm.errorAdding": {
     "description": "Virhe lisätty",
     "value": "Virhe hälytystapahtumien lisäämisessä"
@@ -1101,6 +1105,10 @@
     "description": "Taulukon sarakkeen otsikko tunnisteille",
     "value": "Tunnisteet"
   },
+  "devices.table.connectionType": {
+    "description": "Table column header for the connection type (CIRA or Direct)",
+    "value": "Yhteys"
+  },
   "deviceToolbar.power.off": {
     "description": "Virtatilan vihjeteksti tilalle pois päältä",
     "value": "Virta: Pois päältä"
@@ -1682,6 +1690,26 @@
   "general.deviceInfoDescription": {
     "description": "Subtitle for the device information card on the General tab",
     "value": "Laitteen ilmoittamat tiedot"
+  },
+  "general.connectionType": {
+    "description": "Label for how the device connects to Console (CIRA or Direct)",
+    "value": "Yhteystyyppi"
+  },
+  "general.createdDate": {
+    "description": "Label for when the device was added to Console",
+    "value": "Lisätty"
+  },
+  "general.deviceId": {
+    "description": "Label for the Console-generated device ID",
+    "value": "Laitetunnus"
+  },
+  "general.lastUpdated": {
+    "description": "Label for when the device record was last edited",
+    "value": "Viimeksi päivitetty"
+  },
+  "general.productType": {
+    "description": "Label for the product type recorded on the device",
+    "value": "Tuotetyyppi"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "AMT Trusted DNS Suffix -merkki",
