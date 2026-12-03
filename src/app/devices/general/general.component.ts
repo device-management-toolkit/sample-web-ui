@@ -4,6 +4,7 @@
  **********************************************************************/
 
 import { Component, OnDestroy, OnInit, computed, inject, signal, input } from '@angular/core'
+import { DatePipe } from '@angular/common'
 import { MatCardModule } from '@angular/material/card'
 import { MatCheckboxModule } from '@angular/material/checkbox'
 import { MatSelectModule } from '@angular/material/select'
@@ -12,7 +13,8 @@ import { getSkuFromAmtVersion, skuLabel } from '../sku'
 import { DevicesService } from '../devices.service'
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { MatSnackBar } from '@angular/material/snack-bar'
-import { catchError, finalize, forkJoin, Subject, takeUntil, throwError } from 'rxjs'
+import { catchError, finalize, forkJoin, of, Subject, switchMap, takeUntil, throwError } from 'rxjs'
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop'
 import SnackbarDefaults from '../../shared/config/snackBarDefault'
 import { MatProgressBar } from '@angular/material/progress-bar'
 import { environment } from '../../../environments/environment'
@@ -20,6 +22,7 @@ import { MatTooltip } from '@angular/material/tooltip'
 import { MatIcon } from '@angular/material/icon'
 import { MatButton } from '@angular/material/button'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
+import { connectionTypeOf, productTypeOf } from '../../shared/device-connection'
 
 @Component({
   selector: 'app-general',
@@ -33,7 +36,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core'
     MatTooltip,
     TranslatePipe,
     MatIcon,
-    MatButton
+    MatButton,
+    DatePipe
   ],
   templateUrl: './general.component.html',
   styleUrl: './general.component.scss'
@@ -95,6 +99,10 @@ export class GeneralComponent implements OnInit, OnDestroy {
   public amtProvisioningMode = signal<string | null>(null)
   public cloudMode = environment.cloud
   public device: Device | null = null
+  // The device record as stored by Console (identity, timestamps, connection type).
+  public deviceRecord = signal<Device | null>(null)
+  public readonly connectionType = computed(() => connectionTypeOf(this.deviceRecord()))
+  public readonly productType = computed(() => productTypeOf(this.deviceRecord()))
   public userConsentValues = [
     'none',
     'kvm',
@@ -105,6 +113,21 @@ export class GeneralComponent implements OnInit, OnDestroy {
 
   private readonly destroy$ = new Subject<void>()
   private readonly pendingFeatureUpdates = signal(0)
+
+  constructor() {
+    // Follows the deviceId input: the detail page keeps this tab when the route
+    // moves to another device, so the record is fetched again and a slower
+    // answer for the previous device is dropped.
+    toObservable(this.deviceId)
+      .pipe(
+        switchMap((id) => {
+          this.deviceRecord.set(null)
+          return this.devicesService.getDevice(id).pipe(catchError(() => of(null)))
+        }),
+        takeUntilDestroyed()
+      )
+      .subscribe((device) => this.deviceRecord.set(device))
+  }
 
   ngOnInit(): void {
     forkJoin({
