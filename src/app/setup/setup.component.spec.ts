@@ -130,7 +130,7 @@ describe('SetupComponent', () => {
     expect(replaceLocation).not.toHaveBeenCalled()
   })
 
-  it('shows restart guidance for an invalid or expired setup token', () => {
+  it('asks for the terminal token when the setup token is not valid', () => {
     authService.completeFirstRunSetup.mockReturnValue(
       throwError(() => ({ status: 401, error: { code: 'INVALID_SETUP_TOKEN' } }))
     )
@@ -144,7 +144,26 @@ describe('SetupComponent', () => {
     component.submit()
 
     expect(component.statusIsError()).toBe(true)
-    expect(component.statusMessage()).toContain('invalid or expired')
+    expect(component.statusMessage()).toContain('not valid')
+  })
+
+  it('tells the user to restart Console when the setup token has expired', () => {
+    component.setupTokenFromFragment.set(true)
+    authService.completeFirstRunSetup.mockReturnValue(
+      throwError(() => ({ status: 401, error: { code: 'SETUP_TOKEN_EXPIRED' } }))
+    )
+    component.form.setValue({
+      setupToken: 'expired-token',
+      username: 'admin',
+      password: 'Strong-password-123!',
+      confirmPassword: 'Strong-password-123!'
+    })
+
+    component.submit()
+
+    expect(component.statusIsError()).toBe(true)
+    expect(component.statusMessage()).toContain('Restart Console')
+    expect(component.setupTokenFromFragment()).toBe(true)
   })
 
   it('shows the token field again when a token from the URL is rejected', () => {
