@@ -135,6 +135,26 @@
     "description": "Notice shown when editing a CIRA device",
     "value": "يتصل هذا الجهاز عبر CIRA وتم تسجيله أثناء التفعيل. يمكن تعديل علاماته فقط من هنا."
   },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "هذا الجهاز موجود بالفعل ضمن «مكتشَف». هل تريد نقله إلى «مُدار»؟"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "نقل إلى «مُدار»"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "جارٍ اختبار الاتصال بالجهاز…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "إضافة على أي حال"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "صحّح البيانات وأعد المحاولة، أو اختر «إضافة على أي حال» للتحقق لاحقًا."
+  },
   "alarm.errorAdding": {
     "description": "خطأ في الإضافة",
     "value": "خطأ في إضافة حالات الإنذار"
@@ -1112,6 +1132,26 @@
   "devices.table.connectionType": {
     "description": "Table column header for the connection type (CIRA or Direct)",
     "value": "الاتصال"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "لم يتم التحقق"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "تعذّر على Console الوصول إلى هذا الجهاز عند إضافته. يتم التحقق منه عند فتحه."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "تم التحقق من الجهاز"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "هذا الجهاز مسجَّل بالفعل في سجل خاص به. هل تريد حذف هذا الإدخال المكرر؟"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} مسجَّل بالفعل باسم {{existing}}. هل تريد حذف الإدخال المكرر {{duplicate}}؟"
   },
   "deviceToolbar.power.off": {
     "description": "تلميح الطاقة للحالة إيقاف",

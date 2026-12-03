@@ -80,6 +80,39 @@
       'addDevice.allowSelfSignedCertificates.value' | translate
     }}</mat-checkbox>
 
-    <button mat-raised-button type="submit">{{ 'common.submit.value' | translate }}</button>
+    @if (addFailure(); as reason) {
+      <div class="add-failure" role="alert" data-cy="addFailure">
+        <p class="mat-font-body-sm" data-cy="addFailureReason">{{ reason }}</p>
+        <p class="mat-font-body-sm">{{ 'addDevice.addAnywayWarning.value' | translate }}</p>
+      </div>
+    }
+
+    @if (discoveredGuid()) {
+      <div class="add-notice" role="alert" data-cy="alreadyDiscovered">
+        <p class="mat-font-body-sm">{{ 'addDevice.alreadyDiscovered.value' | translate }}</p>
+      </div>
+    }
+
+    @if (testingConnection()) {
+      <div class="add-testing" role="status" data-cy="testingConnection">
+        <p class="mat-font-body-sm">{{ 'addDevice.testingConnection.value' | translate }}</p>
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      </div>
+    }
+
+    <button
+      mat-raised-button
+      type="submit"
+      [disabled]="busy()"
+      [attr.data-cy]="discoveredGuid() ? 'moveToManaged' : addFailure() ? 'addAnyway' : 'submit'">
+      {{
+        (discoveredGuid()
+          ? 'addDevice.moveToManaged.value'
+          : addFailure()
+            ? 'addDevice.addAnyway.value'
+            : 'common.submit.value'
+        ) | translate
+      }}
+    </button>
   </form>
 </div>

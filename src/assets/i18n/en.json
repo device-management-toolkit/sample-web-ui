@@ -279,6 +279,26 @@
     "description": "Notice shown when editing a CIRA device",
     "value": "This device connects through CIRA and was registered during activation. Only its tags can be edited here."
   },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "This device is already in Discovered. Move it to Managed?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Move to Managed"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Testing connection to the device…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Add anyway"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Fix the details and retry, or select Add anyway to verify later."
+  },
   "alarm.errorAdding": {
     "description": "Error for adding",
     "value": "Error adding Alarm Occurrences"
@@ -1602,6 +1622,26 @@
   "devices.table.connectionType": {
     "description": "Table column header for the connection type (CIRA or Direct)",
     "value": "Connection"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "Unverified"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "Console could not reach this device when it was added. It is verified when you open it."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "Device verified"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "This device is already registered under its own record. Delete this duplicate entry?"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} is already registered as {{existing}}. Delete the duplicate entry {{duplicate}}?"
   },
   "deviceToolbar.power.off": {
     "description": "Power tooltip for Off",

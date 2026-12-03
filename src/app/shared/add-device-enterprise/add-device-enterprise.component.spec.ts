@@ -9,7 +9,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { AddDeviceEnterpriseComponent } from './add-device-enterprise.component'
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog'
 import { DevicesService } from '../../devices/devices.service'
-import { of, throwError } from 'rxjs'
+import { of, Subject, throwError } from 'rxjs'
 import { MatInputModule } from '@angular/material/input'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
@@ -274,9 +274,20 @@ describe('AddDeviceEnterpriseComponent when Console rejects the device', () => {
   let component: AddDeviceEnterpriseComponent
   let dialogCloseSpy: MockInstance
   let snackBarOpenSpy: MockInstance
+  let addDeviceSpy: MockInstance
+  const unreachable = {
+    hostname: '10.0.0.5',
+    friendlyName: 'Unreachable',
+    username: 'admin',
+    password: 'P@ssw0rd',
+    tenantId: '',
+    useTLS: true,
+    allowSelfSigned: true
+  }
 
   beforeEach(() => {
     const deviceService = createSpyObj('DevicesService', ['addDevice'])
+    addDeviceSpy = deviceService.addDevice
     deviceService.addDevice.mockReturnValue(
       throwError(() => ({ status: 400, error: { message: 'could not connect to 10.0.0.5 to read the AMT UUID' } }))
     )
@@ -300,23 +311,141 @@ describe('AddDeviceEnterpriseComponent when Console rejects the device', () => {
     fixture.detectChanges()
   })
 
-  it('shows the server message and keeps the dialog open', () => {
-    component.form.setValue({
-      hostname: '10.0.0.5',
-      friendlyName: 'Unreachable',
-      username: 'admin',
-      password: 'P@ssw0rd',
-      tenantId: '',
-      useTLS: true,
-      allowSelfSigned: true
-    })
+  it('shows the server message in the dialog and keeps it open', () => {
+    component.form.setValue(unreachable)
     component.submitForm()
 
-    expect(snackBarOpenSpy).toHaveBeenCalledWith(
-      'could not connect to 10.0.0.5 to read the AMT UUID',
-      expect.any(String),
-      expect.anything()
-    )
+    expect(component.addFailure()).toBe('could not connect to 10.0.0.5 to read the AMT UUID')
+    expect(snackBarOpenSpy).not.toHaveBeenCalled()
     expect(dialogCloseSpy).not.toHaveBeenCalled()
+  })
+
+  it('adds the device anyway when asked, with allowUnresolved', () => {
+    component.form.setValue(unreachable)
+    component.submitForm()
+    addDeviceSpy.mockReturnValue(of({ guid: 'placeholder' }))
+
+    component.addAnyway()
+
+    expect(addDeviceSpy).toHaveBeenLastCalledWith(expect.objectContaining({ hostname: '10.0.0.5' }), true)
+    expect(dialogCloseSpy).toHaveBeenCalledWith({ submitted: true })
+  })
+
+  it('adds the device anyway on a second submit of the same details', () => {
+    component.form.setValue(unreachable)
+    component.submitForm()
+    addDeviceSpy.mockReturnValue(of({ guid: 'placeholder' }))
+
+    component.submitForm()
+
+    expect(addDeviceSpy).toHaveBeenLastCalledWith(expect.objectContaining({ hostname: '10.0.0.5' }), true)
+    expect(dialogCloseSpy).toHaveBeenCalledWith({ submitted: true })
+  })
+
+  it('says it is testing the connection while Console looks the device up', () => {
+    const lookup = new Subject<never>()
+    addDeviceSpy.mockReturnValue(lookup)
+    component.form.setValue(unreachable)
+
+    component.submitForm()
+
+    expect(component.testingConnection()).toBe(true)
+    component.submitForm()
+    expect(addDeviceSpy).toHaveBeenCalledTimes(1)
+
+    lookup.error({ status: 400, error: { message: 'no answer' } })
+
+    expect(component.testingConnection()).toBe(false)
+    expect(component.addFailure()).toBe('no answer')
+  })
+
+  it('does not send Add anyway twice while the first request is in flight', () => {
+    component.form.setValue(unreachable)
+    component.submitForm()
+    const pending = new Subject<never>()
+    addDeviceSpy.mockReturnValue(pending)
+    addDeviceSpy.mockClear()
+
+    component.submitForm()
+    component.submitForm()
+
+    expect(component.busy()).toBe(true)
+    expect(addDeviceSpy).toHaveBeenCalledTimes(1)
+
+    pending.complete()
+
+    expect(component.busy()).toBe(false)
+  })
+
+  it('checks the device again when a field changes after a failed lookup', () => {
+    component.form.setValue(unreachable)
+    component.submitForm()
+
+    component.form.patchValue({ useTLS: !unreachable.useTLS })
+
+    expect(component.addFailure()).toBeNull()
+    component.submitForm()
+    expect(addDeviceSpy).toHaveBeenLastCalledWith(expect.objectContaining({ hostname: '10.0.0.5' }))
+  })
+
+  it('reports a failed add anyway and clears the offer', () => {
+    component.form.setValue(unreachable)
+    component.submitForm()
+    addDeviceSpy.mockReturnValue(throwError(() => ({ status: 500, error: { message: 'general error' } })))
+
+    component.addAnyway()
+
+    expect(component.addFailure()).toBeNull()
+    expect(snackBarOpenSpy).toHaveBeenCalledWith('general error', expect.any(String), expect.anything())
+    expect(dialogCloseSpy).not.toHaveBeenCalled()
+  })
+
+  it('offers to move a device that is already in Discovered, and does it on the next submit', () => {
+    addDeviceSpy.mockReturnValue(
+      throwError(() => ({ status: 409, error: { message: 'exists', guid: 'real-guid', discovered: true } }))
+    )
+    const editDeviceSpy = vi.fn().mockReturnValue(of({}))
+    ;(TestBed.inject(DevicesService) as unknown as { editDevice: unknown }).editDevice = editDeviceSpy
+    component.form.setValue(unreachable)
+    component.submitForm()
+
+    expect(component.discoveredGuid()).toBe('real-guid')
+    expect(snackBarOpenSpy).not.toHaveBeenCalled()
+
+    component.submitForm()
+
+    expect(editDeviceSpy).toHaveBeenCalledWith(expect.objectContaining({ guid: 'real-guid', password: 'P@ssw0rd' }))
+    expect(dialogCloseSpy).toHaveBeenCalledWith({ submitted: true })
+  })
+
+  it('does not send Move to Managed twice while the first request is in flight', () => {
+    addDeviceSpy.mockReturnValue(
+      throwError(() => ({ status: 409, error: { message: 'exists', guid: 'real-guid', discovered: true } }))
+    )
+    const pending = new Subject<never>()
+    const editDeviceSpy = vi.fn().mockReturnValue(pending)
+    ;(TestBed.inject(DevicesService) as unknown as { editDevice: unknown }).editDevice = editDeviceSpy
+    component.form.setValue(unreachable)
+    component.submitForm()
+
+    component.submitForm()
+    component.submitForm()
+
+    expect(component.busy()).toBe(true)
+    expect(editDeviceSpy).toHaveBeenCalledTimes(1)
+    expect(addDeviceSpy).toHaveBeenCalledTimes(1)
+
+    pending.complete()
+
+    expect(component.busy()).toBe(false)
+  })
+
+  it('does not offer add anyway for an error that is not a failed lookup', () => {
+    addDeviceSpy.mockReturnValue(throwError(() => ({ status: 409, error: { message: 'resource already exists' } })))
+    component.form.setValue(unreachable)
+    component.submitForm()
+
+    expect(component.addFailure()).toBeNull()
+    expect(snackBarOpenSpy).toHaveBeenCalledWith('resource already exists', expect.any(String), expect.anything())
   })
 })

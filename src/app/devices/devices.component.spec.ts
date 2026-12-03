@@ -12,6 +12,7 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { MatDialog } from '@angular/material/dialog'
 import { MatPaginatorHarness } from '@angular/material/paginator/testing'
+import { MatSnackBar } from '@angular/material/snack-bar'
 import { RouterTestingModule } from '@angular/router/testing'
 import { EMPTY, of, Subject, throwError } from 'rxjs'
 
@@ -38,6 +39,7 @@ describe('DevicesComponent', () => {
   let getTagsSpy: MockInstance
   let sendPowerActionSpy: MockInstance
   let sendDeactivateSpy: MockInstance
+  let resolveSpy: MockInstance
   let translate: TranslateService
   let directionality: Dir
   // Read when the table's highlight directive is created; the search highlight tests set a fake.
@@ -82,6 +84,7 @@ describe('DevicesComponent', () => {
       'bulkPowerAction',
       'sendDeactivate',
       'sendBulkDeactivate',
+      'resolveDeviceGUID',
       'getStats'
     ])
     devicesService.PowerStates.mockReturnValue({
@@ -108,6 +111,7 @@ describe('DevicesComponent', () => {
     )
     sendPowerActionSpy = devicesService.sendPowerAction.mockReturnValue(of({ Body: { ReturnValueStr: 'SUCCESS' } }))
     sendDeactivateSpy = devicesService.sendDeactivate.mockReturnValue(of({ status: 'SUCCESS' }))
+    resolveSpy = devicesService.resolveDeviceGUID.mockReturnValue(of(device01))
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes([{ path: 'devices', component: DevicesComponent }]),
@@ -1443,6 +1447,92 @@ describe('DevicesComponent', () => {
       await component.openDevice(device01)
       expect(navigateSpy).toHaveBeenCalledWith(['/devices/12324-4243-ewdsd'])
       expect(component.paneDevice()).toBeNull()
+      expect(resolveSpy).not.toHaveBeenCalled()
+    })
+
+    describe('a device added while Console could not reach it', () => {
+      let unresolved: Device
+
+      beforeEach(() => {
+        unresolved = { ...device01, deviceInfo: { ...device01.deviceInfo, guidUnresolved: true } } as Device
+        component.onTabChange(0)
+      })
+
+      it('asks Console for the real GUID and opens the device under it', async () => {
+        resolveSpy.mockReturnValue(of({ ...device01, guid: 'amt-uuid' }))
+        await component.openDevice(unresolved)
+        expect(resolveSpy).toHaveBeenCalledWith(device01.guid)
+        expect(navigateSpy).toHaveBeenCalledWith(['/devices/amt-uuid'])
+      })
+
+      it('opens the device as it is when it is still a placeholder', async () => {
+        resolveSpy.mockReturnValue(of(unresolved))
+        await component.openDevice(unresolved)
+        expect(navigateSpy).toHaveBeenCalledWith([`/devices/${device01.guid}`])
+      })
+
+      it('shows why the check failed and stays on the list', async () => {
+        const message = '10.0.0.5 could not be reached. Check the hostname and the network.'
+        resolveSpy.mockReturnValue(throwError(() => ({ status: 400, error: { message } })))
+        const snackSpy = vi.spyOn(TestBed.inject(MatSnackBar), 'open')
+
+        await component.openDevice(unresolved)
+
+        expect(snackSpy).toHaveBeenCalledWith(message, undefined, expect.anything())
+        expect(navigateSpy).not.toHaveBeenCalled()
+      })
+
+      it('opens the device as it is when the check itself fails', async () => {
+        resolveSpy.mockReturnValue(throwError(() => ({ status: 500 })))
+        await component.openDevice(unresolved)
+        expect(navigateSpy).toHaveBeenCalledWith([`/devices/${device01.guid}`])
+      })
+
+      it('offers to delete the entry when the device is already registered', async () => {
+        resolveSpy.mockReturnValue(throwError(() => ({ status: 409 })))
+        const dialogRefSpyObj = createSpyObj({ afterClosed: of(true), close: null })
+        const dialogSpy = vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue(dialogRefSpyObj)
+        sendDeactivateSpy.mockClear()
+
+        await component.openDevice(unresolved)
+
+        expect(dialogSpy).toHaveBeenCalled()
+        expect(sendDeactivateSpy).toHaveBeenCalledWith(device01.guid)
+        expect(navigateSpy).not.toHaveBeenCalled()
+      })
+
+      it('names both records when Console says which one the device already has', async () => {
+        const existing = { ...device01, guid: 'b002e188-57fb-6c79-f3b6-48210b8764b2', friendlyName: 'amt-21' }
+        component.devices.data = [existing]
+        resolveSpy.mockReturnValue(
+          throwError(() => ({
+            status: 409,
+            error: { message: 'this device is already registered as B002E188-57FB-6C79-F3B6-48210B8764B2' }
+          }))
+        )
+        const dialogRefSpyObj = createSpyObj({ afterClosed: of(false), close: null })
+        const dialogSpy = vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue(dialogRefSpyObj)
+
+        await component.openDevice({ ...unresolved, friendlyName: 'lab-pc', hostname: '10.0.0.5' })
+
+        expect(dialogSpy).toHaveBeenCalledWith(expect.anything(), {
+          data: {
+            message: 'devices.unresolved.duplicateOf',
+            params: { duplicate: 'lab-pc (10.0.0.5)', existing: `amt-21 (${existing.hostname})` }
+          }
+        })
+      })
+
+      it('keeps the entry when the user declines', async () => {
+        resolveSpy.mockReturnValue(throwError(() => ({ status: 409 })))
+        const dialogRefSpyObj = createSpyObj({ afterClosed: of(false), close: null })
+        vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue(dialogRefSpyObj)
+        sendDeactivateSpy.mockClear()
+
+        await component.openDevice(unresolved)
+
+        expect(sendDeactivateSpy).not.toHaveBeenCalled()
+      })
     })
 
     it('opens the pane instead of the device page for a discovered device', async () => {
