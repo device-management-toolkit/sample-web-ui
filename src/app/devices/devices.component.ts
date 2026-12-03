@@ -35,6 +35,7 @@ import { DeviceEditTagsComponent } from './edit-tags/edit-tags.component'
 import { caseInsensitiveCompare } from '../../utils'
 import { environment } from '../../environments/environment'
 import { AddDeviceEnterpriseComponent } from '../shared/add-device-enterprise/add-device-enterprise.component'
+import { connectionTypeOf, productTypeOf } from '../shared/device-connection'
 import { EmptyStateComponent } from '../shared/empty-state/empty-state.component'
 import { MatChipSet, MatChip } from '@angular/material/chips'
 import { MatCheckbox } from '@angular/material/checkbox'
@@ -66,7 +67,7 @@ import { MatDivider } from '@angular/material/divider'
 import { MatCard, MatCardContent } from '@angular/material/card'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { DiscoveredDevicePaneComponent } from './discovered-device-pane/discovered-device-pane.component'
-import { controlModeKey, deviceControlMode, deviceProductType } from './device-info-sections/device-info-sections'
+import { controlModeKey, deviceControlMode } from './device-info-sections/device-info-sections'
 import { adoptEligibility } from './adopt-eligibility'
 
 @Component({
@@ -241,7 +242,8 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
         ] : [
           'select',
           'hostname',
-          'productType'
+          'productType',
+          'connectionType'
         ]
     if (!this.isCloudMode && !this.isDiscoveredTab) {
       columns.push('controlMode')
@@ -577,7 +579,16 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.activeTab.set(0)
   }
 
-  readonly getProductType = deviceProductType
+  // Prefers the productType stored on the device record; falls back to the
+  // firmware SKU bits reported by the device.
+  getProductType(device: Device): string {
+    return productTypeOf(device)
+  }
+
+  getConnectionType(device: Device): string {
+    return connectionTypeOf(device)
+  }
+
   readonly getControlMode = deviceControlMode
   protected readonly controlModeKey = controlModeKey
 
