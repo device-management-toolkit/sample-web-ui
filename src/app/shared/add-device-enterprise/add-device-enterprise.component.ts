@@ -69,6 +69,9 @@ export class AddDeviceEnterpriseComponent {
   })
   public readonly separatorKeysCodes: number[] = [ENTER, COMMA]
   public tags = signal<string[]>([])
+  // Console's reason for rejecting an add because it could not read the AMT UUID.
+  // While set, the dialog shows it with the option to add the device anyway.
+  public readonly addFailure = signal<string | null>(null)
   // True when the dialog was opened with an existing device.
   public readonly isEdit: boolean
   // CIRA devices are registered by the activation flow, so only their tags can
@@ -122,12 +125,36 @@ export class AddDeviceEnterpriseComponent {
           error: (err) => this.showError(err)
         })
       } else {
+        this.addFailure.set(null)
         this.deviceService.addDevice(device).subscribe({
           next: () => this.dialog.close({ submitted: true }),
-          error: (err) => this.showError(err)
+          error: (err) => {
+            // 400 is how Console reports that it could not read the AMT UUID from the device.
+            // Keep the reason on screen and offer to add the device anyway.
+            if (err?.status === 400) {
+              this.addFailure.set(err?.error?.message || this.translate.instant('error.deviceNotResponding.value'))
+            } else {
+              this.showError(err)
+            }
+          }
         })
       }
     }
+  }
+
+  // Saves the device even though Console could not reach it. Console keeps it under a
+  // placeholder GUID and retries the AMT UUID lookup when the device is opened.
+  addAnyway(): void {
+    if (!this.form.valid) return
+    const device: Device = { ...this.form.getRawValue() }
+    device.tags = this.tags()
+    this.deviceService.addDevice(device, true).subscribe({
+      next: () => this.dialog.close({ submitted: true }),
+      error: (err) => {
+        this.addFailure.set(null)
+        this.showError(err)
+      }
+    })
   }
 
   // Console explains why an add or edit was rejected (for example, it could not

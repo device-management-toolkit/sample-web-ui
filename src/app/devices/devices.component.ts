@@ -521,7 +521,59 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.refreshPaneDevice(device.guid)
       return
     }
+    if (device.deviceInfo?.guidUnresolved) {
+      this.resolveThenOpen(device)
+      return
+    }
     await this.navigateTo(device.guid)
+  }
+
+  // The device was added while Console could not reach it, so its GUID is a placeholder.
+  // Ask Console to read the real AMT UUID before opening the device page.
+  private resolveThenOpen(device: Device): void {
+    this.isLoading.set(true)
+    this.devicesService
+      .resolveDeviceGUID(device.guid)
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: (resolved) => {
+          if (resolved.guid !== device.guid) {
+            this.snackBar.open(
+              this.translate.instant('devices.unresolved.resolved.value'),
+              undefined,
+              SnackbarDefaults.defaultSuccess
+            )
+          }
+          void this.navigateTo(resolved.guid)
+        },
+        error: (err) => {
+          // 409: the AMT UUID already has its own record, so this entry is a duplicate.
+          if (err?.status === 409) {
+            this.offerToDeleteDuplicate(device)
+            return
+          }
+          // 400: Console still could not read the AMT UUID. Say why and stay on the list: the
+          // device page could not reach the device either, and its own notice would hide the reason.
+          if (err?.status === 400 && err?.error?.message) {
+            this.snackBar.open(err.error.message, undefined, SnackbarDefaults.longError)
+            return
+          }
+          void this.navigateTo(device.guid)
+        }
+      })
+  }
+
+  private offerToDeleteDuplicate(device: Device): void {
+    this.dialog
+      .open(AreYouSureDialogComponent, { data: { message: 'devices.unresolved.duplicate' } })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result !== true) return
+        this.devicesService.sendDeactivate(device.guid).subscribe({
+          next: () => this.getDevices(),
+          error: (err) => console.error(err)
+        })
+      })
   }
 
   // rpc-go may have synced since the list was loaded, so fetch the latest copy while the
