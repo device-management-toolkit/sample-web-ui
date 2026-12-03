@@ -393,6 +393,16 @@ describe('AuthService', () => {
         )
       })
 
+      it('sends nothing until the setup request is subscribed', () => {
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ status: 'configured' }))
+
+        const request = service.completeFirstRunSetup('one-time-token', 'admin', 'Password-123!', 'Password-123!')
+        expect(fetchSpy).not.toHaveBeenCalled()
+
+        request.subscribe()
+        expect(fetchSpy).toHaveBeenCalledOnce()
+      })
+
       it('sends the one-time token and credentials without cookies', async () => {
         const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ status: 'configured' }))
 
