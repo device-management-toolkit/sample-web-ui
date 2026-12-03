@@ -5,7 +5,7 @@
 
 import { HttpClient, HttpContext, HttpContextToken, HttpErrorResponse } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core'
-import { BehaviorSubject, combineLatest, from, Observable, of } from 'rxjs'
+import { BehaviorSubject, combineLatest, defer, Observable, of } from 'rxjs'
 import { catchError, filter, map, shareReplay } from 'rxjs/operators'
 import { environment } from '../environments/environment'
 import { Router } from '@angular/router'
@@ -236,7 +236,8 @@ export class AuthService {
   // HttpErrorResponse shape the setup page reads.
   private setupRequest<T>(path: string, init: RequestInit = {}): Observable<T> {
     const url = `${this.setupAPIBase()}${path}`
-    return from(
+    // defer, like HttpClient, sends the request only on subscribe.
+    return defer(() =>
       fetch(url, { ...init, credentials: 'omit' }).then(async (response) => {
         const body = await response.json().catch(() => null)
         if (!response.ok) {
