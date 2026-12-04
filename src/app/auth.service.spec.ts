@@ -329,6 +329,39 @@ describe('AuthService', () => {
       expect(supported).toBe(expected)
     })
 
+    it.each([
+      { name: 'Console is rate limiting', body: { error: 'too many requests' }, status: 429 },
+      { name: 'a 400 has no string error', body: { message: 'bad request' }, status: 400 },
+      { name: 'a 400 is not JSON', body: '<html>Bad Request</html>', status: 400 }
+    ])('reports false when $name', ({ body, status }) => {
+      let supported: boolean | undefined
+      service.isPasswordChangeSupported().subscribe((value) => (supported = value))
+
+      httpMock.expectOne(passwordUrl).flush(body, { status, statusText: 'probe' })
+
+      expect(supported).toBe(false)
+    })
+
+    it('probes once per session and again after logout', () => {
+      const results: boolean[] = []
+      service.isPasswordChangeSupported().subscribe((value) => results.push(value))
+      const probeRejected = { error: 'current password, new password, and confirmation are required' }
+      httpMock.expectOne(passwordUrl).flush(probeRejected, { status: 400, statusText: 'Bad Request' })
+      service.isPasswordChangeSupported().subscribe((value) => results.push(value))
+      httpMock.expectNone(passwordUrl)
+      expect(results).toEqual([true, true])
+
+      service.logout()
+      service.isPasswordChangeSupported().subscribe((value) => results.push(value))
+      httpMock.expectOne(passwordUrl).flush('404 page not found', { status: 404, statusText: 'Not Found' })
+
+      expect(results).toEqual([
+        true,
+        true,
+        false
+      ])
+    })
+
     it('reports false when the embedded UI answers with index.html', () => {
       let supported: boolean | undefined
       service.isPasswordChangeSupported().subscribe((value) => (supported = value))
@@ -366,10 +399,18 @@ describe('AuthService', () => {
       expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'])
     })
 
-    it('should pass navigation state to the login page', () => {
+    it('should leave a one-shot password-changed notice for the login page', () => {
       service.logout({ passwordChanged: true })
 
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'], { state: { passwordChanged: true } })
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'])
+      expect(service.consumePasswordChangedNotice()).toBe(true)
+      expect(service.consumePasswordChangedNotice()).toBe(false)
+    })
+
+    it('should not leave a password-changed notice after a plain logout', () => {
+      service.logout()
+
+      expect(service.consumePasswordChangedNotice()).toBe(false)
     })
 
     it('should ignore a repeated logout while the login navigation is pending', async () => {
@@ -380,7 +421,7 @@ describe('AuthService', () => {
       service.logout()
 
       expect(routerSpy.navigate).toHaveBeenCalledTimes(1)
-      expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'], { state: { passwordChanged: true } })
+      expect(service.consumePasswordChangedNotice()).toBe(true)
 
       finish(true)
       await Promise.resolve()
@@ -581,7 +622,7 @@ class LoginStubComponent {}
 describe('AuthService logout with the real router', () => {
   afterEach(() => localStorage.clear())
 
-  it('keeps the password-changed state when a late 401 logs out again', async () => {
+  it('keeps the password-changed notice when a late 401 logs out again', async () => {
     TestBed.configureTestingModule({
       providers: [
         provideTranslateService(),
@@ -598,6 +639,6 @@ describe('AuthService logout with the real router', () => {
     await vi.waitFor(() => expect(router.lastSuccessfulNavigation()).not.toBeNull())
 
     expect(router.url).toBe('/login')
-    expect(router.lastSuccessfulNavigation()?.extras.state).toEqual({ passwordChanged: true })
+    expect(service.consumePasswordChangedNotice()).toBe(true)
   })
 })
