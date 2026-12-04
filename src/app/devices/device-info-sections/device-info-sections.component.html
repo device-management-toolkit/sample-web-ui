@@ -1,13 +1,36 @@
 <!-- Material components and the app's flex/typography classes only, laid out like the General
      tab's AMT Summary card: label on the left, value on the right. -->
-@for (section of sections(); track section.title; let i = $index) {
-  <section [attr.aria-labelledby]="idPrefix() + '-' + i">
-    <mat-divider />
-    <h3 class="mat-font-title-md" [id]="idPrefix() + '-' + i">
-      {{ section.title | translate: section.titleParams }}
-    </h3>
-    <ng-container *ngTemplateOutlet="sectionBody; context: { $implicit: section }" />
-  </section>
+@if (cards()) {
+  <!-- Two cards to a row, matching the AMT Summary and AMT Enabled Features cards above. -->
+  @for (pair of sectionPairs(); track pair[0].title; let row = $index) {
+    <div class="flex-1 flex-row">
+      @for (section of pair; track section.title; let col = $index) {
+        <mat-card class="flex flex-50 gap-12" [attr.aria-labelledby]="idPrefix() + '-' + (row * 2 + col)">
+          <mat-card-header>
+            <mat-card-title [id]="idPrefix() + '-' + (row * 2 + col)">
+              {{ section.title | translate: section.titleParams }}
+            </mat-card-title>
+            @if (row === 0 && col === 0 && subtitle()) {
+              <mat-card-subtitle>{{ subtitle() }}</mat-card-subtitle>
+            }
+          </mat-card-header>
+          <mat-card-content>
+            <ng-container *ngTemplateOutlet="sectionBody; context: { $implicit: section }" />
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  }
+} @else {
+  @for (section of sections(); track section.title; let i = $index) {
+    <section [attr.aria-labelledby]="idPrefix() + '-' + i">
+      <mat-divider />
+      <h3 class="mat-font-title-md" [id]="idPrefix() + '-' + i">
+        {{ section.title | translate: section.titleParams }}
+      </h3>
+      <ng-container *ngTemplateOutlet="sectionBody; context: { $implicit: section }" />
+    </section>
+  }
 }
 
 <ng-template #sectionBody let-section>
