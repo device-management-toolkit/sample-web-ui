@@ -10,6 +10,7 @@ import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle } fr
 import { MatCard, MatCardContent, MatCardHeader, MatCardSubtitle, MatCardTitle } from '@angular/material/card'
 import { TranslatePipe } from '@ngx-translate/core'
 import { PaneLabel, PaneSection, PaneValue } from './device-info-sections'
+import { normalizeSearchTerm } from '../device-search'
 
 /**
  * Renders the device details rpc-go reported (see buildDeviceInfoSections), so the
@@ -46,6 +47,21 @@ export class DeviceInfoSectionsComponent {
     const pairs: PaneSection[][] = []
     for (let i = 0; i < sections.length; i += 2) pairs.push(sections.slice(i, i + 2))
     return pairs
+  })
+  // The page's search term, so a matching certificate hash opens its panel. The highlight
+  // itself is painted by an appHighlight ancestor over the appHighlightTarget values here.
+  public readonly searchTerm = input('')
+
+  // Titles of sections whose certificate hashes match the search, so their panel opens. Same rule as
+  // the highlight (trimmed, case-insensitive substring), so an opened panel always shows a highlight.
+  public readonly matchingHashSections = computed(() => {
+    const needle = normalizeSearchTerm(this.searchTerm())
+    if (!needle) return new Set<string>()
+    return new Set(
+      this.sections()
+        .filter((section) => section.certHashes?.some((hash) => hash.toLowerCase().includes(needle)))
+        .map((section) => section.title)
+    )
   })
 
   isFlag(value: PaneValue): value is boolean {

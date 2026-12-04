@@ -989,6 +989,14 @@
     "description": "Erreur : échec des actions d'alimentation",
     "value": "Échec de l'action d'alimentation"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "Champs correspondants"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "Recherche d'autres appareils…"
+  },
   "devices.filter.searchHint": {
     "description": "Texte d'aide sous le champ de recherche des appareils",
     "value": "Saisissez du texte pour filtrer la page actuelle"

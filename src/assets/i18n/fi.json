@@ -985,6 +985,14 @@
     "description": "Virhe epäonnistui virranhallintatoiminnot",
     "value": "Toiminto epäonnistui"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "Täsmäävät kentät"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "Haetaan lisää laitteita…"
+  },
   "devices.filter.searchHint": {
     "description": "Vihje teksti laitteiden hakukentän alla",
     "value": "Kirjoita teksti suodattaaksesi nykyisen sivun"

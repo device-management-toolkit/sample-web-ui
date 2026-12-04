@@ -1459,6 +1459,14 @@
     "description": "Error failed power actions",
     "value": "Power action failed"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "Matched fields"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "Searching more devices…"
+  },
   "devices.filter.searchHint": {
     "description": "Hint text under devices search input",
     "value": "Enter text to filter current page"

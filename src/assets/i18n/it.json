@@ -981,6 +981,14 @@
     "description": "Errore nelle azioni di alimentazione",
     "value": "Azione di alimentazione non riuscita"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "Campi corrispondenti"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "Ricerca di altri dispositivi…"
+  },
   "devices.filter.searchHint": {
     "description": "Testo suggerimento sotto il campo di ricerca dei dispositivi",
     "value": "Inserire il testo per filtrare la pagina corrente"

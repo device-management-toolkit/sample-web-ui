@@ -989,6 +989,14 @@
     "description": "فشل إجراءات الطاقة بسبب خطأ",
     "value": "فشل إجراء الطاقة"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "الحقول المطابقة"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "جارٍ البحث في مزيد من الأجهزة…"
+  },
   "devices.filter.searchHint": {
     "description": "نص تلميح أسفل إدخال البحث عن الأجهزة",
     "value": "أدخل النص لتصفية الصفحة الحالية"

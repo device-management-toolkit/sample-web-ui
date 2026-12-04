@@ -981,6 +981,14 @@
     "description": "エラーが発生しました。電源操作に失敗しました。",
     "value": "Powerアクションが失敗しました"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "一致したフィールド"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "さらにデバイスを検索しています…"
+  },
   "devices.filter.searchHint": {
     "description": "デバイス検索入力欄の下にあるヒントテキスト",
     "value": "現在のページをフィルタリングするテキストを入力してください"

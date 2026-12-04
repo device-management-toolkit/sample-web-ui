@@ -15,6 +15,7 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
+  computed,
   inject,
   signal
 } from '@angular/core'
@@ -24,8 +25,18 @@ import { MatPaginator, PageEvent } from '@angular/material/paginator'
 import { MatSelectChange, MatSelect } from '@angular/material/select'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { Router, RouterModule } from '@angular/router'
-import { catchError, concatMap, defaultIfEmpty, delay, finalize, map, switchMap } from 'rxjs/operators'
-import { forkJoin, from, Observable, of, Subscription, throwError } from 'rxjs'
+import {
+  catchError,
+  concatMap,
+  debounceTime,
+  defaultIfEmpty,
+  delay,
+  expand,
+  finalize,
+  map,
+  switchMap
+} from 'rxjs/operators'
+import { EMPTY, forkJoin, from, Observable, of, Subject, Subscription, throwError } from 'rxjs'
 import { Device, DeviceFilterStatus, PageEventOptions, PowerState } from '../../models/models'
 import { AddDeviceComponent } from '../shared/add-device/add-device.component'
 import SnackbarDefaults from '../shared/config/snackBarDefault'
@@ -66,6 +77,8 @@ import { MatDivider } from '@angular/material/divider'
 import { MatCard, MatCardContent } from '@angular/material/card'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { DiscoveredDevicePaneComponent } from './discovered-device-pane/discovered-device-pane.component'
+import { HighlightDirective } from '../shared/highlight/highlight.directive'
+import { COLUMN_FIELDS, deviceMatchesFilter, matchingFields, normalizeSearchTerm, SearchMatch } from './device-search'
 import { controlModeKey, deviceControlMode, deviceProductType } from './device-info-sections/device-info-sections'
 import { adoptEligibility } from './adopt-eligibility'
 
@@ -113,7 +126,8 @@ import { adoptEligibility } from './adopt-eligibility'
     MatCardContent,
     TranslatePipe,
     EmptyStateComponent,
-    DiscoveredDevicePaneComponent
+    DiscoveredDevicePaneComponent,
+    HighlightDirective
   ]
 })
 export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -132,6 +146,33 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   public isLoading = signal(true)
   public tags = signal<string[]>([])
   public filteredTags = signal<string[]>([])
+  // What is typed in the search box; the table highlights where it matches.
+  public readonly searchTerm = signal('')
+  // The devices on the current page, so search matches recompute when they change.
+  private readonly pageDevices = signal<Device[]>([])
+  // Matches found on later pages, shown after this page's so a search fills the page.
+  private readonly laterMatches = signal<Device[]>([])
+  // Later pages are being searched to fill the page with matches.
+  public readonly isSearchingMore = signal(false)
+  private fillRequest?: Subscription
+  private readonly searchChanged = new Subject<void>()
+  // Managed tab only: per device, the matched values not shown in its row, as tooltip text.
+  public readonly searchMatchTooltips = computed<Record<string, string>>(() => {
+    const needle = normalizeSearchTerm(this.searchTerm())
+    if (!needle || this.isDiscoveredTab) return {}
+    const shownFields = new Set(this.displayedColumns.flatMap((column) => COLUMN_FIELDS[column] ?? []))
+    const tooltips: Record<string, string> = {}
+    for (const device of [...this.pageDevices(), ...this.laterMatches()]) {
+      const matches = matchingFields(device, needle, shownFields)
+      if (matches.length) tooltips[device.guid] = searchMatchTooltip(matches)
+    }
+    return tooltips
+  })
+  // Labels the table works out for a device rather than storing; searched only where their column shows.
+  private readonly columnLabels: Record<string, (device: Device) => string> = {
+    productType: (device) => deviceProductType(device),
+    controlMode: (device) => this.translate.instant(controlModeKey(deviceControlMode(device)))
+  }
   // Per-device state that changes after the list has loaded, keyed by guid.
   public readonly powerStateByGuid = signal<Record<string, number>>({})
   public readonly statusMessageByGuid = signal<Record<string, string>>({})
@@ -270,6 +311,10 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedDevices = new SelectionModel<Device>(true, [])
     this.powerStates = this.devicesService.PowerStates
     this.directionality.change.pipe(takeUntilDestroyed()).subscribe((dir) => this.paneOverlay?.setDirection(dir))
+    // Wait for typing to pause before searching later pages, so each keystroke isn't a request.
+    this.searchChanged
+      .pipe(debounceTime(SEARCH_DEBOUNCE_MS), takeUntilDestroyed())
+      .subscribe(() => this.fillPageWithMatches())
   }
 
   ngOnInit(): void {
@@ -279,6 +324,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     this.devices.paginator = this.paginator
     this.devices.sort = this.sort
+    this.devices.filterPredicate = (device, needle) => this.matchesSearch(device, needle)
     // The overlay stays attached; the template's @if decides whether the pane is showing,
     // which lets its leave animation run before it is removed.
     this.paneOverlay = this.overlay.create({
@@ -290,12 +336,19 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.paneRefresh?.unsubscribe()
+    this.fillRequest?.unsubscribe()
     this.paneOverlay?.dispose()
   }
 
   applyFilter(event: Event): void {
-    const filterValue = (event.target as HTMLInputElement).value
-    this.devices.filter = filterValue.trim().toLowerCase()
+    this.setSearch((event.target as HTMLInputElement).value)
+    this.searchChanged.next()
+  }
+
+  // searchTerm is the source of truth; the table's filter is its normalized copy.
+  setSearch(term: string): void {
+    this.searchTerm.set(term.trim())
+    this.devices.filter = normalizeSearchTerm(term)
   }
   editDevice(device: Device): void {
     if (!environment.cloud) {
@@ -339,6 +392,8 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   getDevices(): void {
     this.isLoading.set(true)
+    // Later-page matches belong to the page being replaced.
+    this.stopFilling()
     let responseTotalCount: number | undefined
 
     if (!this.isCloudMode) {
@@ -350,7 +405,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     const prevSelected = this.selectedDevices.selected.map((d) => d.guid)
 
     this.devicesService
-      .getDevices({ ...this.pageEvent, tags: this.filteredTags(), status: this.currentTabStatus() })
+      .getDevices({ ...this.pageEvent, ...this.serverFilters() })
       .pipe(
         switchMap((res) => {
           responseTotalCount = res.totalCount
@@ -393,12 +448,11 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
         })
       )
       .subscribe((devices) => {
-        this.devices.data = devices
-        this.powerStateByGuid.set(
-          Object.fromEntries(devices.map((d) => [d.guid, (d as Device & PowerState).powerstate]))
-        )
+        this.pageDevices.set(devices)
+        this.powerStateByGuid.set(byGuid(devices, powerState))
+        this.tagsByGuid.set(byGuid(devices, (d) => d.tags))
+        this.showLaterMatches([])
         this.statusMessageByGuid.set({})
-        this.tagsByGuid.set(Object.fromEntries(devices.map((d) => [d.guid, d.tags])))
         // Keep the pane on the refreshed copy of its device, or close it if the device left this page.
         const openGuid = this.paneDevice()?.guid
         if (openGuid) {
@@ -419,7 +473,95 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
         this.selectedDevices.clear()
         const stillSelected = devices.filter((d) => prevSelected.includes(d.guid))
         this.selectedDevices.select(...stillSelected)
+        this.fillPageWithMatches()
       })
+  }
+
+  /**
+   * The search box filters the loaded page, so a search can leave the page mostly empty.
+   * Fetch the pages after it, in batches, adding their matches until the page is full or
+   * there are no more devices. Matches that are already enough, or no search, undo it.
+   */
+  fillPageWithMatches(): void {
+    this.stopFilling()
+    const page = this.pageDevices()
+    const needle = this.devices.filter
+    const pageSize = this.pageEvent.pageSize
+    const needed = needle ? pageSize - page.filter((d) => this.matchesSearch(d, needle)).length : 0
+    if (needed <= 0) {
+      if (this.laterMatches().length) this.showLaterMatches([])
+      return
+    }
+    const onPage = new Set(page.map((d) => d.guid))
+    const found: Device[] = []
+    // -1 so the first batch always replaces the previous search's later matches.
+    let shownCount = -1
+    const batchSize = Math.max(pageSize, FILL_BATCH_SIZE)
+    const fetchBatch = (skip: number): Observable<{ skip: number; size: number }> =>
+      this.devicesService
+        .getDevices({ pageSize: batchSize, startsFrom: skip, count: 'true', ...this.serverFilters() })
+        .pipe(
+          map((res) => {
+            const rows = res.data
+            for (const device of rows) {
+              if (found.length < needed && !onPage.has(device.guid) && this.matchesSearch(device, needle)) {
+                onPage.add(device.guid)
+                found.push(device)
+              }
+            }
+            return { skip, size: rows.length }
+          })
+        )
+
+    this.isSearchingMore.set(true)
+    this.fillRequest = fetchBatch(this.pageEvent.startsFrom + pageSize)
+      .pipe(
+        // A short batch is the last one; stop there, or as soon as the page is full.
+        expand(({ skip, size }) => (size < batchSize || found.length >= needed ? EMPTY : fetchBatch(skip + batchSize))),
+        // Matches found so far stay shown if a later batch fails.
+        catchError((err) => {
+          console.error('Searching later pages failed:', err)
+          return EMPTY
+        }),
+        finalize(() => this.isSearchingMore.set(false))
+      )
+      .subscribe(() => {
+        // Batches that found nothing new leave the table alone.
+        if (found.length === shownCount) return
+        shownCount = found.length
+        this.showLaterMatches([...found])
+      })
+  }
+
+  /**
+   * The search matches what the device reported (every deviceInfo value) and the labels the
+   * table shows for it in visible columns, such as product type (non-vPro) and control mode (ACM),
+   * which are worked out from the record rather than stored in it.
+   */
+  matchesSearch(device: Device, needle: string): boolean {
+    return (
+      deviceMatchesFilter(device, needle) ||
+      this.displayedColumns.some((column) => this.columnLabels[column]?.(device).toLowerCase().includes(needle))
+    )
+  }
+
+  // Unsubscribing runs the search's finalize, which clears isSearchingMore.
+  private stopFilling(): void {
+    this.fillRequest?.unsubscribe()
+  }
+
+  // The server-side filters of the current view, shared by page loads and the later-page search.
+  private serverFilters(): Pick<PageEventOptions, 'tags' | 'status'> {
+    return { tags: this.filteredTags(), status: this.currentTabStatus() }
+  }
+
+  // The single writer of the table's rows: the loaded page, then any matches from later pages.
+  private showLaterMatches(matches: Device[]): void {
+    this.laterMatches.set(matches)
+    this.devices.data = [...this.pageDevices(), ...matches]
+    // Merged rather than replaced: tag edits and power actions update these maps after load.
+    this.tagsByGuid.update((tags) => ({ ...tags, ...byGuid(matches, (d) => d.tags) }))
+    this.powerStateByGuid.update((states) => ({ ...states, ...byGuid(matches, powerState) }))
   }
 
   tagFilterChange(event: MatSelectChange): void {
@@ -764,4 +906,26 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.pageEvent.startsFrom = event.pageIndex * event.pageSize
     this.getTagsThenDevices()
   }
+}
+
+function powerState(device: Device): number {
+  return (device as Device & PowerState).powerstate
+}
+
+function byGuid<T>(devices: Device[], value: (device: Device) => T): Record<string, T> {
+  return Object.fromEntries(devices.map((d) => [d.guid, value(d)]))
+}
+
+// How long typing must pause before later pages are searched.
+const SEARCH_DEBOUNCE_MS = 300
+// Later pages are fetched this many devices at a time (or a page, if larger) to keep requests few.
+const FILL_BATCH_SIZE = 100
+
+// Long lists (e.g. a common digit in every cert hash) are cut, so the tooltip stays readable.
+const MAX_TOOLTIP_MATCHES = 8
+
+function searchMatchTooltip(matches: SearchMatch[]): string {
+  const lines = matches.slice(0, MAX_TOOLTIP_MATCHES).map((m) => `${m.key}: ${m.value}`)
+  if (matches.length > MAX_TOOLTIP_MATCHES) lines.push(`+${matches.length - MAX_TOOLTIP_MATCHES}`)
+  return lines.join('; ')
 }
