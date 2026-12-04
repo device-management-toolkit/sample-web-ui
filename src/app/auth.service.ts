@@ -6,7 +6,7 @@
 import { HttpClient, HttpContext, HttpContextToken, HttpErrorResponse } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core'
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs'
-import { catchError, filter, map } from 'rxjs/operators'
+import { catchError, filter, map, shareReplay } from 'rxjs/operators'
 import { environment } from '../environments/environment'
 import { Router } from '@angular/router'
 import { ValidatorError, MPSVersion, RPSVersion } from '../models/models'
@@ -36,6 +36,10 @@ export class AuthService {
 
   isLoggedIn = false
   private logoutNavigationPending = false
+  // Kept in memory, not history state, so a reload or Back does not show it again.
+  private passwordChangedNotice = false
+  // One probe per session; see isPasswordChangeSupported().
+  private passwordChangeSupported$?: Observable<boolean>
   url = `${environment.mpsServer}/api/v1/authorize`
 
   constructor() {
@@ -143,6 +147,7 @@ export class AuthService {
   login(username: string, password: string): Observable<any> {
     return this.http.post<any>(this.url, { username, password }).pipe(
       map((data: any) => {
+        this.passwordChangeSupported$ = undefined
         if (!environment.useOAuth) {
           this.isLoggedIn = true
           if (environment.cloud) {
@@ -179,19 +184,31 @@ export class AuthService {
   }
 
   // Console registers password change only for standalone auth with the keyring
-  // secret backend. An empty request fails validation (400 JSON) before anything
-  // is read or stored; other backends answer 404 or the UI's index.html.
+  // secret backend. An empty request fails validation (400 JSON with a string
+  // `error`) before anything is read or stored; other backends answer 404 or the
+  // UI's index.html. Anything else, such as a 429, reads as unsupported. The
+  // result is cached until the next login or logout, so the mutating endpoint is
+  // probed once per session.
   isPasswordChangeSupported(): Observable<boolean> {
     if (environment.cloud || environment.useOAuth || environment.authDisabled) {
       return of(false)
     }
-    return this.http.post(`${this.url}/password`, {}).pipe(
+    this.passwordChangeSupported$ ??= this.http.post(`${this.url}/password`, {}).pipe(
       map(() => false),
-      catchError((error: HttpErrorResponse) => of(error.status === 400 && typeof error.error?.error === 'string'))
+      catchError((error: HttpErrorResponse) => of(error.status === 400 && typeof error.error?.error === 'string')),
+      shareReplay(1)
     )
+    return this.passwordChangeSupported$
   }
 
-  logout(state?: Record<string, unknown>): void {
+  // Returns true once after logout({ passwordChanged: true }).
+  consumePasswordChangedNotice(): boolean {
+    const notice = this.passwordChangedNotice
+    this.passwordChangedNotice = false
+    return notice
+  }
+
+  logout(options?: { passwordChanged?: boolean }): void {
     if (environment.authDisabled || this.logoutNavigationPending) {
       return
     }
@@ -200,6 +217,10 @@ export class AuthService {
 
     this.isLoggedIn = false
     this.loggedInSubject$.next(this.isLoggedIn)
+    this.passwordChangeSupported$ = undefined
+    if (options?.passwordChanged) {
+      this.passwordChangedNotice = true
+    }
     localStorage.removeItem(SESSION_FLAG)
     localStorage.removeItem(TOKEN_KEY)
 
@@ -210,13 +231,12 @@ export class AuthService {
       this.http.post(`${this.url}/logout`, {}).subscribe({ error: () => undefined })
     }
 
-    // A late 401 must not replace this navigation and lose its state.
+    // A late 401 must not start a second navigation to /login.
     this.logoutNavigationPending = true
-    const navigation = state ? this.router.navigate(['/login'], { state }) : this.router.navigate(['/login'])
     const reset = (): void => {
       this.logoutNavigationPending = false
     }
-    navigation.then(reset, reset)
+    this.router.navigate(['/login']).then(reset, reset)
   }
 
   getMPSVersion(): Observable<any> {

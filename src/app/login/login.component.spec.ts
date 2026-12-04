@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  **********************************************************************/
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { createSpyObj, type SpyObj } from '../../test-helpers'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { LoginComponent } from './login.component'
@@ -33,7 +33,8 @@ describe('LoginComponent', () => {
   beforeEach(async () => {
     // Start from a clean store rather than stubbing the global.
     localStorage.clear()
-    authServiceSpy = createSpyObj('AuthService', ['login'])
+    authServiceSpy = createSpyObj('AuthService', ['login', 'consumePasswordChangedNotice'])
+    authServiceSpy.consumePasswordChangedNotice.mockReturnValue(false)
     snackBarSpy = createSpyObj('MatSnackBar', ['open'])
     dialogSpy = createSpyObj('MatDialog', ['open'])
     routerSpy = createSpyObj('Router', ['navigate'])
@@ -163,21 +164,29 @@ describe('LoginComponent', () => {
   })
 
   describe('password change confirmation', () => {
-    afterEach(() => {
-      history.replaceState(null, '')
-    })
-
     it('should not show the confirmation on a normal visit', () => {
       expect(fixture.nativeElement.querySelector('.password-changed')).toBeNull()
     })
 
     it('should show the confirmation after logout from a password change', () => {
-      history.replaceState({ passwordChanged: true }, '')
+      authServiceSpy.consumePasswordChangedNotice.mockReturnValue(true)
       const afterChange = TestBed.createComponent(LoginComponent)
       afterChange.detectChanges()
 
       expect(afterChange.componentInstance.passwordChanged).toBe(true)
       expect(afterChange.nativeElement.querySelector('.password-changed')).not.toBeNull()
+    })
+
+    it('should ignore a passwordChanged flag left in history state', () => {
+      history.replaceState({ passwordChanged: true }, '')
+      try {
+        const reloaded = TestBed.createComponent(LoginComponent)
+        reloaded.detectChanges()
+
+        expect(reloaded.nativeElement.querySelector('.password-changed')).toBeNull()
+      } finally {
+        history.replaceState(null, '')
+      }
     })
   })
 })
