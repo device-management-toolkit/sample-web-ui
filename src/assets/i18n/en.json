@@ -2677,6 +2677,14 @@
     "description": "Fallback error when the administrator password cannot be changed",
     "value": "Unable to change the password. Try again."
   },
+  "account.passwordChange.samePassword": {
+    "description": "Error when the new administrator password is the same as the current one",
+    "value": "The new password must be different from the current password."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Error when Console cannot read or write the administrator password in the OS keyring",
+    "value": "Console could not save the password because password storage is unavailable. Try again later."
+  },
   "login.error": {
     "description": "Error for logging in",
     "value": "Error logging in"

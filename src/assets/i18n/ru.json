@@ -2136,6 +2136,70 @@
     "description": "Название для KVM",
     "value": "Включить KVM"
   },
+  "account.passwordChange.title": {
+    "description": "Заголовок страницы управления паролем автономного администратора",
+    "value": "Изменить пароль"
+  },
+  "account.passwordChange.description": {
+    "description": "Инструкция по изменению пароля автономного администратора",
+    "value": "Подтвердите текущий пароль, прежде чем выбрать новый."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "Метка текущего пароля администратора",
+    "value": "Текущий пароль"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "Метка нового пароля администратора",
+    "value": "Новый пароль"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "Метка подтверждения нового пароля администратора",
+    "value": "Подтвердите новый пароль"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "Подсказка о надежности пароля",
+    "value": "Используйте не менее 8 символов, включая строчную букву, прописную букву, цифру и символ."
+  },
+  "account.passwordChange.required": {
+    "description": "Сообщение проверки для обязательных полей пароля",
+    "value": "Это поле обязательно."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "Сообщение проверки для слабого нового пароля",
+    "value": "Используйте не менее 8 символов, включая строчную букву, прописную букву, цифру и символ."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "Сообщение проверки, когда подтверждение нового пароля не совпадает",
+    "value": "Новые пароли не совпадают."
+  },
+  "account.passwordChange.submit": {
+    "description": "Кнопка изменения пароля администратора",
+    "value": "Изменить пароль"
+  },
+  "account.passwordChange.success": {
+    "description": "Сообщение об успешном изменении пароля администратора",
+    "value": "Пароль изменен. Войдите с новым паролем."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "Ошибка, когда текущий пароль администратора неверен",
+    "value": "Текущий пароль неверен."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "Отображается, когда эта конфигурация Console не поддерживает изменение пароля в интерфейсе",
+    "value": "Изменить пароль можно, только если Console хранит учетные данные администратора в связке ключей операционной системы (AUTH_SECRET_BACKEND=keyring). В противном случае измените пароль администратора в конфигурации Console и перезапустите Console."
+  },
+  "account.passwordChange.error": {
+    "description": "Общая ошибка, когда не удается изменить пароль администратора",
+    "value": "Не удалось изменить пароль. Повторите попытку."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "Ошибка, когда новый пароль администратора совпадает с текущим",
+    "value": "Новый пароль должен отличаться от текущего."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Ошибка, когда Console не может прочитать или записать пароль администратора в связку ключей операционной системы",
+    "value": "Console не удалось сохранить пароль, так как хранилище паролей недоступно. Повторите попытку позже."
+  },
   "login.error": {
     "description": "Ошибка при входе в систему",
     "value": "Регистрация ошибок"

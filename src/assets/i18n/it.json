@@ -2140,6 +2140,70 @@
     "description": "Titolo per KVM",
     "value": "Abilitare KVM"
   },
+  "account.passwordChange.title": {
+    "description": "Titolo della pagina di gestione della password dell'amministratore autonomo",
+    "value": "Cambia password"
+  },
+  "account.passwordChange.description": {
+    "description": "Istruzioni per cambiare la password dell'amministratore autonomo",
+    "value": "Verifica la password attuale prima di sceglierne una nuova."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "Etichetta della password attuale dell'amministratore",
+    "value": "Password attuale"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "Etichetta della nuova password dell'amministratore",
+    "value": "Nuova password"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "Etichetta per confermare la nuova password dell'amministratore",
+    "value": "Conferma la nuova password"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "Suggerimento sulla complessità della password",
+    "value": "Usa almeno 8 caratteri con una lettera minuscola, una lettera maiuscola, una cifra e un simbolo."
+  },
+  "account.passwordChange.required": {
+    "description": "Messaggio di convalida per i campi password obbligatori",
+    "value": "Questo campo è obbligatorio."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "Messaggio di convalida per una nuova password debole",
+    "value": "Usa almeno 8 caratteri con una lettera minuscola, una lettera maiuscola, una cifra e un simbolo."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "Messaggio di convalida quando la conferma della nuova password non corrisponde",
+    "value": "Le nuove password non corrispondono."
+  },
+  "account.passwordChange.submit": {
+    "description": "Pulsante per cambiare la password dell'amministratore",
+    "value": "Cambia password"
+  },
+  "account.passwordChange.success": {
+    "description": "Messaggio di conferma dopo il cambio della password dell'amministratore",
+    "value": "Password cambiata correttamente. Accedi con la nuova password."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "Errore quando la password attuale dell'amministratore è errata",
+    "value": "La password attuale non è corretta."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "Mostrato quando questa configurazione di Console non consente di cambiare la password nell'interfaccia",
+    "value": "Il cambio della password è disponibile solo quando Console memorizza le credenziali dell'amministratore nel portachiavi del sistema operativo (AUTH_SECRET_BACKEND=keyring). Altrimenti, cambia la password dell'amministratore nella configurazione di Console e riavvia Console."
+  },
+  "account.passwordChange.error": {
+    "description": "Errore generico quando non è possibile cambiare la password dell'amministratore",
+    "value": "Impossibile cambiare la password. Riprova."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "Errore quando la nuova password dell'amministratore coincide con quella attuale",
+    "value": "La nuova password deve essere diversa da quella attuale."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Errore quando Console non riesce a leggere o scrivere la password dell'amministratore nel portachiavi del sistema operativo",
+    "value": "Console non è riuscita a salvare la password perché l'archivio delle password non è disponibile. Riprova più tardi."
+  },
   "login.error": {
     "description": "Errore durante il login",
     "value": "Registrazione degli errori"

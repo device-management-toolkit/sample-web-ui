@@ -2140,6 +2140,70 @@
     "description": "כותרת ל- KVM",
     "value": "אפשר KVM"
   },
+  "account.passwordChange.title": {
+    "description": "כותרת הדף לניהול סיסמת מנהל המערכת העצמאית",
+    "value": "שינוי סיסמה"
+  },
+  "account.passwordChange.description": {
+    "description": "הוראה לשינוי סיסמת מנהל המערכת העצמאית",
+    "value": "אמתו את הסיסמה הנוכחית לפני בחירת סיסמה חדשה."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "תווית לסיסמת מנהל המערכת הנוכחית",
+    "value": "סיסמה נוכחית"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "תווית לסיסמת מנהל המערכת החדשה",
+    "value": "סיסמה חדשה"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "תווית לאישור סיסמת מנהל המערכת החדשה",
+    "value": "אישור הסיסמה החדשה"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "רמז לגבי חוזק הסיסמה",
+    "value": "השתמשו ב-8 תווים לפחות, כולל אות קטנה, אות גדולה, ספרה וסמל."
+  },
+  "account.passwordChange.required": {
+    "description": "הודעת אימות לשדות סיסמה חובה",
+    "value": "שדה זה הוא חובה."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "הודעת אימות לסיסמה חדשה חלשה",
+    "value": "השתמשו ב-8 תווים לפחות, כולל אות קטנה, אות גדולה, ספרה וסמל."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "הודעת אימות כאשר אישור הסיסמה החדשה אינו תואם",
+    "value": "הסיסמאות החדשות אינן תואמות."
+  },
+  "account.passwordChange.submit": {
+    "description": "לחצן לשינוי סיסמת מנהל המערכת",
+    "value": "שינוי סיסמה"
+  },
+  "account.passwordChange.success": {
+    "description": "הודעת הצלחה לאחר שינוי סיסמת מנהל המערכת",
+    "value": "הסיסמה שונתה בהצלחה. היכנסו עם הסיסמה החדשה."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "שגיאה כאשר סיסמת מנהל המערכת הנוכחית שגויה",
+    "value": "הסיסמה הנוכחית שגויה."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "מוצג כאשר תצורת Console זו אינה תומכת בשינוי הסיסמה בממשק",
+    "value": "ניתן לשנות את הסיסמה רק כאשר Console שומר את פרטי ההתחברות של מנהל המערכת במחזיק המפתחות של מערכת ההפעלה (AUTH_SECRET_BACKEND=keyring). אחרת, שנו את סיסמת מנהל המערכת בתצורת Console והפעילו מחדש את Console."
+  },
+  "account.passwordChange.error": {
+    "description": "שגיאה כללית כאשר לא ניתן לשנות את סיסמת מנהל המערכת",
+    "value": "לא ניתן לשנות את הסיסמה. נסו שוב."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "שגיאה כאשר סיסמת מנהל המערכת החדשה זהה לנוכחית",
+    "value": "הסיסמה החדשה חייבת להיות שונה מהסיסמה הנוכחית."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "שגיאה כאשר Console אינו יכול לקרוא או לכתוב את סיסמת מנהל המערכת במחזיק המפתחות של מערכת ההפעלה",
+    "value": "Console לא הצליח לשמור את הסיסמה מפני שאחסון הסיסמאות אינו זמין. נסו שוב מאוחר יותר."
+  },
   "login.error": {
     "description": "שגיאה לכניסה",
     "value": "כניסה שגיאה"
