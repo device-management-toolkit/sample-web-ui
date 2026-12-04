@@ -2144,6 +2144,70 @@
     "description": "KVM:n otsikko",
     "value": "Ota KVM käyttöön"
   },
+  "account.passwordChange.title": {
+    "description": "Erillisen järjestelmänvalvojan salasanan hallintasivun otsikko",
+    "value": "Vaihda salasana"
+  },
+  "account.passwordChange.description": {
+    "description": "Ohje erillisen järjestelmänvalvojan salasanan vaihtamiseen",
+    "value": "Vahvista nykyinen salasanasi ennen uuden valitsemista."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "Nykyisen järjestelmänvalvojan salasanan nimike",
+    "value": "Nykyinen salasana"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "Uuden järjestelmänvalvojan salasanan nimike",
+    "value": "Uusi salasana"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "Uuden järjestelmänvalvojan salasanan vahvistuksen nimike",
+    "value": "Vahvista uusi salasana"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "Vihje salasanan vahvuudesta",
+    "value": "Käytä vähintään 8 merkkiä, joissa on pieni kirjain, iso kirjain, numero ja erikoismerkki."
+  },
+  "account.passwordChange.required": {
+    "description": "Pakollisten salasanakenttien vahvistusviesti",
+    "value": "Tämä kenttä on pakollinen."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "Heikon uuden salasanan vahvistusviesti",
+    "value": "Käytä vähintään 8 merkkiä, joissa on pieni kirjain, iso kirjain, numero ja erikoismerkki."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "Vahvistusviesti, kun uuden salasanan vahvistus ei täsmää",
+    "value": "Uudet salasanat eivät täsmää."
+  },
+  "account.passwordChange.submit": {
+    "description": "Painike järjestelmänvalvojan salasanan vaihtamiseen",
+    "value": "Vaihda salasana"
+  },
+  "account.passwordChange.success": {
+    "description": "Onnistumisviesti järjestelmänvalvojan salasanan vaihdon jälkeen",
+    "value": "Salasana vaihdettiin. Kirjaudu sisään uudella salasanallasi."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "Virhe, kun nykyinen järjestelmänvalvojan salasana on väärä",
+    "value": "Nykyinen salasana on väärä."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "Näytetään, kun tämä Console-määritys ei tue salasanan vaihtamista käyttöliittymässä",
+    "value": "Salasanan voi vaihtaa vain, kun Console tallentaa järjestelmänvalvojan tunnistetiedot käyttöjärjestelmän avainnippuun (AUTH_SECRET_BACKEND=keyring). Muussa tapauksessa vaihda järjestelmänvalvojan salasana Consolen määrityksissä ja käynnistä Console uudelleen."
+  },
+  "account.passwordChange.error": {
+    "description": "Yleinen virhe, kun järjestelmänvalvojan salasanaa ei voi vaihtaa",
+    "value": "Salasanaa ei voitu vaihtaa. Yritä uudelleen."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "Virhe, kun uusi järjestelmänvalvojan salasana on sama kuin nykyinen",
+    "value": "Uuden salasanan on oltava eri kuin nykyinen salasana."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Virhe, kun Console ei voi lukea tai kirjoittaa järjestelmänvalvojan salasanaa käyttöjärjestelmän avainnippuun",
+    "value": "Console ei voinut tallentaa salasanaa, koska salasanojen tallennus ei ole käytettävissä. Yritä myöhemmin uudelleen."
+  },
   "login.error": {
     "description": "Virhe kirjautumisessa",
     "value": "Virheiden kirjaaminen"
