@@ -1,0 +1,74 @@
+<!-- Material components and the app's flex/typography classes only, laid out like the General
+     tab's AMT Summary card: label on the left, value on the right. -->
+@for (section of sections(); track section.title; let i = $index) {
+  <section [attr.aria-labelledby]="idPrefix() + '-' + i">
+    <mat-divider />
+    <h3 class="mat-font-title-md" [id]="idPrefix() + '-' + i">
+      {{ section.title | translate: section.titleParams }}
+    </h3>
+    <ng-container *ngTemplateOutlet="sectionBody; context: { $implicit: section }" />
+  </section>
+}
+
+<ng-template #sectionBody let-section>
+  <ng-container *ngTemplateOutlet="rowList; context: { $implicit: section.rows }" />
+  @for (sub of section.subsections; track $index) {
+    <ng-container *ngTemplateOutlet="subsection; context: { $implicit: sub, level: 4 }" />
+  }
+  @if (section.certHashes?.length) {
+    <mat-expansion-panel data-cy="discoveredPaneCertHashes">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          {{ 'devices.discoveredPane.certHashes.value' | translate }} ({{ section.certHashes.length }})
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+      <!-- Plain wrapped lines rather than mat-list, whose single-line items would cut the hashes off. -->
+      <div class="flex-col gap-8" role="list">
+        @for (hash of section.certHashes; track hash) {
+          <code class="break-anywhere" role="listitem">{{ hash }}</code>
+        }
+      </div>
+    </mat-expansion-panel>
+  }
+</ng-template>
+
+<ng-template #rowList let-rows>
+  @if (rows.length) {
+    <!-- Each field is a group named by its label, so screen readers keep the label with its value. -->
+    @for (row of rows; track row.label) {
+      <div class="flex-row" role="group" [attr.aria-label]="row.label | translate">
+        <div class="flex flex-50" role="term">
+          <p>{{ row.label | translate }}</p>
+        </div>
+        <div class="flex flex-50 justify-end items-center break-anywhere" role="definition" data-cy="deviceInfoValue">
+          @if (isFlag(row.value)) {
+            {{ (row.value ? 'common.yes.value' : 'common.no.value') | translate }}
+          } @else if (isLabel(row.value)) {
+            {{ row.value.key | translate }}
+          } @else if (row.mono) {
+            <code>{{ row.value }}</code>
+          } @else {
+            {{ row.value }}
+          }
+        </div>
+      </div>
+    }
+  }
+</ng-template>
+
+<!-- Subsections nest (e.g. Network > Intel AMT > Wired); heading level follows depth. -->
+<ng-template #subsection let-sub let-level="level">
+  @if (level === 4) {
+    <h4 class="mat-font-title-sm mat-text-on-surface-variant">
+      {{ sub.title | translate: sub.titleParams }}
+    </h4>
+  } @else {
+    <h5 class="mat-font-label-lg mat-text-on-surface-variant">
+      {{ sub.title | translate: sub.titleParams }}
+    </h5>
+  }
+  <ng-container *ngTemplateOutlet="rowList; context: { $implicit: sub.rows }" />
+  @for (child of sub.subsections; track $index) {
+    <ng-container *ngTemplateOutlet="subsection; context: { $implicit: child, level: level + 1 }" />
+  }
+</ng-template>
