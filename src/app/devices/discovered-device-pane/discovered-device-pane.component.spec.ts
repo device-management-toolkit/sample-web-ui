@@ -4,11 +4,13 @@
  **********************************************************************/
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { Component, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideTranslateService } from '@ngx-translate/core'
 import { DiscoveredDevicePaneComponent } from './discovered-device-pane.component'
 import { PaneValue } from '../device-info-sections/device-info-sections'
 import { Device } from '../../../models/models'
+import { HIGHLIGHT_API, HighlightApi, HighlightDirective } from '../../shared/highlight/highlight.directive'
 
 describe('DiscoveredDevicePaneComponent', () => {
   let fixture: ComponentFixture<DiscoveredDevicePaneComponent>
@@ -425,6 +427,96 @@ describe('DiscoveredDevicePaneComponent', () => {
     expect(panel).toBeTruthy()
     expect(panel.classList).not.toContain('mat-expanded')
     expect(panel.textContent).toContain('(2)')
+  })
+
+  describe('search highlight', () => {
+    // The devices page puts appHighlight on the pane, as here. jsdom has no CSS Custom Highlight API,
+    // so a fake records what would be painted.
+    @Component({
+      imports: [DiscoveredDevicePaneComponent, HighlightDirective],
+      template: `<app-discovered-device-pane
+        [device]="device()"
+        [searchTerm]="term()"
+        [appHighlight]="term()"
+        highlightName="device-pane-filter"
+        [highlightScrollKey]="device().guid" />`
+    })
+    class PaneHostComponent {
+      device = signal<Device>({
+        ...baseDevice,
+        deviceInfo: {
+          fwVersion: '18.1.18',
+          fwBuild: '',
+          fwSku: '',
+          currentMode: '',
+          features: '',
+          ipAddress: '',
+          osDistro: 'Windows 11 Enterprise',
+          meNetwork: { wired: { macAddress: '88:ae:dd:66:5a:00' } },
+          certHashes: ['aa11', 'bb22']
+        }
+      })
+      term = signal('')
+    }
+
+    let highlights: Map<string, { ranges: Range[] }>
+    let host: ComponentFixture<PaneHostComponent>
+    beforeEach(async () => {
+      highlights = new Map()
+      const highlightApi: HighlightApi = { registry: highlights, create: (ranges) => ({ ranges }) }
+      TestBed.resetTestingModule()
+      await TestBed.configureTestingModule({
+        imports: [PaneHostComponent],
+        providers: [provideTranslateService(), { provide: HIGHLIGHT_API, useValue: highlightApi }]
+      }).compileComponents()
+      host = TestBed.createComponent(PaneHostComponent)
+    })
+    const painted = (): string[] => highlights.get('device-pane-filter')?.ranges.map((r) => r.toString()) ?? []
+    const show = (term: string): void => {
+      host.componentInstance.term.set(term)
+      host.detectChanges()
+      TestBed.tick()
+    }
+    const hashPanel = (): HTMLElement => host.nativeElement.querySelector('[data-cy="discoveredPaneCertHashes"]')
+
+    it('highlights the search term in the reported details', () => {
+      show('windows')
+      expect(painted()).toEqual(['Windows'])
+      show('5A:00')
+      expect(painted()).toEqual(['5a:00'])
+    })
+
+    it('highlights the hostname and GUID too', () => {
+      show('lab-pc')
+      expect(painted()).toEqual(['lab-pc'])
+      show('4c4c4544')
+      expect(painted()).toEqual(['4c4c4544'])
+    })
+
+    it('opens the certificate hashes when one matches and highlights it', () => {
+      show('bb2')
+      expect(hashPanel().classList).toContain('mat-expanded')
+      expect(painted()).toEqual(['bb2'])
+    })
+
+    it('scrolls the first match into view when it opens', () => {
+      const scrolled: string[] = []
+      Element.prototype.scrollIntoView = function (this: Element) {
+        scrolled.push(this.textContent?.trim() ?? '')
+      }
+      try {
+        show('88:ae')
+        expect(scrolled).toEqual(['88:ae:dd:66:5a:00'])
+      } finally {
+        delete (Element.prototype as Partial<Element>).scrollIntoView
+      }
+    })
+
+    it('paints nothing without a search term', () => {
+      show('')
+      expect(highlights.has('device-pane-filter')).toBe(false)
+      expect(hashPanel().classList).not.toContain('mat-expanded')
+    })
   })
 
   it('shows the GUID under the hostname', () => {

@@ -39,7 +39,7 @@
     <ng-container *ngTemplateOutlet="subsection; context: { $implicit: sub, level: 4 }" />
   }
   @if (section.certHashes?.length) {
-    <mat-expansion-panel data-cy="discoveredPaneCertHashes">
+    <mat-expansion-panel data-cy="discoveredPaneCertHashes" [expanded]="matchingHashSections().has(section.title)">
       <mat-expansion-panel-header>
         <mat-panel-title>
           {{ 'devices.discoveredPane.certHashes.value' | translate }} ({{ section.certHashes.length }})
@@ -48,7 +48,7 @@
       <!-- Plain wrapped lines rather than mat-list, whose single-line items would cut the hashes off. -->
       <div class="flex-col gap-8" role="list">
         @for (hash of section.certHashes; track hash) {
-          <code class="break-anywhere" role="listitem">{{ hash }}</code>
+          <code class="break-anywhere" role="listitem" appHighlightTarget>{{ hash }}</code>
         }
       </div>
     </mat-expansion-panel>
@@ -63,7 +63,11 @@
         <div class="flex flex-50" role="term">
           <p>{{ row.label | translate }}</p>
         </div>
-        <div class="flex flex-50 justify-end items-center break-anywhere" role="definition" data-cy="deviceInfoValue">
+        <div
+          class="flex flex-50 justify-end items-center break-anywhere"
+          role="definition"
+          data-cy="deviceInfoValue"
+          appHighlightTarget>
           @if (isFlag(row.value)) {
             {{ (row.value ? 'common.yes.value' : 'common.no.value') | translate }}
           } @else if (isLabel(row.value)) {
@@ -82,11 +86,11 @@
 <!-- Subsections nest (e.g. Network > Intel AMT > Wired); heading level follows depth. -->
 <ng-template #subsection let-sub let-level="level">
   @if (level === 4) {
-    <h4 class="mat-font-title-sm mat-text-on-surface-variant">
+    <h4 class="mat-font-title-sm mat-text-on-surface-variant" appHighlightTarget>
       {{ sub.title | translate: sub.titleParams }}
     </h4>
   } @else {
-    <h5 class="mat-font-label-lg mat-text-on-surface-variant">
+    <h5 class="mat-font-label-lg mat-text-on-surface-variant" appHighlightTarget>
       {{ sub.title | translate: sub.titleParams }}
     </h5>
   }

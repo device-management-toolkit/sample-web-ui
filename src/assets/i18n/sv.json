@@ -893,6 +893,14 @@
     "description": "Fel vid strömförsörjningsåtgärder",
     "value": "Strömåtgärden misslyckades"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "Matchande fält"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "Söker efter fler enheter…"
+  },
   "devices.filter.searchHint": {
     "description": "Tips under sökfältet för enheter",
     "value": "Ange text för att filtrera aktuell sida"
