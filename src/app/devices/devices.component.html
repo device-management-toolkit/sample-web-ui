@@ -160,7 +160,7 @@
         <span
           class="control-mode-chip"
           [class.active]="getControlMode(element) === 'acm' || getControlMode(element) === 'ccm'">
-          {{ 'devices.controlMode.' + getControlMode(element) + '.value' | translate }}
+          {{ controlModeKey(getControlMode(element)) | translate }}
         </span>
       </mat-cell>
     </ng-container>
