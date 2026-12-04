@@ -2148,6 +2148,70 @@
     "description": "عنوان KVM",
     "value": "تمكين KVM"
   },
+  "account.passwordChange.title": {
+    "description": "عنوان صفحة إدارة كلمة مرور المسؤول المستقلة",
+    "value": "تغيير كلمة المرور"
+  },
+  "account.passwordChange.description": {
+    "description": "تعليمات تغيير كلمة مرور المسؤول المستقلة",
+    "value": "تحقق من كلمة المرور الحالية قبل اختيار كلمة مرور جديدة."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "تسمية كلمة مرور المسؤول الحالية",
+    "value": "كلمة المرور الحالية"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "تسمية كلمة مرور المسؤول الجديدة",
+    "value": "كلمة المرور الجديدة"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "تسمية تأكيد كلمة مرور المسؤول الجديدة",
+    "value": "تأكيد كلمة المرور الجديدة"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "تلميح حول قوة كلمة المرور",
+    "value": "استخدم 8 أحرف على الأقل تتضمن حرفًا صغيرًا وحرفًا كبيرًا ورقمًا ورمزًا."
+  },
+  "account.passwordChange.required": {
+    "description": "رسالة التحقق لحقول كلمة المرور المطلوبة",
+    "value": "هذا الحقل مطلوب."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "رسالة التحقق لكلمة مرور جديدة ضعيفة",
+    "value": "استخدم 8 أحرف على الأقل تتضمن حرفًا صغيرًا وحرفًا كبيرًا ورقمًا ورمزًا."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "رسالة التحقق عندما لا يتطابق تأكيد كلمة المرور الجديدة",
+    "value": "كلمتا المرور الجديدتان غير متطابقتين."
+  },
+  "account.passwordChange.submit": {
+    "description": "زر تغيير كلمة مرور المسؤول",
+    "value": "تغيير كلمة المرور"
+  },
+  "account.passwordChange.success": {
+    "description": "رسالة نجاح بعد تغيير كلمة مرور المسؤول",
+    "value": "تم تغيير كلمة المرور بنجاح. يرجى تسجيل الدخول باستخدام كلمة المرور الجديدة."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "خطأ عندما تكون كلمة مرور المسؤول الحالية غير صحيحة",
+    "value": "كلمة المرور الحالية غير صحيحة."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "يظهر عندما لا يدعم تكوين Console هذا تغيير كلمة المرور من الواجهة",
+    "value": "لا يتوفر تغيير كلمة المرور إلا عندما يخزن Console بيانات اعتماد المسؤول في سلسلة مفاتيح نظام التشغيل (AUTH_SECRET_BACKEND=keyring). وإلا فغيّر كلمة مرور المسؤول في تكوين Console ثم أعد تشغيل Console."
+  },
+  "account.passwordChange.error": {
+    "description": "خطأ عام عند تعذر تغيير كلمة مرور المسؤول",
+    "value": "تعذر تغيير كلمة المرور. حاول مرة أخرى."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "خطأ عندما تكون كلمة مرور المسؤول الجديدة مطابقة للحالية",
+    "value": "يجب أن تختلف كلمة المرور الجديدة عن كلمة المرور الحالية."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "خطأ عندما يتعذر على Console قراءة كلمة مرور المسؤول أو كتابتها في سلسلة مفاتيح نظام التشغيل",
+    "value": "تعذر على Console حفظ كلمة المرور لأن مخزن كلمات المرور غير متاح. حاول مرة أخرى لاحقًا."
+  },
   "login.error": {
     "description": "خطأ في تسجيل الدخول",
     "value": "تسجيل الأخطاء"

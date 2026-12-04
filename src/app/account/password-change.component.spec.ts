@@ -89,10 +89,36 @@ describe('PasswordChangeComponent', () => {
     },
     {
       error: { status: 400, error: { error: 'new password must differ from current password' } },
-      message: 'new password must differ from current password'
+      message: 'account.passwordChange.samePassword.value'
+    },
+    {
+      error: { status: 400, error: { error: 'password confirmation does not match' } },
+      message: 'account.passwordChange.mismatch.value'
+    },
+    {
+      error: {
+        status: 400,
+        error: {
+          error:
+            'new password must be at least 8 characters and contain a lowercase letter, an uppercase letter, a digit, and a symbol'
+        }
+      },
+      message: 'account.passwordChange.weakPassword.value'
+    },
+    {
+      error: { status: 500, error: { error: 'password storage is unavailable' } },
+      message: 'account.passwordChange.storageUnavailable.value'
+    },
+    {
+      error: { status: 400, error: { error: 'some new Console message' } },
+      message: 'account.passwordChange.error.value'
+    },
+    {
+      error: { status: 500, error: { error: 'new password must differ from current password' } },
+      message: 'account.passwordChange.error.value'
     },
     { error: { status: 500, error: '<html>' }, message: 'account.passwordChange.error.value' }
-  ])('should display an error for status $error.status', ({ error, message }) => {
+  ])('should display a translated error for $error.status $error.error.error', ({ error, message }) => {
     authService.changePassword.mockReturnValue(throwError(() => error))
     component.form.setValue({
       currentPassword: 'Wrong-Password-1!',

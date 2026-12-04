@@ -2144,6 +2144,70 @@
     "description": "Título para KVM",
     "value": "Habilitar KVM"
   },
+  "account.passwordChange.title": {
+    "description": "Título de la página de gestión de la contraseña de administrador independiente",
+    "value": "Cambiar contraseña"
+  },
+  "account.passwordChange.description": {
+    "description": "Instrucción para cambiar la contraseña de administrador independiente",
+    "value": "Verifique su contraseña actual antes de elegir una nueva."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "Etiqueta de la contraseña de administrador actual",
+    "value": "Contraseña actual"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "Etiqueta de la nueva contraseña de administrador",
+    "value": "Nueva contraseña"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "Etiqueta para confirmar la nueva contraseña de administrador",
+    "value": "Confirmar nueva contraseña"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "Sugerencia sobre la seguridad de la contraseña",
+    "value": "Use al menos 8 caracteres con una letra minúscula, una letra mayúscula, un dígito y un símbolo."
+  },
+  "account.passwordChange.required": {
+    "description": "Mensaje de validación para los campos de contraseña obligatorios",
+    "value": "Este campo es obligatorio."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "Mensaje de validación para una nueva contraseña débil",
+    "value": "Use al menos 8 caracteres con una letra minúscula, una letra mayúscula, un dígito y un símbolo."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "Mensaje de validación cuando la confirmación de la nueva contraseña no coincide",
+    "value": "Las nuevas contraseñas no coinciden."
+  },
+  "account.passwordChange.submit": {
+    "description": "Botón para cambiar la contraseña de administrador",
+    "value": "Cambiar contraseña"
+  },
+  "account.passwordChange.success": {
+    "description": "Mensaje de éxito tras cambiar la contraseña de administrador",
+    "value": "La contraseña se cambió correctamente. Inicie sesión con su nueva contraseña."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "Error cuando la contraseña de administrador actual es incorrecta",
+    "value": "La contraseña actual es incorrecta."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "Se muestra cuando esta configuración de Console no permite cambiar la contraseña en la interfaz",
+    "value": "El cambio de contraseña solo está disponible cuando Console guarda las credenciales de administrador en el llavero del sistema operativo (AUTH_SECRET_BACKEND=keyring). De lo contrario, cambie la contraseña de administrador en la configuración de Console y reinicie Console."
+  },
+  "account.passwordChange.error": {
+    "description": "Error genérico cuando no se puede cambiar la contraseña de administrador",
+    "value": "No se pudo cambiar la contraseña. Inténtelo de nuevo."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "Error cuando la nueva contraseña de administrador es igual a la actual",
+    "value": "La nueva contraseña debe ser distinta de la contraseña actual."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Error cuando Console no puede leer ni escribir la contraseña de administrador en el llavero del sistema operativo",
+    "value": "Console no pudo guardar la contraseña porque el almacenamiento de contraseñas no está disponible. Inténtelo más tarde."
+  },
   "login.error": {
     "description": "Error al iniciar sesión",
     "value": "Error al iniciar sesión."

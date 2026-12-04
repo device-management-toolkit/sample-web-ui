@@ -15,6 +15,33 @@ import { AuthService } from '../auth.service'
 import { adminPasswordValidator } from '../shared/admin-password.validator'
 import { passwordConfirmationErrorState } from '../shared/password-confirmation-error-state'
 
+interface PasswordChangeError {
+  status?: number
+  error?: { error?: unknown }
+}
+
+// Console's error texts (internal/usecase/adminauth), mapped to translation keys
+// so the page never shows untranslated server wording.
+const consoleErrorKeys: Record<number, Record<string, string>> = {
+  400: {
+    'new password must differ from current password': 'samePassword',
+    'password confirmation does not match': 'mismatch',
+    'new password must be at least 8 characters and contain a lowercase letter, an uppercase letter, a digit, and a symbol':
+      'weakPassword'
+  },
+  500: {
+    'password storage is unavailable': 'storageUnavailable'
+  }
+}
+
+function errorMessageKey(error: PasswordChangeError): string {
+  if (error.status === 401) {
+    return 'incorrectCurrent'
+  }
+  const text = error.error?.error
+  return (typeof text === 'string' && error.status != null && consoleErrorKeys[error.status]?.[text]) || 'error'
+}
+
 @Component({
   selector: 'app-password-change',
   templateUrl: './password-change.component.html',
@@ -87,15 +114,9 @@ export class PasswordChangeComponent {
           // The login page shows the confirmation; this page is left immediately.
           this.authService.logout({ passwordChanged: true })
         },
-        error: (error: { status?: number; error?: { error?: string } }) => {
+        error: (error: PasswordChangeError) => {
           this.statusIsError.set(true)
-          this.statusMessage.set(
-            error.status === 401
-              ? this.translate.instant('account.passwordChange.incorrectCurrent.value')
-              : typeof error.error?.error === 'string'
-                ? error.error.error
-                : this.translate.instant('account.passwordChange.error.value')
-          )
+          this.statusMessage.set(this.translate.instant(`account.passwordChange.${errorMessageKey(error)}.value`))
         }
       })
       .add(() => this.isLoading.set(false))
