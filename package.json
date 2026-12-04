@@ -54,8 +54,7 @@
       "vite": "~8.3.3"
     },
     "diff": "^8.0.4",
-    "dompurify": "^3.4.17",
-    "serialize-javascript": "^7.0.5"
+    "dompurify": "^3.4.17"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "~22.3.0",
