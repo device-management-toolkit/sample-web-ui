@@ -8,11 +8,12 @@ import { createSpyObj, type SpyObj } from '../test-helpers'
 import { Component } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideHttpClient, withInterceptors } from '@angular/common/http'
+import { HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http'
 import { MatDialog } from '@angular/material/dialog'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { AuthService } from './auth.service'
 import { provideRouter, Router } from '@angular/router'
+import { firstValueFrom } from 'rxjs'
 import { environment } from '../environments/environment'
 import { MPSVersion, RPSVersion } from '../models/models'
 import { provideTranslateService } from '@ngx-translate/core'
@@ -351,6 +352,90 @@ describe('AuthService', () => {
 
       httpMock.expectNone(passwordUrl)
       expect(supported).toBe(false)
+    })
+  })
+
+  describe('first-run setup', () => {
+    it('reports no setup required without a request when Console injects no setup API', () => {
+      const runtimeConfig = window as Window & { __CONSOLE_SETUP_API__?: string }
+      const originalSetupApi = runtimeConfig.__CONSOLE_SETUP_API__
+      runtimeConfig.__CONSOLE_SETUP_API__ = ''
+      let required: boolean | undefined
+
+      service.getSetupStatus().subscribe((status) => (required = status.setupRequired))
+
+      httpMock.expectNone(() => true)
+      expect(required).toBe(false)
+      runtimeConfig.__CONSOLE_SETUP_API__ = originalSetupApi
+    })
+
+    describe('with an injected setup API', () => {
+      const runtimeConfig = window as Window & { __CONSOLE_SETUP_API__?: string }
+      const originalSetupApi = runtimeConfig.__CONSOLE_SETUP_API__
+
+      beforeEach(() => {
+        runtimeConfig.__CONSOLE_SETUP_API__ = 'https://localhost:40000'
+      })
+
+      afterEach(() => {
+        runtimeConfig.__CONSOLE_SETUP_API__ = originalSetupApi
+      })
+
+      it('asks the injected setup API for status without cookies', async () => {
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ setupRequired: true }))
+
+        const status = await firstValueFrom(service.getSetupStatus())
+
+        expect(status.setupRequired).toBe(true)
+        expect(fetchSpy).toHaveBeenCalledWith(
+          'https://localhost:40000/api/v1/auth/setup/status',
+          expect.objectContaining({ credentials: 'omit' })
+        )
+      })
+
+      it('sends nothing until the setup request is subscribed', () => {
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ status: 'configured' }))
+
+        const request = service.completeFirstRunSetup('one-time-token', 'admin', 'Password-123!', 'Password-123!')
+        expect(fetchSpy).not.toHaveBeenCalled()
+
+        request.subscribe()
+        expect(fetchSpy).toHaveBeenCalledOnce()
+      })
+
+      it('sends the one-time token and credentials without cookies', async () => {
+        const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ status: 'configured' }))
+
+        await firstValueFrom(service.completeFirstRunSetup('one-time-token', 'admin', 'Password-123!', 'Password-123!'))
+
+        const [url, init] = fetchSpy.mock.calls[0]
+        expect(url).toBe('https://localhost:40000/api/v1/auth/setup')
+        expect(init?.method).toBe('POST')
+        expect(init?.credentials).toBe('omit')
+        expect(JSON.parse(init?.body as string)).toEqual({
+          token: 'one-time-token',
+          username: 'admin',
+          password: 'Password-123!',
+          confirmPassword: 'Password-123!'
+        })
+      })
+
+      it.each([
+        { status: 409, code: 'SETUP_ALREADY_COMPLETED' },
+        { status: 401, code: 'INVALID_SETUP_TOKEN' }
+      ])('reports setup error $code to the setup page without logging out', async ({ status, code }) => {
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ code }, { status }))
+        service.isLoggedIn = true
+
+        const error = await firstValueFrom(
+          service.completeFirstRunSetup('token', 'admin', 'Password-123!', 'Password-123!')
+        ).catch((e: HttpErrorResponse) => e)
+
+        expect(error).toBeInstanceOf(HttpErrorResponse)
+        expect((error as HttpErrorResponse).status).toBe(status)
+        expect((error as HttpErrorResponse).error.code).toBe(code)
+        expect(service.isLoggedIn).toBe(true)
+      })
     })
   })
 

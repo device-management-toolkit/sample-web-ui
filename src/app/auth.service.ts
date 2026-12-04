@@ -5,7 +5,7 @@
 
 import { HttpClient, HttpContext, HttpContextToken, HttpErrorResponse } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core'
-import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs'
+import { BehaviorSubject, combineLatest, defer, Observable, of } from 'rxjs'
 import { catchError, filter, map } from 'rxjs/operators'
 import { environment } from '../environments/environment'
 import { Router } from '@angular/router'
@@ -189,6 +189,58 @@ export class AuthService {
       map(() => false),
       catchError((error: HttpErrorResponse) => of(error.status === 400 && typeof error.error?.error === 'string'))
     )
+  }
+
+  // Console injects the loopback setup API only while keyring first-run setup
+  // is pending. Without it (config backend, or keyring already configured)
+  // there is nothing to set up.
+  getSetupStatus(): Observable<{ setupRequired: boolean }> {
+    if (!this.setupAPIBase()) {
+      return of({ setupRequired: false })
+    }
+    return this.setupRequest<{ setupRequired: boolean }>('/api/v1/auth/setup/status')
+  }
+
+  completeFirstRunSetup(
+    token: string,
+    username: string,
+    password: string,
+    confirmPassword: string
+  ): Observable<{ status: string }> {
+    return this.setupRequest<{ status: string }>('/api/v1/auth/setup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, username, password, confirmPassword })
+    })
+  }
+
+  // HttpClient cannot set `credentials: 'omit'` on XHR, so the setup calls use
+  // fetch to keep cookies off a same-origin request. Errors keep the
+  // HttpErrorResponse shape the setup page reads.
+  private setupRequest<T>(path: string, init: RequestInit = {}): Observable<T> {
+    const url = `${this.setupAPIBase()}${path}`
+    // defer, like HttpClient, sends the request only on subscribe.
+    return defer(() =>
+      fetch(url, { ...init, credentials: 'omit' }).then(async (response) => {
+        const body = await response.json().catch(() => null)
+        if (!response.ok) {
+          throw new HttpErrorResponse({ error: body, status: response.status, statusText: response.statusText, url })
+        }
+        return body as T
+      })
+    )
+  }
+
+  clearLocalSession(): void {
+    this.isLoggedIn = false
+    this.loggedInSubject$.next(false)
+    localStorage.removeItem(SESSION_FLAG)
+    localStorage.removeItem(TOKEN_KEY)
+  }
+
+  private setupAPIBase(): string {
+    const runtimeConfig = window as Window & { __CONSOLE_SETUP_API__?: string }
+    return runtimeConfig.__CONSOLE_SETUP_API__ || ''
   }
 
   logout(state?: Record<string, unknown>): void {
