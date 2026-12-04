@@ -1671,6 +1671,10 @@
     "description": "Kuvaus AMT-yhteenvetokortille",
     "value": "Yhteenveto AMT-tiedoista"
   },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "Laitteen ilmoittamat tiedot"
+  },
   "general.amtTrustedDNSSuffix": {
     "description": "AMT Trusted DNS Suffix -merkki",
     "value": "AMT:n luotettu DNS-päätte (MEBx):"

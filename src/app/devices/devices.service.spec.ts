@@ -496,6 +496,20 @@ describe('DevicesService', () => {
     })
   })
 
+  describe('getDeviceShared', () => {
+    it('shares one request between simultaneous callers, then fetches afresh', () => {
+      const mockDevice: Device = { hostname: 'device1', guid: 'guid1', connectionStatus: true } as any
+      const results: Device[] = []
+      service.getDeviceShared('guid1').subscribe((d) => results.push(d))
+      service.getDeviceShared('guid1').subscribe((d) => results.push(d))
+      httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/devices/guid1`).flush(mockDevice)
+      expect(results).toEqual([mockDevice, mockDevice])
+
+      service.getDeviceShared('guid1').subscribe()
+      httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/devices/guid1`).flush(mockDevice)
+    })
+  })
+
   describe('getDevices', () => {
     it('should fetch a list of devices', () => {
       const mockDevices: DataWithCount<Device> = {
