@@ -2140,6 +2140,70 @@
     "description": "KVMのタイトル",
     "value": "KVMを有効にする"
   },
+  "account.passwordChange.title": {
+    "description": "スタンドアロン管理者パスワード管理ページのタイトル",
+    "value": "パスワードの変更"
+  },
+  "account.passwordChange.description": {
+    "description": "スタンドアロン管理者パスワードを変更する手順",
+    "value": "新しいパスワードを選択する前に、現在のパスワードを確認してください。"
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "現在の管理者パスワードのラベル",
+    "value": "現在のパスワード"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "新しい管理者パスワードのラベル",
+    "value": "新しいパスワード"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "新しい管理者パスワードの確認用ラベル",
+    "value": "新しいパスワードの確認"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "パスワードの強度に関するヒント",
+    "value": "小文字、大文字、数字、記号をそれぞれ含む 8 文字以上を使用してください。"
+  },
+  "account.passwordChange.required": {
+    "description": "必須のパスワード欄の検証メッセージ",
+    "value": "この項目は必須です。"
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "弱い新しいパスワードの検証メッセージ",
+    "value": "小文字、大文字、数字、記号をそれぞれ含む 8 文字以上を使用してください。"
+  },
+  "account.passwordChange.mismatch": {
+    "description": "新しいパスワードの確認が一致しない場合の検証メッセージ",
+    "value": "新しいパスワードが一致しません。"
+  },
+  "account.passwordChange.submit": {
+    "description": "管理者パスワードを変更するボタン",
+    "value": "パスワードの変更"
+  },
+  "account.passwordChange.success": {
+    "description": "管理者パスワードの変更後の成功メッセージ",
+    "value": "パスワードを変更しました。新しいパスワードでサインインしてください。"
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "現在の管理者パスワードが正しくない場合のエラー",
+    "value": "現在のパスワードが正しくありません。"
+  },
+  "account.passwordChange.unavailable": {
+    "description": "この Console 構成で UI からのパスワード変更がサポートされていない場合に表示",
+    "value": "パスワードの変更は、Console が管理者の資格情報を OS のキーリングに保存している場合 (AUTH_SECRET_BACKEND=keyring) にのみ利用できます。それ以外の場合は、Console の構成で管理者パスワードを変更し、Console を再起動してください。"
+  },
+  "account.passwordChange.error": {
+    "description": "管理者パスワードを変更できない場合の汎用エラー",
+    "value": "パスワードを変更できませんでした。もう一度お試しください。"
+  },
+  "account.passwordChange.samePassword": {
+    "description": "新しい管理者パスワードが現在のものと同じ場合のエラー",
+    "value": "新しいパスワードは現在のパスワードと異なる必要があります。"
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Console が OS のキーリングで管理者パスワードを読み書きできない場合のエラー",
+    "value": "パスワードの保存先を利用できないため、Console はパスワードを保存できませんでした。後でもう一度お試しください。"
+  },
   "login.error": {
     "description": "ログインに関するエラー",
     "value": "エラーの記録"

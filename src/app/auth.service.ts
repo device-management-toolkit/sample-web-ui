@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  **********************************************************************/
 
-import { HttpClient } from '@angular/common/http'
+import { HttpClient, HttpContext, HttpContextToken, HttpErrorResponse } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core'
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs'
-import { catchError, filter, map } from 'rxjs/operators'
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs'
+import { catchError, filter, map, shareReplay } from 'rxjs/operators'
 import { environment } from '../environments/environment'
 import { Router } from '@angular/router'
 import { ValidatorError, MPSVersion, RPSVersion } from '../models/models'
@@ -17,6 +17,8 @@ const SESSION_FLAG = 'sessionActive'
 
 // The session JWT. Cloud sends it; the Console binary purges it.
 const TOKEN_KEY = 'loggedInUser'
+
+export const HANDLE_AUTH_FORM_ERRORS = new HttpContextToken<boolean>(() => false)
 
 @Injectable({
   providedIn: 'root'
@@ -33,6 +35,11 @@ export class AuthService {
   )
 
   isLoggedIn = false
+  private logoutNavigationPending = false
+  // Kept in memory, not history state, so a reload or Back does not show it again.
+  private passwordChangedNotice = false
+  // One probe per session; see isPasswordChangeSupported().
+  private passwordChangeSupported$?: Observable<boolean>
   url = `${environment.mpsServer}/api/v1/authorize`
 
   constructor() {
@@ -140,6 +147,7 @@ export class AuthService {
   login(username: string, password: string): Observable<any> {
     return this.http.post<any>(this.url, { username, password }).pipe(
       map((data: any) => {
+        this.passwordChangeSupported$ = undefined
         if (!environment.useOAuth) {
           this.isLoggedIn = true
           if (environment.cloud) {
@@ -159,8 +167,50 @@ export class AuthService {
     )
   }
 
-  logout(): void {
-    if (environment.authDisabled) {
+  changePassword(
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string
+  ): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.url}/password`,
+      {
+        currentPassword,
+        newPassword,
+        confirmPassword
+      },
+      { context: new HttpContext().set(HANDLE_AUTH_FORM_ERRORS, true) }
+    )
+  }
+
+  // Temporary workaround until Console reports this capability (for example in
+  // /api/v1/version). Console registers password change only for standalone auth
+  // with the keyring secret backend. An empty request fails validation (400 JSON
+  // with a string `error`) before anything is read or stored; other backends
+  // answer 404 or the UI's index.html. Anything else, such as a 429, reads as
+  // unsupported. The result is cached until the next login or logout, so the
+  // mutating endpoint is probed once per session.
+  isPasswordChangeSupported(): Observable<boolean> {
+    if (environment.cloud || environment.useOAuth || environment.authDisabled) {
+      return of(false)
+    }
+    this.passwordChangeSupported$ ??= this.http.post(`${this.url}/password`, {}).pipe(
+      map(() => false),
+      catchError((error: HttpErrorResponse) => of(error.status === 400 && typeof error.error?.error === 'string')),
+      shareReplay(1)
+    )
+    return this.passwordChangeSupported$
+  }
+
+  // Returns true once after logout({ passwordChanged: true }).
+  consumePasswordChangedNotice(): boolean {
+    const notice = this.passwordChangedNotice
+    this.passwordChangedNotice = false
+    return notice
+  }
+
+  logout(options?: { passwordChanged?: boolean }): void {
+    if (environment.authDisabled || this.logoutNavigationPending) {
       return
     }
 
@@ -168,6 +218,10 @@ export class AuthService {
 
     this.isLoggedIn = false
     this.loggedInSubject$.next(this.isLoggedIn)
+    this.passwordChangeSupported$ = undefined
+    if (options?.passwordChanged) {
+      this.passwordChangedNotice = true
+    }
     localStorage.removeItem(SESSION_FLAG)
     localStorage.removeItem(TOKEN_KEY)
 
@@ -178,7 +232,12 @@ export class AuthService {
       this.http.post(`${this.url}/logout`, {}).subscribe({ error: () => undefined })
     }
 
-    this.router.navigate(['/login'])
+    // A late 401 must not start a second navigation to /login.
+    this.logoutNavigationPending = true
+    const reset = (): void => {
+      this.logoutNavigationPending = false
+    }
+    this.router.navigate(['/login']).then(reset, reset)
   }
 
   getMPSVersion(): Observable<any> {

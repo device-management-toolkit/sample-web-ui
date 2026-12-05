@@ -5,14 +5,19 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createSpyObj, type SpyObj } from '../test-helpers'
+import { Component } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideHttpClient } from '@angular/common/http'
+import { provideHttpClient, withInterceptors } from '@angular/common/http'
+import { MatDialog } from '@angular/material/dialog'
+import { MatSnackBar } from '@angular/material/snack-bar'
 import { AuthService } from './auth.service'
-import { Router } from '@angular/router'
+import { provideRouter, Router } from '@angular/router'
 import { environment } from '../environments/environment'
 import { MPSVersion, RPSVersion } from '../models/models'
 import { provideTranslateService } from '@ngx-translate/core'
+import { authorizationInterceptor } from './authorize.interceptor'
+import { errorHandlingInterceptor } from './error-handling.interceptor'
 
 describe('AuthService', () => {
   let service: AuthService
@@ -28,6 +33,7 @@ describe('AuthService', () => {
     // leftover flag makes the suite fail intermittently.
     localStorage.clear()
     routerSpy = createSpyObj('Router', ['navigate'])
+    routerSpy.navigate.mockResolvedValue(true)
     environment.mpsServer = mockEnvironment.mpsServer
     environment.rpsServer = mockEnvironment.rpsServer
     TestBed.configureTestingModule({
@@ -214,6 +220,173 @@ describe('AuthService', () => {
     })
   })
 
+  describe('changePassword', () => {
+    it('should send current and new passwords to the protected Console endpoint', () => {
+      service.changePassword('old-password', 'new-password-123', 'new-password-123').subscribe()
+
+      const req = httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/authorize/password`)
+      expect(req.request.method).toBe('POST')
+      expect(req.request.body).toEqual({
+        currentPassword: 'old-password',
+        newPassword: 'new-password-123',
+        confirmPassword: 'new-password-123'
+      })
+      req.flush({ message: 'password changed' })
+    })
+  })
+
+  describe('auth form interceptor integration', () => {
+    let dialog: SpyObj<MatDialog>
+
+    beforeEach(() => {
+      TestBed.resetTestingModule()
+      environment.cloud = false
+      environment.authDisabled = false
+      dialog = createSpyObj('MatDialog', ['open'])
+      TestBed.configureTestingModule({
+        providers: [
+          provideTranslateService(),
+          provideHttpClient(withInterceptors([authorizationInterceptor, errorHandlingInterceptor])),
+          provideHttpClientTesting(),
+          { provide: Router, useValue: routerSpy },
+          { provide: MatDialog, useValue: dialog },
+          { provide: MatSnackBar, useValue: createSpyObj('MatSnackBar', ['open']) }
+        ]
+      })
+      service = TestBed.inject(AuthService)
+      httpMock = TestBed.inject(HttpTestingController)
+      service.isLoggedIn = true
+      service.loggedInSubject$.next(true)
+      localStorage.setItem('sessionActive', 'true')
+    })
+
+    it('surfaces an incorrect current password without logging out or showing a session dialog', () => {
+      let responseStatus = 0
+      service.changePassword('wrong', 'New-password-123!', 'New-password-123!').subscribe({
+        error: (error) => (responseStatus = error.status)
+      })
+
+      const request = httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/authorize/password`)
+      expect(request.request.withCredentials).toBe(true)
+      request.flush(
+        { error: 'invalid credentials', message: 'Incorrect Username and/or Password!' },
+        { status: 401, statusText: 'Unauthorized' }
+      )
+
+      expect(responseStatus).toBe(401)
+      expect(service.isLoggedIn).toBe(true)
+      expect(localStorage.getItem('sessionActive')).toBe('true')
+      expect(routerSpy.navigate).not.toHaveBeenCalled()
+      expect(dialog.open).not.toHaveBeenCalled()
+    })
+
+    it('still logs out when the password-change session itself is invalid', () => {
+      service.changePassword('old', 'New-password-123!', 'New-password-123!').subscribe()
+      httpMock
+        .expectOne(`${mockEnvironment.mpsServer}/api/v1/authorize/password`)
+        .flush({ error: 'invalid access token' }, { status: 401, statusText: 'Unauthorized' })
+      httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/authorize/logout`).flush({})
+
+      expect(service.isLoggedIn).toBe(false)
+      expect(localStorage.getItem('sessionActive')).toBeNull()
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'])
+      expect(dialog.open).toHaveBeenCalledOnce()
+    })
+  })
+
+  describe('isPasswordChangeSupported', () => {
+    const passwordUrl = `${mockEnvironment.mpsServer}/api/v1/authorize/password`
+    const originalUseOAuth = environment.useOAuth
+
+    beforeEach(() => {
+      environment.cloud = false
+      environment.authDisabled = false
+      environment.useOAuth = false
+    })
+
+    afterEach(() => {
+      environment.useOAuth = originalUseOAuth
+    })
+
+    it.each([
+      {
+        name: 'keyring backend rejects the empty probe',
+        body: { error: 'current password, new password, and confirmation are required' },
+        status: 400,
+        expected: true
+      },
+      { name: 'route is not registered (config backend)', body: '404 page not found', status: 404, expected: false },
+      { name: 'unexpected success', body: { message: 'password changed' }, status: 200, expected: false }
+    ])('reports $expected when $name', ({ body, status, expected }) => {
+      let supported: boolean | undefined
+      service.isPasswordChangeSupported().subscribe((value) => (supported = value))
+
+      const request = httpMock.expectOne(passwordUrl)
+      expect(request.request.method).toBe('POST')
+      expect(request.request.body).toEqual({})
+      request.flush(body, { status, statusText: 'probe' })
+
+      expect(supported).toBe(expected)
+    })
+
+    it.each([
+      { name: 'Console is rate limiting', body: { error: 'too many requests' }, status: 429 },
+      { name: 'a 400 has no string error', body: { message: 'bad request' }, status: 400 },
+      { name: 'a 400 is not JSON', body: '<html>Bad Request</html>', status: 400 }
+    ])('reports false when $name', ({ body, status }) => {
+      let supported: boolean | undefined
+      service.isPasswordChangeSupported().subscribe((value) => (supported = value))
+
+      httpMock.expectOne(passwordUrl).flush(body, { status, statusText: 'probe' })
+
+      expect(supported).toBe(false)
+    })
+
+    it('probes once per session and again after logout', () => {
+      const results: boolean[] = []
+      service.isPasswordChangeSupported().subscribe((value) => results.push(value))
+      const probeRejected = { error: 'current password, new password, and confirmation are required' }
+      httpMock.expectOne(passwordUrl).flush(probeRejected, { status: 400, statusText: 'Bad Request' })
+      service.isPasswordChangeSupported().subscribe((value) => results.push(value))
+      httpMock.expectNone(passwordUrl)
+      expect(results).toEqual([true, true])
+
+      service.logout()
+      service.isPasswordChangeSupported().subscribe((value) => results.push(value))
+      httpMock.expectOne(passwordUrl).flush('404 page not found', { status: 404, statusText: 'Not Found' })
+
+      expect(results).toEqual([
+        true,
+        true,
+        false
+      ])
+    })
+
+    it('reports false when the embedded UI answers with index.html', () => {
+      let supported: boolean | undefined
+      service.isPasswordChangeSupported().subscribe((value) => (supported = value))
+
+      httpMock.expectOne(passwordUrl).flush('<!doctype html><app-root></app-root>', { status: 200, statusText: 'OK' })
+
+      expect(supported).toBe(false)
+    })
+
+    it.each([
+      { name: 'cloud', cloud: true, oauth: false, disabled: false },
+      { name: 'OAuth', cloud: false, oauth: true, disabled: false },
+      { name: 'auth disabled', cloud: false, oauth: false, disabled: true }
+    ])('reports false without a request in $name mode', ({ cloud, oauth, disabled }) => {
+      environment.cloud = cloud
+      environment.useOAuth = oauth
+      environment.authDisabled = disabled
+      let supported: boolean | undefined
+      service.isPasswordChangeSupported().subscribe((value) => (supported = value))
+
+      httpMock.expectNone(passwordUrl)
+      expect(supported).toBe(false)
+    })
+  })
+
   describe('logout', () => {
     it('should clear session state and navigate to login', () => {
       const removeItemSpy = vi.spyOn(localStorage, 'removeItem')
@@ -224,6 +397,38 @@ describe('AuthService', () => {
       expect(removeItemSpy).toHaveBeenCalledWith('sessionActive')
       expect(removeItemSpy).toHaveBeenCalledWith('loggedInUser')
       expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'])
+    })
+
+    it('should leave a one-shot password-changed notice for the login page', () => {
+      service.logout({ passwordChanged: true })
+
+      expect(routerSpy.navigate).toHaveBeenCalledWith(['/login'])
+      expect(service.consumePasswordChangedNotice()).toBe(true)
+      expect(service.consumePasswordChangedNotice()).toBe(false)
+    })
+
+    it('should not leave a password-changed notice after a plain logout', () => {
+      service.logout()
+
+      expect(service.consumePasswordChangedNotice()).toBe(false)
+    })
+
+    it('should ignore a repeated logout while the login navigation is pending', async () => {
+      let finish!: (ok: boolean) => void
+      routerSpy.navigate.mockReturnValue(new Promise<boolean>((resolve) => (finish = resolve)))
+
+      service.logout({ passwordChanged: true })
+      service.logout()
+
+      expect(routerSpy.navigate).toHaveBeenCalledTimes(1)
+      expect(service.consumePasswordChangedNotice()).toBe(true)
+
+      finish(true)
+      await Promise.resolve()
+      await Promise.resolve()
+      service.logout()
+
+      expect(routerSpy.navigate).toHaveBeenCalledTimes(2)
     })
 
     describe('enterprise', () => {
@@ -408,5 +613,32 @@ describe('AuthService', () => {
       expect(service.compareSemver('1.2.0', '1.1.5')).toBeGreaterThan(0)
       expect(service.compareSemver('1.0.0', '1.0.0')).toBe(0)
     })
+  })
+})
+
+@Component({ template: '' })
+class LoginStubComponent {}
+
+describe('AuthService logout with the real router', () => {
+  afterEach(() => localStorage.clear())
+
+  it('keeps the password-changed notice when a late 401 logs out again', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideTranslateService(),
+        provideRouter([{ path: 'login', component: LoginStubComponent }]),
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
+    })
+    const service = TestBed.inject(AuthService)
+    const router = TestBed.inject(Router)
+
+    service.logout({ passwordChanged: true })
+    service.logout()
+    await vi.waitFor(() => expect(router.lastSuccessfulNavigation()).not.toBeNull())
+
+    expect(router.url).toBe('/login')
+    expect(service.consumePasswordChangedNotice()).toBe(true)
   })
 })

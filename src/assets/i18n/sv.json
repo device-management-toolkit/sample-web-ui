@@ -3618,5 +3618,69 @@
   "kvm.connectionFailed": {
     "description": "Meddelande som visas när KVM-anslutningen misslyckas innan en session har upprättats",
     "value": "Autentisering misslyckades - Det gick inte att upprätta en KVM-anslutning."
+  },
+  "account.passwordChange.title": {
+    "description": "Rubrik för sidan där det fristående administratörslösenordet hanteras",
+    "value": "Ändra lösenord"
+  },
+  "account.passwordChange.description": {
+    "description": "Instruktion för att ändra det fristående administratörslösenordet",
+    "value": "Bekräfta ditt nuvarande lösenord innan du väljer ett nytt."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "Etikett för det nuvarande administratörslösenordet",
+    "value": "Nuvarande lösenord"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "Etikett för det nya administratörslösenordet",
+    "value": "Nytt lösenord"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "Etikett för att bekräfta det nya administratörslösenordet",
+    "value": "Bekräfta nytt lösenord"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "Tips om lösenordets styrka",
+    "value": "Använd minst 8 tecken med en liten bokstav, en stor bokstav, en siffra och en symbol."
+  },
+  "account.passwordChange.required": {
+    "description": "Valideringsmeddelande för obligatoriska lösenordsfält",
+    "value": "Det här fältet är obligatoriskt."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "Valideringsmeddelande för ett svagt nytt lösenord",
+    "value": "Använd minst 8 tecken med en liten bokstav, en stor bokstav, en siffra och en symbol."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "Valideringsmeddelande när bekräftelsen av det nya lösenordet inte stämmer",
+    "value": "De nya lösenorden stämmer inte överens."
+  },
+  "account.passwordChange.submit": {
+    "description": "Knapp för att ändra administratörslösenordet",
+    "value": "Ändra lösenord"
+  },
+  "account.passwordChange.success": {
+    "description": "Bekräftelse efter att administratörslösenordet har ändrats",
+    "value": "Lösenordet har ändrats. Logga in med ditt nya lösenord."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "Fel när det nuvarande administratörslösenordet är felaktigt",
+    "value": "Det nuvarande lösenordet är felaktigt."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "Visas när den här Console-konfigurationen inte stöder lösenordsändring i gränssnittet",
+    "value": "Lösenordet kan bara ändras när Console lagrar administratörsuppgifterna i operativsystemets nyckelring (AUTH_SECRET_BACKEND=keyring). Ändra annars administratörslösenordet i Console-konfigurationen och starta om Console."
+  },
+  "account.passwordChange.error": {
+    "description": "Allmänt fel när administratörslösenordet inte kan ändras",
+    "value": "Det gick inte att ändra lösenordet. Försök igen."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "Fel när det nya administratörslösenordet är samma som det nuvarande",
+    "value": "Det nya lösenordet måste skilja sig från det nuvarande lösenordet."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Fel när Console inte kan läsa eller skriva administratörslösenordet i operativsystemets nyckelring",
+    "value": "Console kunde inte spara lösenordet eftersom lösenordslagringen inte är tillgänglig. Försök igen senare."
   }
 }

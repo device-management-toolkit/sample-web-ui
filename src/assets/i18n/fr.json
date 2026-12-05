@@ -2148,6 +2148,70 @@
     "description": "Titre pour KVM",
     "value": "Activer KVM"
   },
+  "account.passwordChange.title": {
+    "description": "Titre de la page de gestion du mot de passe administrateur autonome",
+    "value": "Modifier le mot de passe"
+  },
+  "account.passwordChange.description": {
+    "description": "Instruction pour modifier le mot de passe administrateur autonome",
+    "value": "Vérifiez votre mot de passe actuel avant d'en choisir un nouveau."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "Libellé du mot de passe administrateur actuel",
+    "value": "Mot de passe actuel"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "Libellé du nouveau mot de passe administrateur",
+    "value": "Nouveau mot de passe"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "Libellé de confirmation du nouveau mot de passe administrateur",
+    "value": "Confirmer le nouveau mot de passe"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "Indication sur la robustesse du mot de passe",
+    "value": "Utilisez au moins 8 caractères avec une minuscule, une majuscule, un chiffre et un symbole."
+  },
+  "account.passwordChange.required": {
+    "description": "Message de validation pour les champs de mot de passe obligatoires",
+    "value": "Ce champ est obligatoire."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "Message de validation pour un nouveau mot de passe faible",
+    "value": "Utilisez au moins 8 caractères avec une minuscule, une majuscule, un chiffre et un symbole."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "Message de validation lorsque la confirmation du nouveau mot de passe ne correspond pas",
+    "value": "Les nouveaux mots de passe ne correspondent pas."
+  },
+  "account.passwordChange.submit": {
+    "description": "Bouton pour modifier le mot de passe administrateur",
+    "value": "Modifier le mot de passe"
+  },
+  "account.passwordChange.success": {
+    "description": "Message de réussite après la modification du mot de passe administrateur",
+    "value": "Mot de passe modifié. Veuillez vous connecter avec votre nouveau mot de passe."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "Erreur lorsque le mot de passe administrateur actuel est incorrect",
+    "value": "Le mot de passe actuel est incorrect."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "Affiché lorsque cette configuration de Console ne permet pas de modifier le mot de passe dans l'interface",
+    "value": "La modification du mot de passe n'est disponible que si Console stocke les identifiants administrateur dans le trousseau du système d'exploitation (AUTH_SECRET_BACKEND=keyring). Sinon, modifiez le mot de passe administrateur dans la configuration de Console et redémarrez Console."
+  },
+  "account.passwordChange.error": {
+    "description": "Erreur générique lorsque le mot de passe administrateur ne peut pas être modifié",
+    "value": "Impossible de modifier le mot de passe. Réessayez."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "Erreur lorsque le nouveau mot de passe administrateur est identique à l'actuel",
+    "value": "Le nouveau mot de passe doit être différent du mot de passe actuel."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Erreur lorsque Console ne peut pas lire ou écrire le mot de passe administrateur dans le trousseau du système d'exploitation",
+    "value": "Console n'a pas pu enregistrer le mot de passe, car le stockage des mots de passe est indisponible. Réessayez plus tard."
+  },
   "login.error": {
     "description": "Erreur lors de la connexion",
     "value": "Erreur de connexion"
