@@ -66,6 +66,7 @@ import { MatDivider } from '@angular/material/divider'
 import { MatCard, MatCardContent } from '@angular/material/card'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { DiscoveredDevicePaneComponent } from './discovered-device-pane/discovered-device-pane.component'
+import { controlModeKey, deviceControlMode, deviceProductType } from './device-info-sections/device-info-sections'
 import { adoptEligibility } from './adopt-eligibility'
 
 @Component({
@@ -576,25 +577,9 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.activeTab.set(0)
   }
 
-  getProductType(device: Device): string {
-    const skuNum = parseInt(device.deviceInfo?.fwSku ?? '', 10)
-    if (isNaN(skuNum)) return ''
-    const isISM = (skuNum & 0x10) > 0
-    const isVPro = (skuNum & 0x08) > 0
-    if (isISM) return 'ISM'
-    if (isVPro) return 'vPro'
-    return 'non-vPro'
-  }
-
-  getControlMode(device: Device): string {
-    const currentMode = device.deviceInfo?.currentMode
-    if (currentMode === undefined) return 'unknown'
-    const normalized = currentMode.trim().toLowerCase()
-    if (!normalized || normalized === 'not activated' || normalized === 'pre-provisioning state') return 'notActivated'
-    if (normalized.includes('admin')) return 'acm'
-    if (normalized.includes('client')) return 'ccm'
-    return 'unknown'
-  }
+  readonly getProductType = deviceProductType
+  readonly getControlMode = deviceControlMode
+  protected readonly controlModeKey = controlModeKey
 
   translateConnectionStatus(status?: boolean): string {
     switch (status) {
