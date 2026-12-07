@@ -1361,6 +1361,22 @@
     "description": "تسمية aria للزر تحديث حالة الطاقة",
     "value": "تحديث حالة الطاقة"
   },
+  "deviceToolbar.power.pending": {
+    "description": "Power tooltip suffix while a power action is in progress and Intel AMT has not reported its result yet",
+    "value": "في انتظار تأكيد Intel AMT"
+  },
+  "deviceToolbar.power.restarting": {
+    "description": "Power tooltip while a reset, power cycle or soft reset is in progress",
+    "value": "جارٍ إعادة التشغيل"
+  },
+  "deviceToolbar.power.sleepUnconfirmed": {
+    "description": "Power tooltip suffix after Sleep when Intel AMT kept reporting the device as on, so the UI cannot see it wake",
+    "value": "مطلوب؛ لا يمكن لـ Intel AMT الإبلاغ عن استيقاظ هذا الجهاز، انقر للتحديث"
+  },
+  "deviceToolbar.power.unreachable": {
+    "description": "Power tooltip suffix when the power state could not be read from Intel AMT",
+    "value": "تعذر الوصول إلى Intel AMT"
+  },
   "deviceUserConsent.description": {
     "description": "وصف موافقة المستخدم للأجهزة",
     "value": "يلزم وجود رمز موافقة المستخدم الذي تم إنشاؤه بواسطة Intel AMT للوصول إلى النظام."
