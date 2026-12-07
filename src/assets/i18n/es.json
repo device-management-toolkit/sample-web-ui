@@ -2208,6 +2208,102 @@
     "description": "Error cuando Console no puede leer ni escribir la contraseña de administrador en el llavero del sistema operativo",
     "value": "Console no pudo guardar la contraseña porque el almacenamiento de contraseñas no está disponible. Inténtelo más tarde."
   },
+  "setup.title": {
+    "description": "Título de la página de configuración inicial del administrador",
+    "value": "Configurar el administrador de Console"
+  },
+  "setup.description": {
+    "description": "Instrucción en la página de configuración inicial del administrador",
+    "value": "Cree las credenciales de administrador para esta instancia de Console."
+  },
+  "setup.tokenLabel": {
+    "description": "Etiqueta del token de configuración de un solo uso",
+    "value": "Token de configuración"
+  },
+  "setup.tokenHint": {
+    "description": "Sugerencia sobre dónde encontrar el token de configuración de un solo uso",
+    "value": "Pegue el token de un solo uso que se muestra en el terminal de Console."
+  },
+  "setup.tokenRequired": {
+    "description": "Mensaje de validación cuando el token de configuración está vacío",
+    "value": "El token de configuración es obligatorio."
+  },
+  "setup.usernameLabel": {
+    "description": "Etiqueta del nombre de usuario del administrador",
+    "value": "Nombre de usuario"
+  },
+  "setup.usernameRules": {
+    "description": "Sugerencia y mensaje de validación del formato permitido del nombre de usuario del administrador",
+    "value": "Use de 1 a 64 letras, dígitos, puntos, guiones bajos o guiones, y empiece por una letra o un dígito."
+  },
+  "setup.usernameRequired": {
+    "description": "Mensaje de validación cuando el nombre de usuario está vacío",
+    "value": "El nombre de usuario es obligatorio."
+  },
+  "setup.passwordLabel": {
+    "description": "Etiqueta de la contraseña del administrador",
+    "value": "Contraseña"
+  },
+  "setup.passwordHint": {
+    "description": "Sugerencia sobre la seguridad de la contraseña en la página de configuración",
+    "value": "Use al menos 8 caracteres con una letra minúscula, una letra mayúscula, un dígito y un símbolo."
+  },
+  "setup.passwordRequired": {
+    "description": "Mensaje de validación cuando la contraseña está vacía",
+    "value": "La contraseña es obligatoria."
+  },
+  "setup.passwordWeak": {
+    "description": "Mensaje de validación para una contraseña de administrador débil",
+    "value": "Use al menos 8 caracteres con una letra minúscula, una letra mayúscula, un dígito y un símbolo."
+  },
+  "setup.passwordWhitespace": {
+    "description": "Mensaje de validación cuando la contraseña empieza o termina con un espacio",
+    "value": "La contraseña no debe empezar ni terminar con un espacio."
+  },
+  "setup.confirmLabel": {
+    "description": "Etiqueta para confirmar la contraseña del administrador",
+    "value": "Confirmar contraseña"
+  },
+  "setup.confirmRequired": {
+    "description": "Mensaje de validación cuando la confirmación de la contraseña está vacía",
+    "value": "La confirmación de la contraseña es obligatoria."
+  },
+  "setup.confirmMismatch": {
+    "description": "Mensaje de validación cuando la confirmación de la contraseña no coincide",
+    "value": "Las contraseñas no coinciden."
+  },
+  "setup.submit": {
+    "description": "Botón que completa la configuración inicial",
+    "value": "Configurar administrador"
+  },
+  "setup.submitting": {
+    "description": "Texto del botón mientras se realiza la configuración inicial",
+    "value": "Configurando..."
+  },
+  "setup.note": {
+    "description": "Nota de que la configuración no inicia sesión al usuario",
+    "value": "La configuración no inicia sesión. Inicie sesión con sus nuevas credenciales cuando termine."
+  },
+  "setup.alreadyComplete": {
+    "description": "Mensaje cuando la configuración inicial ya se completó",
+    "value": "La configuración ya está completa. Inicie sesión con sus credenciales de administrador."
+  },
+  "setup.serviceUnavailable": {
+    "description": "Error cuando no se puede acceder al servicio de configuración local",
+    "value": "El servicio de configuración local no está disponible. Abra esta página en el host de Console."
+  },
+  "setup.tokenExpired": {
+    "description": "Error cuando el token de configuración de un solo uso ha caducado",
+    "value": "El token de configuración ha caducado. Reinicie Console y abra la nueva URL de configuración que imprime."
+  },
+  "setup.tokenInvalid": {
+    "description": "Error cuando el token de configuración de un solo uso no es válido",
+    "value": "El token de configuración no es válido. Compruebe el token que se muestra en el terminal de Console."
+  },
+  "setup.error": {
+    "description": "Error genérico cuando no se puede completar la configuración inicial",
+    "value": "No se pudo completar la configuración. Compruebe las credenciales e inténtelo de nuevo."
+  },
   "login.error": {
     "description": "Error al iniciar sesión",
     "value": "Error al iniciar sesión."

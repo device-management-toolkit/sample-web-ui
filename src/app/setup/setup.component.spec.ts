@@ -6,6 +6,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { of, throwError } from 'rxjs'
+import { provideTranslateService } from '@ngx-translate/core'
 import { createSpyObj, type SpyObj } from '../../test-helpers'
 import { AuthService } from '../auth.service'
 import { SetupComponent } from './setup.component'
@@ -25,13 +26,12 @@ describe('SetupComponent', () => {
     replaceLocation = vi.spyOn(window.location, 'replace').mockImplementation(() => undefined)
     authService = createSpyObj('AuthService', [
       'getSetupStatus',
-      'completeFirstRunSetup',
-      'clearLocalSession'
+      'completeFirstRunSetup'
     ])
     authService.getSetupStatus.mockReturnValue(of({ setupRequired: true }))
     TestBed.configureTestingModule({
       imports: [SetupComponent],
-      providers: [{ provide: AuthService, useValue: authService }]
+      providers: [provideTranslateService(), { provide: AuthService, useValue: authService }]
     })
 
     fixture = TestBed.createComponent(SetupComponent)
@@ -64,7 +64,6 @@ describe('SetupComponent', () => {
       'Strong-password-123!',
       'Strong-password-123!'
     )
-    expect(authService.clearLocalSession).toHaveBeenCalled()
     expect(replaceLocation).toHaveBeenCalledWith('https://console.example.test:8181/login')
   })
 
@@ -126,7 +125,7 @@ describe('SetupComponent', () => {
     component.submit()
 
     expect(component.setupRequired()).toBe(false)
-    expect(component.statusMessage()).toContain('Setup is already complete')
+    expect(component.statusMessage()).toBe('setup.alreadyComplete.value')
     expect(replaceLocation).not.toHaveBeenCalled()
   })
 
@@ -144,7 +143,7 @@ describe('SetupComponent', () => {
     component.submit()
 
     expect(component.statusIsError()).toBe(true)
-    expect(component.statusMessage()).toContain('not valid')
+    expect(component.statusMessage()).toBe('setup.tokenInvalid.value')
   })
 
   it('tells the user to restart Console when the setup token has expired', () => {
@@ -162,7 +161,7 @@ describe('SetupComponent', () => {
     component.submit()
 
     expect(component.statusIsError()).toBe(true)
-    expect(component.statusMessage()).toContain('Restart Console')
+    expect(component.statusMessage()).toBe('setup.tokenExpired.value')
     expect(component.setupTokenFromFragment()).toBe(true)
   })
 
@@ -195,11 +194,132 @@ describe('SetupComponent', () => {
     fixture.detectChanges()
 
     expect(authService.completeFirstRunSetup).not.toHaveBeenCalled()
-    expect(fixture.nativeElement.querySelector('mat-error')?.textContent).toContain('Passwords do not match.')
+    expect(fixture.nativeElement.querySelector('mat-error')?.textContent).toContain('setup.confirmMismatch.value')
 
     component.form.controls.password.setValue('Different-password-123!')
     fixture.detectChanges()
 
     expect(fixture.nativeElement.querySelector('mat-error')).toBeNull()
+  })
+
+  describe('credential rules', () => {
+    const strongPassword = 'Strong-password-123!'
+
+    function fill(username: string, password: string) {
+      component.form.setValue({ setupToken: 'setup-token', username, password, confirmPassword: password })
+    }
+
+    it.each([
+      'bad name',
+      '.admin',
+      '-admin',
+      '_admin',
+      'a'.repeat(65),
+      'admín',
+      'ad/min'
+    ])('rejects the username %j before submitting', (username) => {
+      fill(username, strongPassword)
+
+      component.submit()
+      fixture.detectChanges()
+
+      expect(authService.completeFirstRunSetup).not.toHaveBeenCalled()
+      expect(component.form.controls.username.hasError('pattern')).toBe(true)
+      expect(fixture.nativeElement.querySelector('mat-error')?.textContent).toContain('setup.usernameRules.value')
+    })
+
+    it.each([
+      'admin',
+      'a',
+      '9lives',
+      'a'.repeat(64),
+      'user.name_1-x'
+    ])('accepts the username %j', (username) => {
+      authService.completeFirstRunSetup.mockReturnValue(of({ status: 'configured' }))
+      fill(username, strongPassword)
+
+      component.submit()
+
+      expect(component.form.controls.username.valid).toBe(true)
+      expect(authService.completeFirstRunSetup).toHaveBeenCalledOnce()
+    })
+
+    it('shows the username rules as a hint', () => {
+      expect(fixture.nativeElement.textContent).toContain('setup.usernameRules.value')
+    })
+
+    it.each([
+      ` ${strongPassword}`,
+      `${strongPassword} `,
+      ` ${strongPassword} `,
+      `${strongPassword}\t`
+    ])('rejects the password %j with leading or trailing whitespace', (password) => {
+      fill('admin', password)
+
+      component.submit()
+      fixture.detectChanges()
+
+      expect(authService.completeFirstRunSetup).not.toHaveBeenCalled()
+      expect(component.form.controls.password.hasError('passwordWhitespace')).toBe(true)
+      expect(component.form.controls.password.hasError('weakPassword')).toBe(false)
+      expect(fixture.nativeElement.textContent).toContain('setup.passwordWhitespace.value')
+    })
+
+    it('allows spaces inside the password', () => {
+      authService.completeFirstRunSetup.mockReturnValue(of({ status: 'configured' }))
+      fill('admin', 'Strong password 123!')
+
+      component.submit()
+
+      expect(component.form.controls.password.valid).toBe(true)
+      expect(authService.completeFirstRunSetup).toHaveBeenCalledOnce()
+    })
+  })
+
+  describe('setup token in the URL', () => {
+    it('removes the fragment and keeps the router history state', () => {
+      window.history.replaceState({ navigationId: 7 }, document.title, '/setup#setup-token')
+      const replaceState = vi.spyOn(window.history, 'replaceState')
+
+      TestBed.createComponent(SetupComponent)
+
+      expect(replaceState).toHaveBeenCalledExactlyOnceWith({ navigationId: 7 }, document.title, '/setup')
+      expect(window.location.hash).toBe('')
+      expect(window.history.state).toEqual({ navigationId: 7 })
+    })
+
+    it('leaves the history entry alone when the URL has no fragment', () => {
+      window.history.replaceState({ navigationId: 7 }, document.title, '/setup')
+      const replaceState = vi.spyOn(window.history, 'replaceState')
+
+      TestBed.createComponent(SetupComponent)
+
+      expect(replaceState).not.toHaveBeenCalled()
+      expect(window.history.state).toEqual({ navigationId: 7 })
+    })
+  })
+
+  it('does not touch local storage after a successful setup', () => {
+    const removeItem = vi.spyOn(Storage.prototype, 'removeItem')
+    authService.completeFirstRunSetup.mockReturnValue(of({ status: 'configured' }))
+    component.form.patchValue({
+      username: 'admin',
+      password: 'Strong-password-123!',
+      confirmPassword: 'Strong-password-123!'
+    })
+
+    component.submit()
+
+    expect(removeItem).not.toHaveBeenCalled()
+    expect(replaceLocation).toHaveBeenCalledWith('https://console.example.test:8181/login')
+  })
+
+  it('shows the unavailable message when the status call fails, such as an empty 200', () => {
+    authService.getSetupStatus.mockReturnValue(throwError(() => ({ status: 200, error: null })))
+    const failed = TestBed.createComponent(SetupComponent)
+    failed.detectChanges()
+
+    expect(failed.componentInstance.statusIsError()).toBe(true)
+    expect(failed.componentInstance.statusMessage()).toBe('setup.serviceUnavailable.value')
   })
 })
