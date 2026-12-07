@@ -2208,6 +2208,102 @@
     "description": "Virhe, kun Console ei voi lukea tai kirjoittaa järjestelmänvalvojan salasanaa käyttöjärjestelmän avainnippuun",
     "value": "Console ei voinut tallentaa salasanaa, koska salasanojen tallennus ei ole käytettävissä. Yritä myöhemmin uudelleen."
   },
+  "setup.title": {
+    "description": "Ensimmäisen käynnistyksen järjestelmänvalvojan määrityssivun otsikko",
+    "value": "Määritä Consolen järjestelmänvalvoja"
+  },
+  "setup.description": {
+    "description": "Ohje järjestelmänvalvojan ensimmäisen määrityksen sivulla",
+    "value": "Luo tämän Console-esiintymän järjestelmänvalvojan tunnistetiedot."
+  },
+  "setup.tokenLabel": {
+    "description": "Kertakäyttöisen määritystunnuksen nimike",
+    "value": "Määritystunnus"
+  },
+  "setup.tokenHint": {
+    "description": "Vihje siitä, mistä kertakäyttöisen määritystunnuksen löytää",
+    "value": "Liitä Consolen terminaalissa näkyvä kertakäyttöinen tunnus."
+  },
+  "setup.tokenRequired": {
+    "description": "Vahvistusviesti, kun määritystunnus on tyhjä",
+    "value": "Määritystunnus on pakollinen."
+  },
+  "setup.usernameLabel": {
+    "description": "Järjestelmänvalvojan käyttäjänimen nimike",
+    "value": "Käyttäjänimi"
+  },
+  "setup.usernameRules": {
+    "description": "Vihje ja vahvistusviesti järjestelmänvalvojan käyttäjänimen sallitusta muodosta",
+    "value": "Käytä 1–64 kirjainta, numeroa, pistettä, alaviivaa tai yhdysviivaa ja aloita kirjaimella tai numerolla."
+  },
+  "setup.usernameRequired": {
+    "description": "Vahvistusviesti, kun käyttäjänimi on tyhjä",
+    "value": "Käyttäjänimi on pakollinen."
+  },
+  "setup.passwordLabel": {
+    "description": "Järjestelmänvalvojan salasanan nimike",
+    "value": "Salasana"
+  },
+  "setup.passwordHint": {
+    "description": "Vihje salasanan vahvuudesta määrityssivulla",
+    "value": "Käytä vähintään 8 merkkiä, joissa on pieni kirjain, iso kirjain, numero ja erikoismerkki."
+  },
+  "setup.passwordRequired": {
+    "description": "Vahvistusviesti, kun salasana on tyhjä",
+    "value": "Salasana on pakollinen."
+  },
+  "setup.passwordWeak": {
+    "description": "Vahvistusviesti heikolle järjestelmänvalvojan salasanalle",
+    "value": "Käytä vähintään 8 merkkiä, joissa on pieni kirjain, iso kirjain, numero ja erikoismerkki."
+  },
+  "setup.passwordWhitespace": {
+    "description": "Vahvistusviesti, kun salasana alkaa tai päättyy välilyöntiin",
+    "value": "Salasana ei saa alkaa tai päättyä välilyöntiin."
+  },
+  "setup.confirmLabel": {
+    "description": "Järjestelmänvalvojan salasanan vahvistuksen nimike",
+    "value": "Vahvista salasana"
+  },
+  "setup.confirmRequired": {
+    "description": "Vahvistusviesti, kun salasanan vahvistus on tyhjä",
+    "value": "Salasanan vahvistus on pakollinen."
+  },
+  "setup.confirmMismatch": {
+    "description": "Vahvistusviesti, kun salasanan vahvistus ei täsmää",
+    "value": "Salasanat eivät täsmää."
+  },
+  "setup.submit": {
+    "description": "Painike, joka viimeistelee ensimmäisen määrityksen",
+    "value": "Määritä järjestelmänvalvoja"
+  },
+  "setup.submitting": {
+    "description": "Painikkeen teksti ensimmäisen määrityksen aikana",
+    "value": "Määritetään..."
+  },
+  "setup.note": {
+    "description": "Huomautus, että määritys ei kirjaa käyttäjää sisään",
+    "value": "Määritys ei kirjaa sinua sisään. Kirjaudu sisään uusilla tunnuksillasi määrityksen jälkeen."
+  },
+  "setup.alreadyComplete": {
+    "description": "Viesti, kun ensimmäinen määritys on jo tehty",
+    "value": "Määritys on jo valmis. Kirjaudu sisään järjestelmänvalvojan tunnuksilla."
+  },
+  "setup.serviceUnavailable": {
+    "description": "Virhe, kun paikalliseen määrityspalveluun ei saada yhteyttä",
+    "value": "Paikallinen määrityspalvelu ei ole käytettävissä. Avaa tämä sivu Console-isännällä."
+  },
+  "setup.tokenExpired": {
+    "description": "Virhe, kun kertakäyttöinen määritystunnus on vanhentunut",
+    "value": "Määritystunnus on vanhentunut. Käynnistä Console uudelleen ja avaa sen tulostama uusi määritys-URL."
+  },
+  "setup.tokenInvalid": {
+    "description": "Virhe, kun kertakäyttöinen määritystunnus ei kelpaa",
+    "value": "Määritystunnus ei kelpaa. Tarkista Consolen terminaaliin tulostettu tunnus."
+  },
+  "setup.error": {
+    "description": "Yleinen virhe, kun ensimmäistä määritystä ei voi viimeistellä",
+    "value": "Määritystä ei voitu viimeistellä. Tarkista tunnukset ja yritä uudelleen."
+  },
   "login.error": {
     "description": "Virhe kirjautumisessa",
     "value": "Virheiden kirjaaminen"

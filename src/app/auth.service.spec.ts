@@ -454,6 +454,29 @@ describe('AuthService', () => {
       })
 
       it.each([
+        { name: 'an empty body', response: () => new Response(null, { status: 200 }) },
+        { name: 'a non-JSON body', response: () => new Response('<html></html>', { status: 200 }) },
+        { name: 'a JSON null body', response: () => new Response('null', { status: 200 }) }
+      ])('fails the status request on a 200 with $name', async ({ response }) => {
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue(response())
+
+        const error = await firstValueFrom(service.getSetupStatus()).catch((e: HttpErrorResponse) => e)
+
+        expect(error).toBeInstanceOf(HttpErrorResponse)
+        expect((error as HttpErrorResponse).status).toBe(200)
+      })
+
+      it('fails the setup request on a 200 without a JSON body', async () => {
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 200 }))
+
+        const error = await firstValueFrom(
+          service.completeFirstRunSetup('token', 'admin', 'Password-123!', 'Password-123!')
+        ).catch((e: HttpErrorResponse) => e)
+
+        expect(error).toBeInstanceOf(HttpErrorResponse)
+      })
+
+      it.each([
         { status: 409, code: 'SETUP_ALREADY_COMPLETED' },
         { status: 401, code: 'INVALID_SETUP_TOKEN' }
       ])('reports setup error $code to the setup page without logging out', async ({ status, code }) => {

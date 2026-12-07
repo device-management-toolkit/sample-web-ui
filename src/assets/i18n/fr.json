@@ -2212,6 +2212,102 @@
     "description": "Erreur lorsque Console ne peut pas lire ou écrire le mot de passe administrateur dans le trousseau du système d'exploitation",
     "value": "Console n'a pas pu enregistrer le mot de passe, car le stockage des mots de passe est indisponible. Réessayez plus tard."
   },
+  "setup.title": {
+    "description": "Titre de la page de configuration initiale de l'administrateur",
+    "value": "Configurer l'administrateur de Console"
+  },
+  "setup.description": {
+    "description": "Instruction sur la page de configuration initiale de l'administrateur",
+    "value": "Créez les identifiants administrateur de cette instance de Console."
+  },
+  "setup.tokenLabel": {
+    "description": "Libellé du jeton de configuration à usage unique",
+    "value": "Jeton de configuration"
+  },
+  "setup.tokenHint": {
+    "description": "Indication sur l'emplacement du jeton de configuration à usage unique",
+    "value": "Collez le jeton à usage unique affiché dans le terminal de Console."
+  },
+  "setup.tokenRequired": {
+    "description": "Message de validation lorsque le jeton de configuration est vide",
+    "value": "Le jeton de configuration est obligatoire."
+  },
+  "setup.usernameLabel": {
+    "description": "Libellé du nom d'utilisateur administrateur",
+    "value": "Nom d'utilisateur"
+  },
+  "setup.usernameRules": {
+    "description": "Indication et message de validation du format autorisé du nom d'utilisateur administrateur",
+    "value": "Utilisez de 1 à 64 lettres, chiffres, points, tirets bas ou tirets, en commençant par une lettre ou un chiffre."
+  },
+  "setup.usernameRequired": {
+    "description": "Message de validation lorsque le nom d'utilisateur est vide",
+    "value": "Le nom d'utilisateur est obligatoire."
+  },
+  "setup.passwordLabel": {
+    "description": "Libellé du mot de passe administrateur",
+    "value": "Mot de passe"
+  },
+  "setup.passwordHint": {
+    "description": "Indication sur la robustesse du mot de passe sur la page de configuration",
+    "value": "Utilisez au moins 8 caractères avec une minuscule, une majuscule, un chiffre et un symbole."
+  },
+  "setup.passwordRequired": {
+    "description": "Message de validation lorsque le mot de passe est vide",
+    "value": "Le mot de passe est obligatoire."
+  },
+  "setup.passwordWeak": {
+    "description": "Message de validation pour un mot de passe administrateur faible",
+    "value": "Utilisez au moins 8 caractères avec une minuscule, une majuscule, un chiffre et un symbole."
+  },
+  "setup.passwordWhitespace": {
+    "description": "Message de validation lorsque le mot de passe commence ou se termine par un espace",
+    "value": "Le mot de passe ne doit pas commencer ni se terminer par un espace."
+  },
+  "setup.confirmLabel": {
+    "description": "Libellé de confirmation du mot de passe administrateur",
+    "value": "Confirmer le mot de passe"
+  },
+  "setup.confirmRequired": {
+    "description": "Message de validation lorsque la confirmation du mot de passe est vide",
+    "value": "La confirmation du mot de passe est obligatoire."
+  },
+  "setup.confirmMismatch": {
+    "description": "Message de validation lorsque la confirmation du mot de passe ne correspond pas",
+    "value": "Les mots de passe ne correspondent pas."
+  },
+  "setup.submit": {
+    "description": "Bouton qui termine la configuration initiale",
+    "value": "Configurer l'administrateur"
+  },
+  "setup.submitting": {
+    "description": "Texte du bouton pendant la configuration initiale",
+    "value": "Configuration en cours..."
+  },
+  "setup.note": {
+    "description": "Note indiquant que la configuration ne connecte pas l'utilisateur",
+    "value": "La configuration ne vous connecte pas. Connectez-vous avec vos nouveaux identifiants une fois terminée."
+  },
+  "setup.alreadyComplete": {
+    "description": "Message lorsque la configuration initiale est déjà terminée",
+    "value": "La configuration est déjà terminée. Connectez-vous avec vos identifiants administrateur."
+  },
+  "setup.serviceUnavailable": {
+    "description": "Erreur lorsque le service de configuration local est inaccessible",
+    "value": "Le service de configuration local est indisponible. Ouvrez cette page sur l'hôte Console."
+  },
+  "setup.tokenExpired": {
+    "description": "Erreur lorsque le jeton de configuration à usage unique a expiré",
+    "value": "Le jeton de configuration a expiré. Redémarrez Console et ouvrez la nouvelle URL de configuration qu'il affiche."
+  },
+  "setup.tokenInvalid": {
+    "description": "Erreur lorsque le jeton de configuration à usage unique n'est pas valide",
+    "value": "Le jeton de configuration n'est pas valide. Vérifiez le jeton affiché dans le terminal de Console."
+  },
+  "setup.error": {
+    "description": "Erreur générique lorsque la configuration initiale ne peut pas être terminée",
+    "value": "Impossible de terminer la configuration. Vérifiez les identifiants et réessayez."
+  },
   "login.error": {
     "description": "Erreur lors de la connexion",
     "value": "Erreur de connexion"

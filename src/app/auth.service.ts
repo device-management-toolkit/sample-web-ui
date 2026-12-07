@@ -240,19 +240,14 @@ export class AuthService {
     return defer(() =>
       fetch(url, { ...init, credentials: 'omit' }).then(async (response) => {
         const body = await response.json().catch(() => null)
-        if (!response.ok) {
+        // Console always answers a successful setup call with JSON. An empty or
+        // non-JSON 200 (for example a proxy page) is a failure, not a result.
+        if (!response.ok || body === null) {
           throw new HttpErrorResponse({ error: body, status: response.status, statusText: response.statusText, url })
         }
         return body as T
       })
     )
-  }
-
-  clearLocalSession(): void {
-    this.isLoggedIn = false
-    this.loggedInSubject$.next(false)
-    localStorage.removeItem(SESSION_FLAG)
-    localStorage.removeItem(TOKEN_KEY)
   }
 
   private setupAPIBase(): string {
