@@ -221,20 +221,43 @@ describe('AddDeviceEnterpriseComponent with CIRA device', () => {
     })
   })
 
-  it('should make the device details read-only', () => {
+  it('should make the registered details read-only and keep the friendly name editable', () => {
     expect(component.isEdit).toBe(true)
     expect(component.isCIRA).toBe(true)
-    expect(component.form.disabled).toBe(true)
+    expect(component.form.get('friendlyName')?.enabled).toBe(true)
+    for (const name of ['hostname', 'username', 'password', 'tenantId', 'useTLS', 'allowSelfSigned']) {
+      expect(component.form.get(name)?.disabled).toBe(true)
+    }
     expect(fixture.nativeElement.querySelector('[data-cy="ciraReadOnly"]')).not.toBeNull()
     expect(fixture.nativeElement.querySelector('input[title="password"]')).toBeNull()
   })
 
-  it('should only send the guid and tags on submit', () => {
+  it('should only send the guid, friendly name and tags on submit', () => {
+    component.form.get('friendlyName')?.setValue('Lab Laptop')
     component.tags.set(['existing', 'floor-2'])
     component.submitForm()
 
-    expect(editDeviceSpy).toHaveBeenCalledWith({ guid: 'cira-guid-789', tags: ['existing', 'floor-2'] })
+    expect(editDeviceSpy).toHaveBeenCalledWith({
+      guid: 'cira-guid-789',
+      friendlyName: 'Lab Laptop',
+      tags: ['existing', 'floor-2']
+    })
     expect(dialogCloseSpy).toHaveBeenCalledWith({ submitted: true })
+  })
+
+  it('should accept an empty friendly name', () => {
+    component.form.get('friendlyName')?.setValue('')
+    component.submitForm()
+
+    expect(editDeviceSpy).toHaveBeenCalledWith({ guid: 'cira-guid-789', friendlyName: '', tags: ['existing'] })
+  })
+
+  it('should not submit a friendly name that is too long', () => {
+    component.form.get('friendlyName')?.setValue('x'.repeat(51))
+    component.submitForm()
+
+    expect(editDeviceSpy).not.toHaveBeenCalled()
+    expect(dialogCloseSpy).not.toHaveBeenCalled()
   })
 
   it('should treat a legacy row with an MPS username but no connectionType as CIRA', () => {
@@ -242,7 +265,8 @@ describe('AddDeviceEnterpriseComponent with CIRA device', () => {
     configure({ guid: 'legacy-guid', mpsusername: 'admin', tags: [] })
 
     expect(component.isCIRA).toBe(true)
-    expect(component.form.disabled).toBe(true)
+    expect(component.form.get('hostname')?.disabled).toBe(true)
+    expect(component.form.get('friendlyName')?.enabled).toBe(true)
   })
 })
 
