@@ -74,8 +74,8 @@ export class AddDeviceEnterpriseComponent {
   public readonly addFailure = signal<string | null>(null)
   // True when the dialog was opened with an existing device.
   public readonly isEdit: boolean
-  // CIRA devices are registered by the activation flow, so only their tags can
-  // be edited here; every other detail is read-only.
+  // CIRA devices are registered by the activation flow, so only their friendly
+  // name and tags can be edited here; every other detail is read-only.
   public readonly isCIRA: boolean
 
   constructor() {
@@ -90,6 +90,11 @@ export class AddDeviceEnterpriseComponent {
     }
     if (this.isCIRA) {
       this.form.disable()
+      // The friendly name is a label Console keeps for the user, not a registered
+      // detail. Activation may leave it empty, so it is optional here.
+      const friendlyName = this.form.controls['friendlyName']
+      friendlyName.setValidators([Validators.maxLength(50)])
+      friendlyName.enable()
     }
   }
 
@@ -107,9 +112,15 @@ export class AddDeviceEnterpriseComponent {
 
   submitForm(): void {
     if (this.isCIRA) {
-      // PATCH only the editable field so the server keeps the registered details.
-      const tagsOnly = { guid: this.deviceOrig.guid, tags: this.tags() } as Device
-      this.deviceService.editDevice(tagsOnly).subscribe({
+      const friendlyName = this.form.controls['friendlyName']
+      if (friendlyName.invalid) return
+      // PATCH only the editable fields so the server keeps the registered details.
+      const editable = {
+        guid: this.deviceOrig.guid,
+        friendlyName: friendlyName.value ?? '',
+        tags: this.tags()
+      } as Device
+      this.deviceService.editDevice(editable).subscribe({
         next: () => this.dialog.close({ submitted: true }),
         error: (err) => this.showError(err)
       })

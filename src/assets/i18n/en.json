@@ -277,7 +277,7 @@
   },
   "addDevice.ciraReadOnly": {
     "description": "Notice shown when editing a CIRA device",
-    "value": "This device connects through CIRA and was registered during activation. Only its tags can be edited here."
+    "value": "This device connects through CIRA and was registered during activation. Only its friendly name and tags can be edited here."
   },
   "addDevice.addAnyway": {
     "description": "Button that saves a device even though Console could not reach it",
