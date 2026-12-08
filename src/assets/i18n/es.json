@@ -133,7 +133,7 @@
   },
   "addDevice.ciraReadOnly": {
     "description": "Notice shown when editing a CIRA device",
-    "value": "Este dispositivo se conecta mediante CIRA y se registró durante la activación. Aquí solo se pueden editar sus etiquetas."
+    "value": "Este dispositivo se conecta mediante CIRA y se registró durante la activación. Aquí solo se pueden editar su nombre descriptivo y sus etiquetas."
   },
   "addDevice.alreadyDiscovered": {
     "description": "Question shown when the device being added already has a record in Discovered",
