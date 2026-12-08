@@ -31,6 +31,8 @@ export const errorHandlingInterceptor: HttpInterceptorFn = (request, next) => {
             // The user is on their way to /login; the caller need not report it too.
             return of()
           }
+        } else if (error.status === 409 && request.url.includes('/api/v1/devices/resolve/')) {
+          // The devices list handles this one itself: it offers to delete the duplicate entry.
         } else if (error.status === 412 || error.status === 409) {
           dialog.open(DialogContentComponent, {
             data: { name: translate.instant('error.itemModified.value') }

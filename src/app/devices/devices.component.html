@@ -121,6 +121,14 @@
         @if (element.friendlyName) {
           <span>&nbsp;({{ element.friendlyName }})</span>
         }
+        @if (element.deviceInfo?.guidUnresolved) {
+          <span
+            class="unresolved-guid"
+            data-cy="unresolvedGuid"
+            [matTooltip]="'devices.unresolved.tooltip.value' | translate"
+            >{{ 'devices.unresolved.label.value' | translate }}</span
+          >
+        }
       </mat-cell>
     </ng-container>
     <!-- guid Column -->
