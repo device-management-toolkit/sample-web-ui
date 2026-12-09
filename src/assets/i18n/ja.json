@@ -2140,6 +2140,166 @@
     "description": "KVMのタイトル",
     "value": "KVMを有効にする"
   },
+  "account.passwordChange.title": {
+    "description": "スタンドアロン管理者パスワード管理ページのタイトル",
+    "value": "パスワードの変更"
+  },
+  "account.passwordChange.description": {
+    "description": "スタンドアロン管理者パスワードを変更する手順",
+    "value": "新しいパスワードを選択する前に、現在のパスワードを確認してください。"
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "現在の管理者パスワードのラベル",
+    "value": "現在のパスワード"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "新しい管理者パスワードのラベル",
+    "value": "新しいパスワード"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "新しい管理者パスワードの確認用ラベル",
+    "value": "新しいパスワードの確認"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "パスワードの強度に関するヒント",
+    "value": "小文字、大文字、数字、記号をそれぞれ含む 8 文字以上を使用してください。"
+  },
+  "account.passwordChange.required": {
+    "description": "必須のパスワード欄の検証メッセージ",
+    "value": "この項目は必須です。"
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "弱い新しいパスワードの検証メッセージ",
+    "value": "小文字、大文字、数字、記号をそれぞれ含む 8 文字以上を使用してください。"
+  },
+  "account.passwordChange.mismatch": {
+    "description": "新しいパスワードの確認が一致しない場合の検証メッセージ",
+    "value": "新しいパスワードが一致しません。"
+  },
+  "account.passwordChange.submit": {
+    "description": "管理者パスワードを変更するボタン",
+    "value": "パスワードの変更"
+  },
+  "account.passwordChange.success": {
+    "description": "管理者パスワードの変更後の成功メッセージ",
+    "value": "パスワードを変更しました。新しいパスワードでサインインしてください。"
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "現在の管理者パスワードが正しくない場合のエラー",
+    "value": "現在のパスワードが正しくありません。"
+  },
+  "account.passwordChange.unavailable": {
+    "description": "この Console 構成で UI からのパスワード変更がサポートされていない場合に表示",
+    "value": "パスワードの変更は、Console が管理者の資格情報を OS のキーリングに保存している場合 (AUTH_SECRET_BACKEND=keyring) にのみ利用できます。それ以外の場合は、Console の構成で管理者パスワードを変更し、Console を再起動してください。"
+  },
+  "account.passwordChange.error": {
+    "description": "管理者パスワードを変更できない場合の汎用エラー",
+    "value": "パスワードを変更できませんでした。もう一度お試しください。"
+  },
+  "account.passwordChange.samePassword": {
+    "description": "新しい管理者パスワードが現在のものと同じ場合のエラー",
+    "value": "新しいパスワードは現在のパスワードと異なる必要があります。"
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Console が OS のキーリングで管理者パスワードを読み書きできない場合のエラー",
+    "value": "パスワードの保存先を利用できないため、Console はパスワードを保存できませんでした。後でもう一度お試しください。"
+  },
+  "setup.title": {
+    "description": "初回の管理者セットアップページのタイトル",
+    "value": "Console 管理者のセットアップ"
+  },
+  "setup.description": {
+    "description": "初回の管理者セットアップページの説明",
+    "value": "この Console インスタンスの管理者の資格情報を作成してください。"
+  },
+  "setup.tokenLabel": {
+    "description": "ワンタイムのセットアップトークンのラベル",
+    "value": "セットアップトークン"
+  },
+  "setup.tokenHint": {
+    "description": "ワンタイムのセットアップトークンの場所に関するヒント",
+    "value": "Console のターミナルに表示されたワンタイムトークンを貼り付けてください。"
+  },
+  "setup.tokenRequired": {
+    "description": "セットアップトークンが空の場合の検証メッセージ",
+    "value": "セットアップトークンは必須です。"
+  },
+  "setup.usernameLabel": {
+    "description": "管理者ユーザー名のラベル",
+    "value": "ユーザー名"
+  },
+  "setup.usernameRules": {
+    "description": "管理者ユーザー名の使用可能な形式に関するヒントと検証メッセージ",
+    "value": "英字、数字、ピリオド、アンダースコア、ハイフンを使って 1～64 文字で入力し、先頭は英字または数字にしてください。"
+  },
+  "setup.usernameRequired": {
+    "description": "ユーザー名が空の場合の検証メッセージ",
+    "value": "ユーザー名は必須です。"
+  },
+  "setup.passwordLabel": {
+    "description": "管理者パスワードのラベル",
+    "value": "パスワード"
+  },
+  "setup.passwordHint": {
+    "description": "セットアップページのパスワード強度に関するヒント",
+    "value": "小文字、大文字、数字、記号をそれぞれ含む 8 文字以上を使用してください。"
+  },
+  "setup.passwordRequired": {
+    "description": "パスワードが空の場合の検証メッセージ",
+    "value": "パスワードは必須です。"
+  },
+  "setup.passwordWeak": {
+    "description": "弱い管理者パスワードの検証メッセージ",
+    "value": "小文字、大文字、数字、記号をそれぞれ含む 8 文字以上を使用してください。"
+  },
+  "setup.passwordWhitespace": {
+    "description": "パスワードの先頭または末尾がスペースの場合の検証メッセージ",
+    "value": "パスワードの先頭と末尾にスペースを使用することはできません。"
+  },
+  "setup.confirmLabel": {
+    "description": "管理者パスワード確認用のラベル",
+    "value": "パスワードの確認"
+  },
+  "setup.confirmRequired": {
+    "description": "パスワードの確認が空の場合の検証メッセージ",
+    "value": "パスワードの確認は必須です。"
+  },
+  "setup.confirmMismatch": {
+    "description": "パスワードの確認が一致しない場合の検証メッセージ",
+    "value": "パスワードが一致しません。"
+  },
+  "setup.submit": {
+    "description": "初回セットアップを完了するボタン",
+    "value": "管理者をセットアップ"
+  },
+  "setup.submitting": {
+    "description": "初回セットアップ中のボタンテキスト",
+    "value": "セットアップ中..."
+  },
+  "setup.note": {
+    "description": "セットアップではサインインされないことの注記",
+    "value": "セットアップではサインインされません。完了後、新しい資格情報でサインインしてください。"
+  },
+  "setup.alreadyComplete": {
+    "description": "初回セットアップが完了済みの場合のメッセージ",
+    "value": "セットアップは既に完了しています。管理者の資格情報でサインインしてください。"
+  },
+  "setup.serviceUnavailable": {
+    "description": "ローカルのセットアップサービスに接続できない場合のエラー",
+    "value": "ローカルのセットアップサービスを利用できません。Console ホストでこのページを開いてください。"
+  },
+  "setup.tokenExpired": {
+    "description": "ワンタイムのセットアップトークンの期限が切れた場合のエラー",
+    "value": "セットアップトークンの期限が切れました。Console を再起動し、表示される新しいセットアップ URL を開いてください。"
+  },
+  "setup.tokenInvalid": {
+    "description": "ワンタイムのセットアップトークンが無効な場合のエラー",
+    "value": "セットアップトークンが無効です。Console のターミナルに表示されたトークンを確認してください。"
+  },
+  "setup.error": {
+    "description": "初回セットアップを完了できない場合の汎用エラー",
+    "value": "セットアップを完了できませんでした。資格情報を確認して、もう一度お試しください。"
+  },
   "login.error": {
     "description": "ログインに関するエラー",
     "value": "エラーの記録"

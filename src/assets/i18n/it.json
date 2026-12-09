@@ -2140,6 +2140,166 @@
     "description": "Titolo per KVM",
     "value": "Abilitare KVM"
   },
+  "account.passwordChange.title": {
+    "description": "Titolo della pagina di gestione della password dell'amministratore autonomo",
+    "value": "Cambia password"
+  },
+  "account.passwordChange.description": {
+    "description": "Istruzioni per cambiare la password dell'amministratore autonomo",
+    "value": "Verifica la password attuale prima di sceglierne una nuova."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "Etichetta della password attuale dell'amministratore",
+    "value": "Password attuale"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "Etichetta della nuova password dell'amministratore",
+    "value": "Nuova password"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "Etichetta per confermare la nuova password dell'amministratore",
+    "value": "Conferma la nuova password"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "Suggerimento sulla complessità della password",
+    "value": "Usa almeno 8 caratteri con una lettera minuscola, una lettera maiuscola, una cifra e un simbolo."
+  },
+  "account.passwordChange.required": {
+    "description": "Messaggio di convalida per i campi password obbligatori",
+    "value": "Questo campo è obbligatorio."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "Messaggio di convalida per una nuova password debole",
+    "value": "Usa almeno 8 caratteri con una lettera minuscola, una lettera maiuscola, una cifra e un simbolo."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "Messaggio di convalida quando la conferma della nuova password non corrisponde",
+    "value": "Le nuove password non corrispondono."
+  },
+  "account.passwordChange.submit": {
+    "description": "Pulsante per cambiare la password dell'amministratore",
+    "value": "Cambia password"
+  },
+  "account.passwordChange.success": {
+    "description": "Messaggio di conferma dopo il cambio della password dell'amministratore",
+    "value": "Password cambiata correttamente. Accedi con la nuova password."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "Errore quando la password attuale dell'amministratore è errata",
+    "value": "La password attuale non è corretta."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "Mostrato quando questa configurazione di Console non consente di cambiare la password nell'interfaccia",
+    "value": "Il cambio della password è disponibile solo quando Console memorizza le credenziali dell'amministratore nel portachiavi del sistema operativo (AUTH_SECRET_BACKEND=keyring). Altrimenti, cambia la password dell'amministratore nella configurazione di Console e riavvia Console."
+  },
+  "account.passwordChange.error": {
+    "description": "Errore generico quando non è possibile cambiare la password dell'amministratore",
+    "value": "Impossibile cambiare la password. Riprova."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "Errore quando la nuova password dell'amministratore coincide con quella attuale",
+    "value": "La nuova password deve essere diversa da quella attuale."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Errore quando Console non riesce a leggere o scrivere la password dell'amministratore nel portachiavi del sistema operativo",
+    "value": "Console non è riuscita a salvare la password perché l'archivio delle password non è disponibile. Riprova più tardi."
+  },
+  "setup.title": {
+    "description": "Titolo della pagina di configurazione iniziale dell'amministratore",
+    "value": "Configura l'amministratore di Console"
+  },
+  "setup.description": {
+    "description": "Istruzioni nella pagina di configurazione iniziale dell'amministratore",
+    "value": "Crea le credenziali dell'amministratore per questa istanza di Console."
+  },
+  "setup.tokenLabel": {
+    "description": "Etichetta del token di configurazione monouso",
+    "value": "Token di configurazione"
+  },
+  "setup.tokenHint": {
+    "description": "Suggerimento su dove trovare il token di configurazione monouso",
+    "value": "Incolla il token monouso mostrato nel terminale di Console."
+  },
+  "setup.tokenRequired": {
+    "description": "Messaggio di convalida quando il token di configurazione è vuoto",
+    "value": "Il token di configurazione è obbligatorio."
+  },
+  "setup.usernameLabel": {
+    "description": "Etichetta del nome utente dell'amministratore",
+    "value": "Nome utente"
+  },
+  "setup.usernameRules": {
+    "description": "Suggerimento e messaggio di convalida sul formato consentito del nome utente dell'amministratore",
+    "value": "Usa da 1 a 64 lettere, cifre, punti, trattini bassi o trattini, iniziando con una lettera o una cifra."
+  },
+  "setup.usernameRequired": {
+    "description": "Messaggio di convalida quando il nome utente è vuoto",
+    "value": "Il nome utente è obbligatorio."
+  },
+  "setup.passwordLabel": {
+    "description": "Etichetta della password dell'amministratore",
+    "value": "Password"
+  },
+  "setup.passwordHint": {
+    "description": "Suggerimento sulla complessità della password nella pagina di configurazione",
+    "value": "Usa almeno 8 caratteri con una lettera minuscola, una lettera maiuscola, una cifra e un simbolo."
+  },
+  "setup.passwordRequired": {
+    "description": "Messaggio di convalida quando la password è vuota",
+    "value": "La password è obbligatoria."
+  },
+  "setup.passwordWeak": {
+    "description": "Messaggio di convalida per una password amministratore debole",
+    "value": "Usa almeno 8 caratteri con una lettera minuscola, una lettera maiuscola, una cifra e un simbolo."
+  },
+  "setup.passwordWhitespace": {
+    "description": "Messaggio di convalida quando la password inizia o finisce con uno spazio",
+    "value": "La password non deve iniziare né finire con uno spazio."
+  },
+  "setup.confirmLabel": {
+    "description": "Etichetta per confermare la password dell'amministratore",
+    "value": "Conferma password"
+  },
+  "setup.confirmRequired": {
+    "description": "Messaggio di convalida quando la conferma della password è vuota",
+    "value": "La conferma della password è obbligatoria."
+  },
+  "setup.confirmMismatch": {
+    "description": "Messaggio di convalida quando la conferma della password non corrisponde",
+    "value": "Le password non corrispondono."
+  },
+  "setup.submit": {
+    "description": "Pulsante che completa la configurazione iniziale",
+    "value": "Configura amministratore"
+  },
+  "setup.submitting": {
+    "description": "Testo del pulsante durante la configurazione iniziale",
+    "value": "Configurazione in corso..."
+  },
+  "setup.note": {
+    "description": "Nota che la configurazione non effettua l'accesso",
+    "value": "La configurazione non effettua l'accesso. Accedi con le nuove credenziali al termine."
+  },
+  "setup.alreadyComplete": {
+    "description": "Messaggio quando la configurazione iniziale è già completata",
+    "value": "La configurazione è già completata. Accedi con le credenziali dell'amministratore."
+  },
+  "setup.serviceUnavailable": {
+    "description": "Errore quando il servizio di configurazione locale non è raggiungibile",
+    "value": "Il servizio di configurazione locale non è disponibile. Apri questa pagina sull'host di Console."
+  },
+  "setup.tokenExpired": {
+    "description": "Errore quando il token di configurazione monouso è scaduto",
+    "value": "Il token di configurazione è scaduto. Riavvia Console e apri il nuovo URL di configurazione che viene stampato."
+  },
+  "setup.tokenInvalid": {
+    "description": "Errore quando il token di configurazione monouso non è valido",
+    "value": "Il token di configurazione non è valido. Controlla il token stampato nel terminale di Console."
+  },
+  "setup.error": {
+    "description": "Errore generico quando la configurazione iniziale non può essere completata",
+    "value": "Impossibile completare la configurazione. Controlla le credenziali e riprova."
+  },
   "login.error": {
     "description": "Errore durante il login",
     "value": "Registrazione degli errori"

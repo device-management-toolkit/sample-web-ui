@@ -12,6 +12,9 @@
       @if (!useOAuth) {
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
           <mat-card-content class="flex-row flex-wrap">
+            @if (passwordChanged) {
+              <p class="password-changed" role="status">{{ 'account.passwordChange.success.value' | translate }}</p>
+            }
             <mat-form-field class="flex flex-1">
               <input
                 formControlName="userId"
