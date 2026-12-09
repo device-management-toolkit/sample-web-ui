@@ -1,0 +1,78 @@
+<div class="setup-page">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>{{ 'setup.title.value' | translate }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      @if (setupRequired()) {
+        <p>{{ 'setup.description.value' | translate }}</p>
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          @if (!setupTokenFromFragment()) {
+            <mat-form-field>
+              <mat-label>{{ 'setup.tokenLabel.value' | translate }}</mat-label>
+              <input matInput type="password" autocomplete="off" formControlName="setupToken" />
+              <mat-hint>{{ 'setup.tokenHint.value' | translate }}</mat-hint>
+              @if (form.controls.setupToken.hasError('required')) {
+                <mat-error>{{ 'setup.tokenRequired.value' | translate }}</mat-error>
+              }
+            </mat-form-field>
+          }
+
+          <mat-form-field>
+            <mat-label>{{ 'setup.usernameLabel.value' | translate }}</mat-label>
+            <input matInput autocomplete="username" formControlName="username" />
+            <mat-hint>{{ 'setup.usernameRules.value' | translate }}</mat-hint>
+            @if (form.controls.username.hasError('required')) {
+              <mat-error>{{ 'setup.usernameRequired.value' | translate }}</mat-error>
+            } @else if (form.controls.username.hasError('pattern')) {
+              <mat-error>{{ 'setup.usernameRules.value' | translate }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>{{ 'setup.passwordLabel.value' | translate }}</mat-label>
+            <input matInput type="password" autocomplete="new-password" formControlName="password" />
+            <mat-hint>{{ 'setup.passwordHint.value' | translate }}</mat-hint>
+            @if (form.controls.password.hasError('required')) {
+              <mat-error>{{ 'setup.passwordRequired.value' | translate }}</mat-error>
+            } @else if (form.controls.password.hasError('weakPassword')) {
+              <mat-error>{{ 'setup.passwordWeak.value' | translate }}</mat-error>
+            } @else if (form.controls.password.hasError('passwordWhitespace')) {
+              <mat-error>{{ 'setup.passwordWhitespace.value' | translate }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>{{ 'setup.confirmLabel.value' | translate }}</mat-label>
+            <input
+              matInput
+              type="password"
+              autocomplete="new-password"
+              formControlName="confirmPassword"
+              [errorStateMatcher]="confirmationErrorState" />
+            @if (form.controls.confirmPassword.hasError('required')) {
+              <mat-error>{{ 'setup.confirmRequired.value' | translate }}</mat-error>
+            } @else if (confirmationMismatch) {
+              <mat-error>{{ 'setup.confirmMismatch.value' | translate }}</mat-error>
+            }
+          </mat-form-field>
+
+          <button mat-flat-button type="submit" [disabled]="isLoading()">
+            @if (isLoading()) {
+              <span>{{ 'setup.submitting.value' | translate }}</span>
+            } @else {
+              <span>{{ 'setup.submit.value' | translate }}</span>
+            }
+          </button>
+        </form>
+        <p class="setup-note">{{ 'setup.note.value' | translate }}</p>
+      }
+
+      @if (statusMessage()) {
+        <p class="status-message" [class.error]="statusIsError()" role="status" aria-live="polite">
+          {{ statusMessage() }}
+        </p>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>
