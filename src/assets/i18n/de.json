@@ -2156,6 +2156,166 @@
     "description": "Titel für KVM",
     "value": "KVM aktivieren"
   },
+  "account.passwordChange.title": {
+    "description": "Titel der Seite zur Verwaltung des eigenständigen Administratorkennworts",
+    "value": "Kennwort ändern"
+  },
+  "account.passwordChange.description": {
+    "description": "Anleitung zum Ändern des eigenständigen Administratorkennworts",
+    "value": "Bestätigen Sie Ihr aktuelles Kennwort, bevor Sie ein neues wählen."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "Bezeichnung für das aktuelle Administratorkennwort",
+    "value": "Aktuelles Kennwort"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "Bezeichnung für das neue Administratorkennwort",
+    "value": "Neues Kennwort"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "Bezeichnung für die Bestätigung des neuen Administratorkennworts",
+    "value": "Neues Kennwort bestätigen"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "Hinweis zur Kennwortstärke",
+    "value": "Verwenden Sie mindestens 8 Zeichen mit einem Kleinbuchstaben, einem Großbuchstaben, einer Ziffer und einem Sonderzeichen."
+  },
+  "account.passwordChange.required": {
+    "description": "Validierungsmeldung für erforderliche Kennwortfelder",
+    "value": "Dieses Feld ist erforderlich."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "Validierungsmeldung für ein schwaches neues Kennwort",
+    "value": "Verwenden Sie mindestens 8 Zeichen mit einem Kleinbuchstaben, einem Großbuchstaben, einer Ziffer und einem Sonderzeichen."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "Validierungsmeldung, wenn die Bestätigung des neuen Kennworts nicht übereinstimmt",
+    "value": "Die neuen Kennwörter stimmen nicht überein."
+  },
+  "account.passwordChange.submit": {
+    "description": "Schaltfläche zum Ändern des Administratorkennworts",
+    "value": "Kennwort ändern"
+  },
+  "account.passwordChange.success": {
+    "description": "Erfolgsmeldung nach dem Ändern des Administratorkennworts",
+    "value": "Kennwort erfolgreich geändert. Bitte melden Sie sich mit Ihrem neuen Kennwort an."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "Fehler, wenn das aktuelle Administratorkennwort falsch ist",
+    "value": "Das aktuelle Kennwort ist falsch."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "Wird angezeigt, wenn diese Console-Konfiguration das Ändern des Kennworts in der Benutzeroberfläche nicht unterstützt",
+    "value": "Das Ändern des Kennworts ist nur möglich, wenn Console die Administrator-Anmeldedaten im Schlüsselbund des Betriebssystems speichert (AUTH_SECRET_BACKEND=keyring). Andernfalls ändern Sie das Administratorkennwort in der Console-Konfiguration und starten Console neu."
+  },
+  "account.passwordChange.error": {
+    "description": "Allgemeiner Fehler, wenn das Administratorkennwort nicht geändert werden kann",
+    "value": "Das Kennwort konnte nicht geändert werden. Versuchen Sie es erneut."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "Fehler, wenn das neue Administratorkennwort dem aktuellen entspricht",
+    "value": "Das neue Kennwort muss sich vom aktuellen Kennwort unterscheiden."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Fehler, wenn Console das Administratorkennwort im Schlüsselbund des Betriebssystems nicht lesen oder schreiben kann",
+    "value": "Console konnte das Kennwort nicht speichern, da der Kennwortspeicher nicht verfügbar ist. Versuchen Sie es später erneut."
+  },
+  "setup.title": {
+    "description": "Titel der Einrichtungsseite für den Administrator beim ersten Start",
+    "value": "Console-Administrator einrichten"
+  },
+  "setup.description": {
+    "description": "Anleitung auf der Einrichtungsseite für den Administrator",
+    "value": "Erstellen Sie die Administrator-Anmeldedaten für diese Console-Instanz."
+  },
+  "setup.tokenLabel": {
+    "description": "Bezeichnung für das einmalige Einrichtungstoken",
+    "value": "Einrichtungstoken"
+  },
+  "setup.tokenHint": {
+    "description": "Hinweis, wo das einmalige Einrichtungstoken zu finden ist",
+    "value": "Fügen Sie das einmalige Token ein, das im Console-Terminal angezeigt wird."
+  },
+  "setup.tokenRequired": {
+    "description": "Validierungsmeldung, wenn das Einrichtungstoken leer ist",
+    "value": "Das Einrichtungstoken ist erforderlich."
+  },
+  "setup.usernameLabel": {
+    "description": "Bezeichnung für den Administratorbenutzernamen",
+    "value": "Benutzername"
+  },
+  "setup.usernameRules": {
+    "description": "Hinweis und Validierungsmeldung zum zulässigen Format des Administratorbenutzernamens",
+    "value": "Verwenden Sie 1–64 Buchstaben, Ziffern, Punkte, Unterstriche oder Bindestriche und beginnen Sie mit einem Buchstaben oder einer Ziffer."
+  },
+  "setup.usernameRequired": {
+    "description": "Validierungsmeldung, wenn der Benutzername leer ist",
+    "value": "Der Benutzername ist erforderlich."
+  },
+  "setup.passwordLabel": {
+    "description": "Bezeichnung für das Administratorkennwort",
+    "value": "Kennwort"
+  },
+  "setup.passwordHint": {
+    "description": "Hinweis zur Kennwortstärke auf der Einrichtungsseite",
+    "value": "Verwenden Sie mindestens 8 Zeichen mit einem Kleinbuchstaben, einem Großbuchstaben, einer Ziffer und einem Sonderzeichen."
+  },
+  "setup.passwordRequired": {
+    "description": "Validierungsmeldung, wenn das Kennwort leer ist",
+    "value": "Das Kennwort ist erforderlich."
+  },
+  "setup.passwordWeak": {
+    "description": "Validierungsmeldung für ein schwaches Administratorkennwort",
+    "value": "Verwenden Sie mindestens 8 Zeichen mit einem Kleinbuchstaben, einem Großbuchstaben, einer Ziffer und einem Sonderzeichen."
+  },
+  "setup.passwordWhitespace": {
+    "description": "Validierungsmeldung, wenn das Kennwort mit einem Leerzeichen beginnt oder endet",
+    "value": "Das Kennwort darf nicht mit einem Leerzeichen beginnen oder enden."
+  },
+  "setup.confirmLabel": {
+    "description": "Bezeichnung für die Bestätigung des Administratorkennworts",
+    "value": "Kennwort bestätigen"
+  },
+  "setup.confirmRequired": {
+    "description": "Validierungsmeldung, wenn die Kennwortbestätigung leer ist",
+    "value": "Die Kennwortbestätigung ist erforderlich."
+  },
+  "setup.confirmMismatch": {
+    "description": "Validierungsmeldung, wenn die Kennwortbestätigung nicht übereinstimmt",
+    "value": "Die Kennwörter stimmen nicht überein."
+  },
+  "setup.submit": {
+    "description": "Schaltfläche zum Abschließen der Ersteinrichtung",
+    "value": "Administrator einrichten"
+  },
+  "setup.submitting": {
+    "description": "Schaltflächentext, während die Ersteinrichtung läuft",
+    "value": "Einrichtung läuft ..."
+  },
+  "setup.note": {
+    "description": "Hinweis, dass die Einrichtung den Benutzer nicht anmeldet",
+    "value": "Die Einrichtung meldet Sie nicht an. Melden Sie sich nach Abschluss mit Ihren neuen Anmeldedaten an."
+  },
+  "setup.alreadyComplete": {
+    "description": "Meldung, wenn die Ersteinrichtung bereits abgeschlossen ist",
+    "value": "Die Einrichtung ist bereits abgeschlossen. Melden Sie sich mit Ihren Administrator-Anmeldedaten an."
+  },
+  "setup.serviceUnavailable": {
+    "description": "Fehler, wenn der lokale Einrichtungsdienst nicht erreichbar ist",
+    "value": "Der lokale Einrichtungsdienst ist nicht verfügbar. Öffnen Sie diese Seite auf dem Console-Host."
+  },
+  "setup.tokenExpired": {
+    "description": "Fehler, wenn das einmalige Einrichtungstoken abgelaufen ist",
+    "value": "Das Einrichtungstoken ist abgelaufen. Starten Sie Console neu und öffnen Sie die neue Einrichtungs-URL, die ausgegeben wird."
+  },
+  "setup.tokenInvalid": {
+    "description": "Fehler, wenn das einmalige Einrichtungstoken ungültig ist",
+    "value": "Das Einrichtungstoken ist ungültig. Prüfen Sie das im Console-Terminal ausgegebene Token."
+  },
+  "setup.error": {
+    "description": "Allgemeiner Fehler, wenn die Ersteinrichtung nicht abgeschlossen werden kann",
+    "value": "Die Einrichtung konnte nicht abgeschlossen werden. Prüfen Sie die Anmeldedaten und versuchen Sie es erneut."
+  },
   "login.error": {
     "description": "Fehler beim Anmelden",
     "value": "Fehlerprotokollierung"

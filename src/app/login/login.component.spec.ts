@@ -33,7 +33,8 @@ describe('LoginComponent', () => {
   beforeEach(async () => {
     // Start from a clean store rather than stubbing the global.
     localStorage.clear()
-    authServiceSpy = createSpyObj('AuthService', ['login'])
+    authServiceSpy = createSpyObj('AuthService', ['login', 'consumePasswordChangedNotice'])
+    authServiceSpy.consumePasswordChangedNotice.mockReturnValue(false)
     snackBarSpy = createSpyObj('MatSnackBar', ['open'])
     dialogSpy = createSpyObj('MatDialog', ['open'])
     routerSpy = createSpyObj('Router', ['navigate'])
@@ -158,6 +159,33 @@ describe('LoginComponent', () => {
         expect(routerSpy.navigate).toHaveBeenCalledWith([''])
       } finally {
         environment.authDisabled = original
+      }
+    })
+  })
+
+  describe('password change confirmation', () => {
+    it('should not show the confirmation on a normal visit', () => {
+      expect(fixture.nativeElement.querySelector('.password-changed')).toBeNull()
+    })
+
+    it('should show the confirmation after logout from a password change', () => {
+      authServiceSpy.consumePasswordChangedNotice.mockReturnValue(true)
+      const afterChange = TestBed.createComponent(LoginComponent)
+      afterChange.detectChanges()
+
+      expect(afterChange.componentInstance.passwordChanged).toBe(true)
+      expect(afterChange.nativeElement.querySelector('.password-changed')).not.toBeNull()
+    })
+
+    it('should ignore a passwordChanged flag left in history state', () => {
+      history.replaceState({ passwordChanged: true }, '')
+      try {
+        const reloaded = TestBed.createComponent(LoginComponent)
+        reloaded.detectChanges()
+
+        expect(reloaded.nativeElement.querySelector('.password-changed')).toBeNull()
+      } finally {
+        history.replaceState(null, '')
       }
     })
   })

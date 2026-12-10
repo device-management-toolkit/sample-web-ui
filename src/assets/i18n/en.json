@@ -2633,6 +2633,166 @@
     "description": "Title for KVM",
     "value": "Enable KVM"
   },
+  "account.passwordChange.title": {
+    "description": "Title of the standalone administrator password management page",
+    "value": "Change password"
+  },
+  "account.passwordChange.description": {
+    "description": "Instruction for changing the standalone administrator password",
+    "value": "Verify your current password before choosing a new one."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "Label for the current administrator password",
+    "value": "Current password"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "Label for the new administrator password",
+    "value": "New password"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "Label for confirming the new administrator password",
+    "value": "Confirm new password"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "Password strength hint",
+    "value": "Use at least 8 characters with a lowercase letter, an uppercase letter, a digit, and a symbol."
+  },
+  "account.passwordChange.required": {
+    "description": "Validation message for required password fields",
+    "value": "This field is required."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "Validation message for a weak new password",
+    "value": "Use at least 8 characters with a lowercase letter, an uppercase letter, a digit, and a symbol."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "Validation message when new password confirmation does not match",
+    "value": "The new passwords do not match."
+  },
+  "account.passwordChange.submit": {
+    "description": "Submit button for changing the administrator password",
+    "value": "Change password"
+  },
+  "account.passwordChange.success": {
+    "description": "Success message after changing the administrator password",
+    "value": "Password changed successfully. Please sign in with your new password."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "Error when the current administrator password is wrong",
+    "value": "The current password is incorrect."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "Shown when this Console configuration does not support changing the password in the UI",
+    "value": "Password change is available only when Console stores the administrator credentials in the OS keyring (AUTH_SECRET_BACKEND=keyring). Otherwise, change the administrator password in the Console configuration and restart Console."
+  },
+  "account.passwordChange.error": {
+    "description": "Fallback error when the administrator password cannot be changed",
+    "value": "Unable to change the password. Try again."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "Error when the new administrator password is the same as the current one",
+    "value": "The new password must be different from the current password."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Error when Console cannot read or write the administrator password in the OS keyring",
+    "value": "Console could not save the password because password storage is unavailable. Try again later."
+  },
+  "setup.title": {
+    "description": "Title of the first-run administrator setup page",
+    "value": "Set up Console administrator"
+  },
+  "setup.description": {
+    "description": "Instruction on the first-run administrator setup page",
+    "value": "Create the administrator credentials for this Console instance."
+  },
+  "setup.tokenLabel": {
+    "description": "Label for the one-time setup token",
+    "value": "Setup token"
+  },
+  "setup.tokenHint": {
+    "description": "Hint for where to find the one-time setup token",
+    "value": "Paste the one-time token shown in the Console terminal."
+  },
+  "setup.tokenRequired": {
+    "description": "Validation message when the setup token is empty",
+    "value": "Setup token is required."
+  },
+  "setup.usernameLabel": {
+    "description": "Label for the administrator username",
+    "value": "Username"
+  },
+  "setup.usernameRules": {
+    "description": "Hint and validation message for the allowed administrator username format",
+    "value": "Use 1-64 letters, digits, dots, underscores or hyphens, starting with a letter or digit."
+  },
+  "setup.usernameRequired": {
+    "description": "Validation message when the username is empty",
+    "value": "Username is required."
+  },
+  "setup.passwordLabel": {
+    "description": "Label for the administrator password",
+    "value": "Password"
+  },
+  "setup.passwordHint": {
+    "description": "Password strength hint on the setup page",
+    "value": "Use at least 8 characters with a lowercase letter, an uppercase letter, a digit, and a symbol."
+  },
+  "setup.passwordRequired": {
+    "description": "Validation message when the password is empty",
+    "value": "Password is required."
+  },
+  "setup.passwordWeak": {
+    "description": "Validation message for a weak administrator password",
+    "value": "Use at least 8 characters with a lowercase letter, an uppercase letter, a digit, and a symbol."
+  },
+  "setup.passwordWhitespace": {
+    "description": "Validation message when the password starts or ends with a space",
+    "value": "The password must not start or end with a space."
+  },
+  "setup.confirmLabel": {
+    "description": "Label for confirming the administrator password",
+    "value": "Confirm password"
+  },
+  "setup.confirmRequired": {
+    "description": "Validation message when the password confirmation is empty",
+    "value": "Password confirmation is required."
+  },
+  "setup.confirmMismatch": {
+    "description": "Validation message when the password confirmation does not match",
+    "value": "Passwords do not match."
+  },
+  "setup.submit": {
+    "description": "Button that completes first-run setup",
+    "value": "Set up administrator"
+  },
+  "setup.submitting": {
+    "description": "Button text while first-run setup is in progress",
+    "value": "Setting up..."
+  },
+  "setup.note": {
+    "description": "Note that setup does not sign the user in",
+    "value": "Setup does not sign you in. Sign in with your new credentials after setup completes."
+  },
+  "setup.alreadyComplete": {
+    "description": "Message when first-run setup has already been completed",
+    "value": "Setup is already complete. Sign in with your administrator credentials."
+  },
+  "setup.serviceUnavailable": {
+    "description": "Error when the local setup service cannot be reached",
+    "value": "The local setup service is unavailable. Open this page on the Console host."
+  },
+  "setup.tokenExpired": {
+    "description": "Error when the one-time setup token has expired",
+    "value": "The setup token has expired. Restart Console and open the new setup URL it prints."
+  },
+  "setup.tokenInvalid": {
+    "description": "Error when the one-time setup token is not valid",
+    "value": "The setup token is not valid. Check the token printed in the Console terminal."
+  },
+  "setup.error": {
+    "description": "Fallback error when first-run setup cannot be completed",
+    "value": "Setup could not be completed. Check the credentials and try again."
+  },
   "login.error": {
     "description": "Error for logging in",
     "value": "Error logging in"

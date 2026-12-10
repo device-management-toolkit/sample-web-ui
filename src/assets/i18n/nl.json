@@ -2160,6 +2160,166 @@
     "description": "Titel voor KVM",
     "value": "Schakel KVM in."
   },
+  "account.passwordChange.title": {
+    "description": "Titel van de pagina voor het beheren van het zelfstandige beheerderswachtwoord",
+    "value": "Wachtwoord wijzigen"
+  },
+  "account.passwordChange.description": {
+    "description": "Instructie voor het wijzigen van het zelfstandige beheerderswachtwoord",
+    "value": "Bevestig uw huidige wachtwoord voordat u een nieuw wachtwoord kiest."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "Label voor het huidige beheerderswachtwoord",
+    "value": "Huidig wachtwoord"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "Label voor het nieuwe beheerderswachtwoord",
+    "value": "Nieuw wachtwoord"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "Label voor het bevestigen van het nieuwe beheerderswachtwoord",
+    "value": "Nieuw wachtwoord bevestigen"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "Hint over de sterkte van het wachtwoord",
+    "value": "Gebruik minimaal 8 tekens met een kleine letter, een hoofdletter, een cijfer en een symbool."
+  },
+  "account.passwordChange.required": {
+    "description": "Validatiebericht voor verplichte wachtwoordvelden",
+    "value": "Dit veld is verplicht."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "Validatiebericht voor een zwak nieuw wachtwoord",
+    "value": "Gebruik minimaal 8 tekens met een kleine letter, een hoofdletter, een cijfer en een symbool."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "Validatiebericht wanneer de bevestiging van het nieuwe wachtwoord niet overeenkomt",
+    "value": "De nieuwe wachtwoorden komen niet overeen."
+  },
+  "account.passwordChange.submit": {
+    "description": "Knop voor het wijzigen van het beheerderswachtwoord",
+    "value": "Wachtwoord wijzigen"
+  },
+  "account.passwordChange.success": {
+    "description": "Succesbericht na het wijzigen van het beheerderswachtwoord",
+    "value": "Wachtwoord gewijzigd. Meld u aan met uw nieuwe wachtwoord."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "Fout wanneer het huidige beheerderswachtwoord onjuist is",
+    "value": "Het huidige wachtwoord is onjuist."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "Wordt getoond wanneer deze Console-configuratie het wijzigen van het wachtwoord in de interface niet ondersteunt",
+    "value": "Het wachtwoord wijzigen is alleen mogelijk wanneer Console de beheerdersreferenties opslaat in de sleutelbos van het besturingssysteem (AUTH_SECRET_BACKEND=keyring). Wijzig anders het beheerderswachtwoord in de Console-configuratie en start Console opnieuw."
+  },
+  "account.passwordChange.error": {
+    "description": "Algemene fout wanneer het beheerderswachtwoord niet kan worden gewijzigd",
+    "value": "Kan het wachtwoord niet wijzigen. Probeer het opnieuw."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "Fout wanneer het nieuwe beheerderswachtwoord gelijk is aan het huidige",
+    "value": "Het nieuwe wachtwoord moet verschillen van het huidige wachtwoord."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Fout wanneer Console het beheerderswachtwoord niet kan lezen of schrijven in de sleutelbos van het besturingssysteem",
+    "value": "Console kon het wachtwoord niet opslaan omdat de wachtwoordopslag niet beschikbaar is. Probeer het later opnieuw."
+  },
+  "setup.title": {
+    "description": "Titel van de pagina voor de eerste installatie van de beheerder",
+    "value": "Console-beheerder instellen"
+  },
+  "setup.description": {
+    "description": "Instructie op de pagina voor de eerste installatie van de beheerder",
+    "value": "Maak de beheerdersreferenties voor deze Console-instantie aan."
+  },
+  "setup.tokenLabel": {
+    "description": "Label voor het eenmalige installatietoken",
+    "value": "Installatietoken"
+  },
+  "setup.tokenHint": {
+    "description": "Hint over waar het eenmalige installatietoken te vinden is",
+    "value": "Plak het eenmalige token dat in de Console-terminal wordt getoond."
+  },
+  "setup.tokenRequired": {
+    "description": "Validatiebericht wanneer het installatietoken leeg is",
+    "value": "Het installatietoken is verplicht."
+  },
+  "setup.usernameLabel": {
+    "description": "Label voor de gebruikersnaam van de beheerder",
+    "value": "Gebruikersnaam"
+  },
+  "setup.usernameRules": {
+    "description": "Hint en validatiebericht voor het toegestane formaat van de beheerdersgebruikersnaam",
+    "value": "Gebruik 1-64 letters, cijfers, punten, underscores of koppeltekens en begin met een letter of cijfer."
+  },
+  "setup.usernameRequired": {
+    "description": "Validatiebericht wanneer de gebruikersnaam leeg is",
+    "value": "De gebruikersnaam is verplicht."
+  },
+  "setup.passwordLabel": {
+    "description": "Label voor het beheerderswachtwoord",
+    "value": "Wachtwoord"
+  },
+  "setup.passwordHint": {
+    "description": "Hint over de sterkte van het wachtwoord op de installatiepagina",
+    "value": "Gebruik minimaal 8 tekens met een kleine letter, een hoofdletter, een cijfer en een symbool."
+  },
+  "setup.passwordRequired": {
+    "description": "Validatiebericht wanneer het wachtwoord leeg is",
+    "value": "Het wachtwoord is verplicht."
+  },
+  "setup.passwordWeak": {
+    "description": "Validatiebericht voor een zwak beheerderswachtwoord",
+    "value": "Gebruik minimaal 8 tekens met een kleine letter, een hoofdletter, een cijfer en een symbool."
+  },
+  "setup.passwordWhitespace": {
+    "description": "Validatiebericht wanneer het wachtwoord met een spatie begint of eindigt",
+    "value": "Het wachtwoord mag niet met een spatie beginnen of eindigen."
+  },
+  "setup.confirmLabel": {
+    "description": "Label voor het bevestigen van het beheerderswachtwoord",
+    "value": "Wachtwoord bevestigen"
+  },
+  "setup.confirmRequired": {
+    "description": "Validatiebericht wanneer de wachtwoordbevestiging leeg is",
+    "value": "De wachtwoordbevestiging is verplicht."
+  },
+  "setup.confirmMismatch": {
+    "description": "Validatiebericht wanneer de wachtwoordbevestiging niet overeenkomt",
+    "value": "De wachtwoorden komen niet overeen."
+  },
+  "setup.submit": {
+    "description": "Knop waarmee de eerste installatie wordt voltooid",
+    "value": "Beheerder instellen"
+  },
+  "setup.submitting": {
+    "description": "Knoptekst tijdens de eerste installatie",
+    "value": "Bezig met instellen..."
+  },
+  "setup.note": {
+    "description": "Opmerking dat de installatie de gebruiker niet aanmeldt",
+    "value": "De installatie meldt u niet aan. Meld u na afloop aan met uw nieuwe referenties."
+  },
+  "setup.alreadyComplete": {
+    "description": "Bericht wanneer de eerste installatie al is voltooid",
+    "value": "De installatie is al voltooid. Meld u aan met uw beheerdersreferenties."
+  },
+  "setup.serviceUnavailable": {
+    "description": "Fout wanneer de lokale installatieservice niet bereikbaar is",
+    "value": "De lokale installatieservice is niet beschikbaar. Open deze pagina op de Console-host."
+  },
+  "setup.tokenExpired": {
+    "description": "Fout wanneer het eenmalige installatietoken is verlopen",
+    "value": "Het installatietoken is verlopen. Start Console opnieuw en open de nieuwe installatie-URL die wordt getoond."
+  },
+  "setup.tokenInvalid": {
+    "description": "Fout wanneer het eenmalige installatietoken ongeldig is",
+    "value": "Het installatietoken is ongeldig. Controleer het token dat in de Console-terminal wordt getoond."
+  },
+  "setup.error": {
+    "description": "Algemene fout wanneer de eerste installatie niet kan worden voltooid",
+    "value": "De installatie kon niet worden voltooid. Controleer de referenties en probeer het opnieuw."
+  },
   "login.error": {
     "description": "Fout bij het inloggen",
     "value": "Foutmeldingen bij het inloggen"

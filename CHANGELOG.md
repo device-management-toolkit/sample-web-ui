@@ -1,3 +1,10 @@
+# [4.8.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.7.3...v4.8.0) (2026-12-09)
+
+
+### Features
+
+* **login:** add standalone password change UI ([#3707](https://github.com/device-management-toolkit/sample-web-ui/issues/3707)) ([89ec517](https://github.com/device-management-toolkit/sample-web-ui/commit/89ec51712977a3321f780631334628a9fb21444d)), closes [#token](https://github.com/device-management-toolkit/sample-web-ui/issues/token) [#1356](https://github.com/device-management-toolkit/sample-web-ui/issues/1356) [console#1434](https://github.com/console/issues/1434)
+
 ## [4.7.3](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.7.2...v4.7.3) (2026-12-01)
 
 

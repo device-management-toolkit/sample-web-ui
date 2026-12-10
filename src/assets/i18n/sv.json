@@ -3630,5 +3630,165 @@
   "kvm.connectionFailed": {
     "description": "Meddelande som visas när KVM-anslutningen misslyckas innan en session har upprättats",
     "value": "Autentisering misslyckades - Det gick inte att upprätta en KVM-anslutning."
+  },
+  "account.passwordChange.title": {
+    "description": "Rubrik för sidan där det fristående administratörslösenordet hanteras",
+    "value": "Ändra lösenord"
+  },
+  "account.passwordChange.description": {
+    "description": "Instruktion för att ändra det fristående administratörslösenordet",
+    "value": "Bekräfta ditt nuvarande lösenord innan du väljer ett nytt."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "Etikett för det nuvarande administratörslösenordet",
+    "value": "Nuvarande lösenord"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "Etikett för det nya administratörslösenordet",
+    "value": "Nytt lösenord"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "Etikett för att bekräfta det nya administratörslösenordet",
+    "value": "Bekräfta nytt lösenord"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "Tips om lösenordets styrka",
+    "value": "Använd minst 8 tecken med en liten bokstav, en stor bokstav, en siffra och en symbol."
+  },
+  "account.passwordChange.required": {
+    "description": "Valideringsmeddelande för obligatoriska lösenordsfält",
+    "value": "Det här fältet är obligatoriskt."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "Valideringsmeddelande för ett svagt nytt lösenord",
+    "value": "Använd minst 8 tecken med en liten bokstav, en stor bokstav, en siffra och en symbol."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "Valideringsmeddelande när bekräftelsen av det nya lösenordet inte stämmer",
+    "value": "De nya lösenorden stämmer inte överens."
+  },
+  "account.passwordChange.submit": {
+    "description": "Knapp för att ändra administratörslösenordet",
+    "value": "Ändra lösenord"
+  },
+  "account.passwordChange.success": {
+    "description": "Bekräftelse efter att administratörslösenordet har ändrats",
+    "value": "Lösenordet har ändrats. Logga in med ditt nya lösenord."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "Fel när det nuvarande administratörslösenordet är felaktigt",
+    "value": "Det nuvarande lösenordet är felaktigt."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "Visas när den här Console-konfigurationen inte stöder lösenordsändring i gränssnittet",
+    "value": "Lösenordet kan bara ändras när Console lagrar administratörsuppgifterna i operativsystemets nyckelring (AUTH_SECRET_BACKEND=keyring). Ändra annars administratörslösenordet i Console-konfigurationen och starta om Console."
+  },
+  "account.passwordChange.error": {
+    "description": "Allmänt fel när administratörslösenordet inte kan ändras",
+    "value": "Det gick inte att ändra lösenordet. Försök igen."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "Fel när det nya administratörslösenordet är samma som det nuvarande",
+    "value": "Det nya lösenordet måste skilja sig från det nuvarande lösenordet."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "Fel när Console inte kan läsa eller skriva administratörslösenordet i operativsystemets nyckelring",
+    "value": "Console kunde inte spara lösenordet eftersom lösenordslagringen inte är tillgänglig. Försök igen senare."
+  },
+  "setup.title": {
+    "description": "Rubrik för sidan där administratören ställs in vid första start",
+    "value": "Konfigurera Console-administratör"
+  },
+  "setup.description": {
+    "description": "Instruktion på sidan för första konfigurationen av administratören",
+    "value": "Skapa administratörsuppgifterna för den här Console-instansen."
+  },
+  "setup.tokenLabel": {
+    "description": "Etikett för den engångsvisa konfigurationstoken",
+    "value": "Konfigurationstoken"
+  },
+  "setup.tokenHint": {
+    "description": "Tips om var den engångsvisa konfigurationstoken finns",
+    "value": "Klistra in engångstoken som visas i Console-terminalen."
+  },
+  "setup.tokenRequired": {
+    "description": "Valideringsmeddelande när konfigurationstoken är tom",
+    "value": "Konfigurationstoken är obligatorisk."
+  },
+  "setup.usernameLabel": {
+    "description": "Etikett för administratörens användarnamn",
+    "value": "Användarnamn"
+  },
+  "setup.usernameRules": {
+    "description": "Tips och valideringsmeddelande om tillåtet format för administratörens användarnamn",
+    "value": "Använd 1–64 bokstäver, siffror, punkter, understreck eller bindestreck och börja med en bokstav eller siffra."
+  },
+  "setup.usernameRequired": {
+    "description": "Valideringsmeddelande när användarnamnet är tomt",
+    "value": "Användarnamn är obligatoriskt."
+  },
+  "setup.passwordLabel": {
+    "description": "Etikett för administratörslösenordet",
+    "value": "Lösenord"
+  },
+  "setup.passwordHint": {
+    "description": "Tips om lösenordets styrka på konfigurationssidan",
+    "value": "Använd minst 8 tecken med en liten bokstav, en stor bokstav, en siffra och en symbol."
+  },
+  "setup.passwordRequired": {
+    "description": "Valideringsmeddelande när lösenordet är tomt",
+    "value": "Lösenord är obligatoriskt."
+  },
+  "setup.passwordWeak": {
+    "description": "Valideringsmeddelande för ett svagt administratörslösenord",
+    "value": "Använd minst 8 tecken med en liten bokstav, en stor bokstav, en siffra och en symbol."
+  },
+  "setup.passwordWhitespace": {
+    "description": "Valideringsmeddelande när lösenordet börjar eller slutar med ett mellanslag",
+    "value": "Lösenordet får inte börja eller sluta med ett mellanslag."
+  },
+  "setup.confirmLabel": {
+    "description": "Etikett för att bekräfta administratörslösenordet",
+    "value": "Bekräfta lösenord"
+  },
+  "setup.confirmRequired": {
+    "description": "Valideringsmeddelande när lösenordsbekräftelsen är tom",
+    "value": "Lösenordsbekräftelse är obligatoriskt."
+  },
+  "setup.confirmMismatch": {
+    "description": "Valideringsmeddelande när lösenordsbekräftelsen inte stämmer",
+    "value": "Lösenorden stämmer inte överens."
+  },
+  "setup.submit": {
+    "description": "Knapp som slutför den första konfigurationen",
+    "value": "Konfigurera administratör"
+  },
+  "setup.submitting": {
+    "description": "Knapptext medan den första konfigurationen pågår",
+    "value": "Konfigurerar..."
+  },
+  "setup.note": {
+    "description": "Anmärkning om att konfigurationen inte loggar in användaren",
+    "value": "Konfigurationen loggar inte in dig. Logga in med dina nya uppgifter när den är klar."
+  },
+  "setup.alreadyComplete": {
+    "description": "Meddelande när den första konfigurationen redan är klar",
+    "value": "Konfigurationen är redan klar. Logga in med dina administratörsuppgifter."
+  },
+  "setup.serviceUnavailable": {
+    "description": "Fel när den lokala konfigurationstjänsten inte kan nås",
+    "value": "Den lokala konfigurationstjänsten är inte tillgänglig. Öppna den här sidan på Console-värden."
+  },
+  "setup.tokenExpired": {
+    "description": "Fel när den engångsvisa konfigurationstoken har gått ut",
+    "value": "Konfigurationstoken har gått ut. Starta om Console och öppna den nya konfigurations-URL:en som skrivs ut."
+  },
+  "setup.tokenInvalid": {
+    "description": "Fel när den engångsvisa konfigurationstoken inte är giltig",
+    "value": "Konfigurationstoken är inte giltig. Kontrollera token som skrivs ut i Console-terminalen."
+  },
+  "setup.error": {
+    "description": "Allmänt fel när den första konfigurationen inte kan slutföras",
+    "value": "Konfigurationen kunde inte slutföras. Kontrollera uppgifterna och försök igen."
   }
 }

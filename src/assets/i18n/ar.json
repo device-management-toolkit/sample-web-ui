@@ -2160,6 +2160,166 @@
     "description": "عنوان KVM",
     "value": "تمكين KVM"
   },
+  "account.passwordChange.title": {
+    "description": "عنوان صفحة إدارة كلمة مرور المسؤول المستقلة",
+    "value": "تغيير كلمة المرور"
+  },
+  "account.passwordChange.description": {
+    "description": "تعليمات تغيير كلمة مرور المسؤول المستقلة",
+    "value": "تحقق من كلمة المرور الحالية قبل اختيار كلمة مرور جديدة."
+  },
+  "account.passwordChange.currentPassword": {
+    "description": "تسمية كلمة مرور المسؤول الحالية",
+    "value": "كلمة المرور الحالية"
+  },
+  "account.passwordChange.newPassword": {
+    "description": "تسمية كلمة مرور المسؤول الجديدة",
+    "value": "كلمة المرور الجديدة"
+  },
+  "account.passwordChange.confirmPassword": {
+    "description": "تسمية تأكيد كلمة مرور المسؤول الجديدة",
+    "value": "تأكيد كلمة المرور الجديدة"
+  },
+  "account.passwordChange.passwordHint": {
+    "description": "تلميح حول قوة كلمة المرور",
+    "value": "استخدم 8 أحرف على الأقل تتضمن حرفًا صغيرًا وحرفًا كبيرًا ورقمًا ورمزًا."
+  },
+  "account.passwordChange.required": {
+    "description": "رسالة التحقق لحقول كلمة المرور المطلوبة",
+    "value": "هذا الحقل مطلوب."
+  },
+  "account.passwordChange.weakPassword": {
+    "description": "رسالة التحقق لكلمة مرور جديدة ضعيفة",
+    "value": "استخدم 8 أحرف على الأقل تتضمن حرفًا صغيرًا وحرفًا كبيرًا ورقمًا ورمزًا."
+  },
+  "account.passwordChange.mismatch": {
+    "description": "رسالة التحقق عندما لا يتطابق تأكيد كلمة المرور الجديدة",
+    "value": "كلمتا المرور الجديدتان غير متطابقتين."
+  },
+  "account.passwordChange.submit": {
+    "description": "زر تغيير كلمة مرور المسؤول",
+    "value": "تغيير كلمة المرور"
+  },
+  "account.passwordChange.success": {
+    "description": "رسالة نجاح بعد تغيير كلمة مرور المسؤول",
+    "value": "تم تغيير كلمة المرور بنجاح. يرجى تسجيل الدخول باستخدام كلمة المرور الجديدة."
+  },
+  "account.passwordChange.incorrectCurrent": {
+    "description": "خطأ عندما تكون كلمة مرور المسؤول الحالية غير صحيحة",
+    "value": "كلمة المرور الحالية غير صحيحة."
+  },
+  "account.passwordChange.unavailable": {
+    "description": "يظهر عندما لا يدعم تكوين Console هذا تغيير كلمة المرور من الواجهة",
+    "value": "لا يتوفر تغيير كلمة المرور إلا عندما يخزن Console بيانات اعتماد المسؤول في سلسلة مفاتيح نظام التشغيل (AUTH_SECRET_BACKEND=keyring). وإلا فغيّر كلمة مرور المسؤول في تكوين Console ثم أعد تشغيل Console."
+  },
+  "account.passwordChange.error": {
+    "description": "خطأ عام عند تعذر تغيير كلمة مرور المسؤول",
+    "value": "تعذر تغيير كلمة المرور. حاول مرة أخرى."
+  },
+  "account.passwordChange.samePassword": {
+    "description": "خطأ عندما تكون كلمة مرور المسؤول الجديدة مطابقة للحالية",
+    "value": "يجب أن تختلف كلمة المرور الجديدة عن كلمة المرور الحالية."
+  },
+  "account.passwordChange.storageUnavailable": {
+    "description": "خطأ عندما يتعذر على Console قراءة كلمة مرور المسؤول أو كتابتها في سلسلة مفاتيح نظام التشغيل",
+    "value": "تعذر على Console حفظ كلمة المرور لأن مخزن كلمات المرور غير متاح. حاول مرة أخرى لاحقًا."
+  },
+  "setup.title": {
+    "description": "عنوان صفحة الإعداد الأولي للمسؤول",
+    "value": "إعداد مسؤول Console"
+  },
+  "setup.description": {
+    "description": "تعليمات في صفحة الإعداد الأولي للمسؤول",
+    "value": "أنشئ بيانات اعتماد المسؤول لمثيل Console هذا."
+  },
+  "setup.tokenLabel": {
+    "description": "تسمية رمز الإعداد لمرة واحدة",
+    "value": "رمز الإعداد"
+  },
+  "setup.tokenHint": {
+    "description": "تلميح حول مكان العثور على رمز الإعداد لمرة واحدة",
+    "value": "الصق الرمز المستخدم لمرة واحدة والمعروض في طرفية Console."
+  },
+  "setup.tokenRequired": {
+    "description": "رسالة التحقق عندما يكون رمز الإعداد فارغًا",
+    "value": "رمز الإعداد مطلوب."
+  },
+  "setup.usernameLabel": {
+    "description": "تسمية اسم مستخدم المسؤول",
+    "value": "اسم المستخدم"
+  },
+  "setup.usernameRules": {
+    "description": "تلميح ورسالة تحقق حول التنسيق المسموح به لاسم مستخدم المسؤول",
+    "value": "استخدم من 1 إلى 64 حرفًا أو رقمًا أو نقطة أو شرطة سفلية أو واصلة، على أن يبدأ بحرف أو رقم."
+  },
+  "setup.usernameRequired": {
+    "description": "رسالة التحقق عندما يكون اسم المستخدم فارغًا",
+    "value": "اسم المستخدم مطلوب."
+  },
+  "setup.passwordLabel": {
+    "description": "تسمية كلمة مرور المسؤول",
+    "value": "كلمة المرور"
+  },
+  "setup.passwordHint": {
+    "description": "تلميح حول قوة كلمة المرور في صفحة الإعداد",
+    "value": "استخدم 8 أحرف على الأقل تتضمن حرفًا صغيرًا وحرفًا كبيرًا ورقمًا ورمزًا."
+  },
+  "setup.passwordRequired": {
+    "description": "رسالة التحقق عندما تكون كلمة المرور فارغة",
+    "value": "كلمة المرور مطلوبة."
+  },
+  "setup.passwordWeak": {
+    "description": "رسالة التحقق لكلمة مرور مسؤول ضعيفة",
+    "value": "استخدم 8 أحرف على الأقل تتضمن حرفًا صغيرًا وحرفًا كبيرًا ورقمًا ورمزًا."
+  },
+  "setup.passwordWhitespace": {
+    "description": "رسالة التحقق عندما تبدأ كلمة المرور بمسافة أو تنتهي بها",
+    "value": "يجب ألا تبدأ كلمة المرور بمسافة أو تنتهي بها."
+  },
+  "setup.confirmLabel": {
+    "description": "تسمية تأكيد كلمة مرور المسؤول",
+    "value": "تأكيد كلمة المرور"
+  },
+  "setup.confirmRequired": {
+    "description": "رسالة التحقق عندما يكون تأكيد كلمة المرور فارغًا",
+    "value": "تأكيد كلمة المرور مطلوب."
+  },
+  "setup.confirmMismatch": {
+    "description": "رسالة التحقق عندما لا يتطابق تأكيد كلمة المرور",
+    "value": "كلمتا المرور غير متطابقتين."
+  },
+  "setup.submit": {
+    "description": "زر إكمال الإعداد الأولي",
+    "value": "إعداد المسؤول"
+  },
+  "setup.submitting": {
+    "description": "نص الزر أثناء الإعداد الأولي",
+    "value": "جارٍ الإعداد..."
+  },
+  "setup.note": {
+    "description": "ملاحظة بأن الإعداد لا يسجّل دخول المستخدم",
+    "value": "لا يسجّل الإعداد دخولك. سجّل الدخول باستخدام بيانات الاعتماد الجديدة بعد اكتمال الإعداد."
+  },
+  "setup.alreadyComplete": {
+    "description": "رسالة عندما يكون الإعداد الأولي مكتملًا بالفعل",
+    "value": "اكتمل الإعداد بالفعل. سجّل الدخول باستخدام بيانات اعتماد المسؤول."
+  },
+  "setup.serviceUnavailable": {
+    "description": "خطأ عندما يتعذر الوصول إلى خدمة الإعداد المحلية",
+    "value": "خدمة الإعداد المحلية غير متاحة. افتح هذه الصفحة على مضيف Console."
+  },
+  "setup.tokenExpired": {
+    "description": "خطأ عندما تنتهي صلاحية رمز الإعداد لمرة واحدة",
+    "value": "انتهت صلاحية رمز الإعداد. أعد تشغيل Console وافتح عنوان URL الجديد للإعداد الذي يطبعه."
+  },
+  "setup.tokenInvalid": {
+    "description": "خطأ عندما يكون رمز الإعداد لمرة واحدة غير صالح",
+    "value": "رمز الإعداد غير صالح. تحقق من الرمز المطبوع في طرفية Console."
+  },
+  "setup.error": {
+    "description": "خطأ عام عندما يتعذر إكمال الإعداد الأولي",
+    "value": "تعذر إكمال الإعداد. تحقق من بيانات الاعتماد وحاول مرة أخرى."
+  },
   "login.error": {
     "description": "خطأ في تسجيل الدخول",
     "value": "تسجيل الأخطاء"
