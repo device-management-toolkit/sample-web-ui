@@ -55,6 +55,7 @@
       type="button"
       [matTooltip]="powerState() | translate"
       [attr.aria-label]="'deviceToolbar.power.refreshAriaLabel.value' | translate"
+      [class.power-in-progress]="powerActionInProgress()"
       [style.color]="
         powerState() === 'deviceToolbar.power.on.value'
           ? 'green'

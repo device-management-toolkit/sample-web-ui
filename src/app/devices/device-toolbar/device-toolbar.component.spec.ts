@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import { createSpyObj, type SpyObj } from '../../../test-helpers'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { DevicesService } from '../devices.service'
-import { DeviceToolbarComponent } from './device-toolbar.component'
+import { DeviceToolbarComponent, POWER_STATE_POLL_INTERVAL_MS } from './device-toolbar.component'
 import { ActivatedRoute, RouterModule } from '@angular/router'
 import { Subject, of, throwError } from 'rxjs'
 import { MatDialog } from '@angular/material/dialog'
@@ -413,6 +413,145 @@ describe('DeviceToolbarComponent', () => {
         action: 107,
         isCCM: true
       }
+    })
+  })
+
+  describe('power state polling', () => {
+    let hiddenSpy: MockInstance
+
+    beforeEach(() => {
+      vi.useFakeTimers()
+      hiddenSpy = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false)
+      // Recreate the component so its polling timer runs on fake timers.
+      fixture.destroy()
+      fixture = TestBed.createComponent(DeviceToolbarComponent)
+      component = fixture.componentInstance
+      fixture.componentRef.setInput('deviceId', 'guid')
+      fixture.detectChanges()
+      devicesService.getPowerState.mockClear()
+    })
+
+    afterEach(() => {
+      fixture.destroy()
+      hiddenSpy.mockRestore()
+      vi.useRealTimers()
+    })
+
+    it('should re-read the power state on an interval', () => {
+      devicesService.getPowerState.mockReturnValue(of({ powerstate: 8 }))
+
+      vi.advanceTimersByTime(POWER_STATE_POLL_INTERVAL_MS)
+
+      expect(devicesService.getPowerState).toHaveBeenCalledTimes(1)
+      expect(component.powerState()).toBe('deviceToolbar.power.off.value')
+
+      vi.advanceTimersByTime(POWER_STATE_POLL_INTERVAL_MS)
+      expect(devicesService.getPowerState).toHaveBeenCalledTimes(2)
+    })
+
+    it('should keep the last known state when a read fails', () => {
+      expect(component.powerState()).toBe('deviceToolbar.power.on.value')
+      devicesService.getPowerState.mockReturnValue(throwError(() => new Error('timeout')))
+
+      vi.advanceTimersByTime(POWER_STATE_POLL_INTERVAL_MS)
+
+      expect(component.powerState()).toBe('deviceToolbar.power.on.value')
+      expect(snackBar.open).not.toHaveBeenCalled()
+
+      // polling keeps going after a failure
+      devicesService.getPowerState.mockReturnValue(of({ powerstate: 4 }))
+      vi.advanceTimersByTime(POWER_STATE_POLL_INTERVAL_MS)
+      expect(component.powerState()).toBe('deviceToolbar.power.sleep.value')
+    })
+
+    it('should not read while the tab is hidden and read at once when it becomes visible', () => {
+      hiddenSpy.mockReturnValue(true)
+      vi.advanceTimersByTime(POWER_STATE_POLL_INTERVAL_MS * 2)
+      expect(devicesService.getPowerState).not.toHaveBeenCalled()
+
+      hiddenSpy.mockReturnValue(false)
+      document.dispatchEvent(new Event('visibilitychange'))
+      vi.advanceTimersByTime(0)
+      expect(devicesService.getPowerState).toHaveBeenCalledTimes(1)
+    })
+
+    it('should show in progress after a successful power action until the next good reading', () => {
+      environment.cloud = false
+      component.isCloudMode = false
+      sendPowerActionSpy.mockReturnValue(of({ ReturnValue: 0 }))
+      devicesService.getPowerState.mockReturnValue(of({ powerstate: 8 }))
+
+      component.sendPowerAction(8)
+      expect(component.powerActionInProgress()).toBe(true)
+
+      // a failed read does not end the in-progress look
+      devicesService.getPowerState.mockReturnValueOnce(throwError(() => new Error('timeout')))
+      vi.advanceTimersByTime(POWER_STATE_POLL_INTERVAL_MS)
+      expect(component.powerActionInProgress()).toBe(true)
+
+      vi.advanceTimersByTime(POWER_STATE_POLL_INTERVAL_MS)
+      expect(component.powerActionInProgress()).toBe(false)
+      expect(component.powerState()).toBe('deviceToolbar.power.off.value')
+    })
+
+    it('should keep the real colour and pulse while a power action is in progress', () => {
+      environment.cloud = false
+      component.isCloudMode = false
+      sendPowerActionSpy.mockReturnValue(of({ ReturnValue: 0 }))
+
+      component.sendPowerAction(12)
+      fixture.detectChanges()
+
+      const button: HTMLElement = fixture.nativeElement.querySelector('button.power-in-progress')
+      expect(button).toBeTruthy()
+      expect(button.style.color).toBe('green')
+
+      devicesService.getPowerState.mockReturnValue(of({ powerstate: 8 }))
+      vi.advanceTimersByTime(POWER_STATE_POLL_INTERVAL_MS)
+      fixture.detectChanges()
+
+      expect(fixture.nativeElement.querySelector('button.power-in-progress')).toBeNull()
+    })
+
+    it('should wait a full interval after a power action before reading again', () => {
+      environment.cloud = false
+      component.isCloudMode = false
+      sendPowerActionSpy.mockReturnValue(of({ ReturnValue: 0 }))
+
+      vi.advanceTimersByTime(POWER_STATE_POLL_INTERVAL_MS - 1000)
+      component.sendPowerAction(10)
+      vi.advanceTimersByTime(1000)
+      expect(devicesService.getPowerState).not.toHaveBeenCalled()
+
+      vi.advanceTimersByTime(POWER_STATE_POLL_INTERVAL_MS - 1000)
+      expect(devicesService.getPowerState).toHaveBeenCalledTimes(1)
+    })
+
+    it('should not show in progress when the power action fails', () => {
+      environment.cloud = false
+      component.isCloudMode = false
+      sendPowerActionSpy.mockReturnValue(of({ ReturnValue: 1 }))
+
+      component.sendPowerAction(8)
+
+      expect(component.powerActionInProgress()).toBe(false)
+    })
+
+    it('should show in progress after a power action in cloud mode', () => {
+      component.isCloudMode = true
+      sendPowerActionSpy.mockReturnValue(of({ Body: { ReturnValueStr: 'SUCCESS' } }))
+
+      component.sendPowerAction(8)
+
+      expect(component.powerActionInProgress()).toBe(true)
+    })
+
+    it('should not show in progress when cloud mode reports NOT_READY', () => {
+      component.isCloudMode = true
+
+      component.sendPowerAction(8)
+
+      expect(component.powerActionInProgress()).toBe(false)
     })
   })
 })
