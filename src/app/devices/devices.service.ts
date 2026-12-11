@@ -475,6 +475,7 @@ export class DevicesService {
       rpe: true
     }
   ): Observable<AMTFeaturesResponse> {
+    const rpeUnsupported = this.amtFeaturesStreams.get(deviceId)?.value?.rpeSupported === false
     // Update cache immediately so any in-flight GET responses will read the
     // updated value and preserve it (rather than being overwritten).
     this.applyFeaturesSelection(deviceId, payload)
@@ -487,7 +488,7 @@ export class DevicesService {
       ocr: payload.ocr,
       ...(payload.winREBootSupported !== undefined && { winREBootSupported: payload.winREBootSupported }),
       ...(payload.localPBABootSupported !== undefined && { localPBABootSupported: payload.localPBABootSupported }),
-      rpe: payload.rpe
+      ...(!rpeUnsupported && { rpe: payload.rpe })
     }
     return this.http
       .post<AMTFeaturesResponse>(`${environment.mpsServer}/api/v1/amt/features/${deviceId}`, requestBody)
@@ -513,7 +514,7 @@ export class DevicesService {
         IDER: payload.enableIDER,
         redirection: payload.enableKVM || payload.enableSOL || payload.enableIDER,
         ocr: payload.ocr,
-        rpe: payload.rpe
+        rpe: current.rpeSupported === false ? current.rpe : payload.rpe
       })
     }
   }
