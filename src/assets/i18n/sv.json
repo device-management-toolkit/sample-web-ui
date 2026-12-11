@@ -3511,6 +3511,14 @@
     "description": "Alternativ för kommandot Inaktivera",
     "value": "Inaktivera"
   },
+  "downloadRpc.command.discovery": {
+    "description": "Alternativ för kommandot Identifiering",
+    "value": "Identifiering"
+  },
+  "downloadRpc.command.healthcheck": {
+    "description": "Alternativ för kommandot Hälsokontroll",
+    "value": "Hälsokontroll"
+  },
   "downloadRpc.version.label": {
     "description": "Etikett för val av rpc-go-version",
     "value": "rpc-go-version"
@@ -3538,6 +3546,10 @@
   "downloadRpc.auth.noneNote": {
     "description": "Anteckning som visas när inga autentiseringsuppgifter bäddas in i paketet",
     "value": "Paketet innehåller inga autentiseringsuppgifter. Du måste ange dem på enheten på annat sätt: skicka --auth-username och --auth-password (eller --auth-token) när du kör rpc, eller ställ in miljövariablerna AUTH_USERNAME och AUTH_PASSWORD (eller AUTH_TOKEN)."
+  },
+  "downloadRpc.auth.healthCheckNote": {
+    "description": "Anteckning som visas i stället för autentiseringsalternativen för ett hälsokontrollpaket",
+    "value": "En hälsokontroll körs lokalt på enheten och rapporterar om den är redo. Paketet innehåller inga autentiseringsuppgifter, och inga behövs."
   },
   "downloadRpc.auth.token": {
     "description": "Autentiseringsalternativet Generera token",
@@ -3569,7 +3581,7 @@
   },
   "downloadRpc.subtitle": {
     "description": "Underrubrik för sidan Ladda ned RPC",
-    "value": "Skapa ett färdigt rpc-go-paket för att aktivera eller inaktivera Intel AMT på en enhet."
+    "value": "Skapa ett färdigt rpc-go-paket för att aktivera, inaktivera, identifiera eller hälsokontrollera Intel AMT på en enhet."
   },
   "downloadRpc.intro.contents": {
     "description": "Förklarar vad det nedladdade paketet innehåller",
@@ -3577,11 +3589,11 @@
   },
   "downloadRpc.intro.usage": {
     "description": "Förklarar hur det nedladdade paketet används på enheten",
-    "value": "Kopiera zip-filen till enheten, packa upp den och kör \"rpc activate\" eller \"rpc deactivate\" (rpc.exe i Windows) från den mappen som administratör eller root. rpc-go läser config.yaml från mappen där den körs."
+    "value": "Kopiera zip-filen till enheten, packa upp den och kör \"{{command}}\" (rpc.exe i Windows) från den mappen som administratör eller root. rpc-go läser config.yaml från mappen där den körs."
   },
   "downloadRpc.command.hint": {
     "description": "Tips för val av RPC-kommando",
-    "value": "Aktivera etablerar Intel AMT på enheten med den valda profilen. Inaktivera tar bort AMT-konfigurationen."
+    "value": "Aktivera etablerar Intel AMT på enheten med den valda profilen. Inaktivera tar bort AMT-konfigurationen. Identifiering skickar enhetens AMT-information till Console. Hälsokontroll rapporterar lokalt om enheten är redo för aktivering."
   },
   "downloadRpc.version.hint": {
     "description": "Tips för val av rpc-go-version",

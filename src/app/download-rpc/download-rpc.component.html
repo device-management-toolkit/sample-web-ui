@@ -12,7 +12,7 @@
   <mat-card-content>
     <div class="intro" data-cy="intro">
       <p>{{ 'downloadRpc.intro.contents.value' | translate }}</p>
-      <p>{{ 'downloadRpc.intro.usage.value' | translate }}</p>
+      <p>{{ 'downloadRpc.intro.usage.value' | translate: { command: runCommand() } }}</p>
     </div>
     <form [formGroup]="form" class="flex flex-col">
       <mat-form-field>
@@ -93,29 +93,36 @@
       }
 
       <mat-label>{{ 'downloadRpc.auth.label.value' | translate }}</mat-label>
-      <mat-radio-group formControlName="authMode" aria-label="auth mode" class="flex flex-col" data-cy="authMode">
-        @for (m of authMethods; track m.value) {
-          <mat-radio-button [value]="m.value">{{ m.label | translate }}</mat-radio-button>
-        }
-      </mat-radio-group>
-
-      @if (form.get('authMode')?.value === 'none') {
-        <div class="auth-note" data-cy="noCredentialsNote">
+      @if (isHealthCheck()) {
+        <div class="auth-note" data-cy="healthCheckNote">
           <mat-icon>info</mat-icon>
-          <span>{{ 'downloadRpc.auth.noneNote.value' | translate }}</span>
+          <span>{{ 'downloadRpc.auth.healthCheckNote.value' | translate }}</span>
         </div>
-      }
+      } @else {
+        <mat-radio-group formControlName="authMode" aria-label="auth mode" class="flex flex-col" data-cy="authMode">
+          @for (m of authMethods; track m.value) {
+            <mat-radio-button [value]="m.value">{{ m.label | translate }}</mat-radio-button>
+          }
+        </mat-radio-group>
 
-      @if (form.get('authMode')?.value === 'token') {
-        <mat-form-field>
-          <mat-label>{{ 'downloadRpc.tokenTtl.label.value' | translate }}</mat-label>
-          <mat-select formControlName="tokenTtl" data-cy="tokenTtl">
-            @for (l of tokenLifetimes; track l.value) {
-              <mat-option [value]="l.value">{{ l.label | translate }}</mat-option>
-            }
-          </mat-select>
-          <mat-hint>{{ 'downloadRpc.tokenTtl.hint.value' | translate }}</mat-hint>
-        </mat-form-field>
+        @if (form.get('authMode')?.value === 'none') {
+          <div class="auth-note" data-cy="noCredentialsNote">
+            <mat-icon>info</mat-icon>
+            <span>{{ 'downloadRpc.auth.noneNote.value' | translate }}</span>
+          </div>
+        }
+
+        @if (form.get('authMode')?.value === 'token') {
+          <mat-form-field>
+            <mat-label>{{ 'downloadRpc.tokenTtl.label.value' | translate }}</mat-label>
+            <mat-select formControlName="tokenTtl" data-cy="tokenTtl">
+              @for (l of tokenLifetimes; track l.value) {
+                <mat-option [value]="l.value">{{ l.label | translate }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>{{ 'downloadRpc.tokenTtl.hint.value' | translate }}</mat-hint>
+          </mat-form-field>
+        }
       }
     </form>
   </mat-card-content>

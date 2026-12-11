@@ -372,6 +372,106 @@ describe('DownloadRpcComponent', () => {
     })
   })
 
+  it('offers activate, deactivate, discovery and health check, in that order', () => {
+    expect(component.commands.map((c) => c.value)).toEqual([
+      'activate',
+      'deactivate',
+      'discovery',
+      'healthcheck'
+    ])
+  })
+
+  it('discovery submit omits profile and domain and keeps the chosen auth', () => {
+    vi.spyOn(component as any, 'saveBlob').mockImplementation(() => undefined)
+    component.form.setValue({
+      command: 'discovery',
+      serverUrl: 'http://console.example:8181',
+      tokenTtl: '8h',
+      version: 'v3.0.1',
+      os: 'linux',
+      authMode: 'token',
+      profile: 'acmProfile',
+      domain: 'dom1'
+    })
+    component.onProfileOrCommandChange()
+    expect(component.form.valid).toBe(true)
+    component.onSubmit()
+
+    expect(downloadServiceSpy.buildPackage).toHaveBeenCalledWith({
+      command: 'discovery',
+      serverUrl: 'http://console.example:8181',
+      tokenTtl: '8h',
+      version: 'v3.0.1',
+      os: 'linux',
+      arch: 'x64',
+      auth: { mode: 'token' }
+    })
+  })
+
+  it('health check submit sends no credentials, token lifetime, profile or domain', () => {
+    vi.spyOn(component as any, 'saveBlob').mockImplementation(() => undefined)
+    component.form.setValue({
+      command: 'healthcheck',
+      serverUrl: 'http://console.example:8181',
+      tokenTtl: '8h',
+      version: 'v3.0.1',
+      os: 'windows',
+      authMode: 'token',
+      profile: 'acmProfile',
+      domain: 'dom1'
+    })
+    component.onProfileOrCommandChange()
+    component.onSubmit()
+
+    expect(downloadServiceSpy.buildPackage).toHaveBeenCalledWith({
+      command: 'healthcheck',
+      serverUrl: 'http://console.example:8181',
+      version: 'v3.0.1',
+      os: 'windows',
+      arch: 'x64',
+      auth: { mode: 'none' }
+    })
+  })
+
+  it('shows only the fields each command uses', () => {
+    const el = (cy: string): Element | null => fixture.nativeElement.querySelector(`[data-cy="${cy}"]`)
+    const show = (command: string): void => {
+      component.form.get('command')?.setValue(command)
+      component.onProfileOrCommandChange()
+      fixture.detectChanges()
+    }
+
+    show('discovery')
+    expect(el('profile')).toBeNull()
+    expect(el('domain')).toBeNull()
+    expect(el('authMode')).toBeTruthy()
+    expect(el('healthCheckNote')).toBeNull()
+
+    show('healthcheck')
+    expect(el('profile')).toBeNull()
+    expect(el('domain')).toBeNull()
+    expect(el('authMode')).toBeNull()
+    expect(el('noCredentialsNote')).toBeNull()
+    expect(el('tokenTtl')).toBeNull()
+    expect(el('healthCheckNote')).toBeTruthy()
+
+    show('activate')
+    expect(el('profile')).toBeTruthy()
+    expect(el('authMode')).toBeTruthy()
+    expect(el('healthCheckNote')).toBeNull()
+  })
+
+  it('names the rpc command to run for each option', () => {
+    const run = (command: string): string => {
+      component.form.get('command')?.setValue(command)
+      return component.runCommand()
+    }
+    expect(run('activate')).toBe('rpc activate')
+    expect(run('deactivate')).toBe('rpc deactivate')
+    expect(run('discovery')).toBe('rpc amtinfo --sync')
+    expect(run('healthcheck')).toBe('rpc status')
+  })
+
   it('trims surrounding whitespace from serverUrl before posting', () => {
     vi.spyOn(component as any, 'saveBlob').mockImplementation(() => undefined)
     component.form.setValue({
