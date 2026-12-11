@@ -41,7 +41,7 @@ import { Domain, FormOption, PackageRequest, RpcAuthMode, RpcCommand, RpcRelease
 import { environment } from '../../environments/environment'
 import SnackbarDefaults from '../shared/config/snackBarDefault'
 import { DownloadRpcService } from './download-rpc.service'
-import { AuthModes, OsOptions, RpcArch, RpcCommands, TokenLifetimes } from './download-rpc.constants'
+import { AuthModes, OsOptions, RpcArch, RpcCommands, RpcRunCommands, TokenLifetimes } from './download-rpc.constants'
 
 @Component({
   selector: 'app-download-rpc',
@@ -106,6 +106,15 @@ export class DownloadRpcComponent implements OnInit {
   private readonly serverUrl = toSignal(this.form.controls['serverUrl'].valueChanges, {
     initialValue: this.form.controls['serverUrl'].value
   })
+
+  public readonly command = toSignal(this.form.controls['command'].valueChanges, {
+    initialValue: this.form.controls['command'].value
+  })
+
+  // A health check runs locally on the device and needs no credentials.
+  public isHealthCheck = computed(() => this.command() === 'healthcheck')
+
+  public runCommand = computed(() => RpcRunCommands[this.command() as RpcCommand])
 
   // rpc-go runs on the AMT device, so a loopback server URL only works when Console shares that machine.
   public isLoopbackServerUrl = computed(() => {
@@ -188,9 +197,9 @@ export class DownloadRpcComponent implements OnInit {
       os: v.os,
       arch: RpcArch,
       serverUrl: String(v.serverUrl).trim(),
-      auth: { mode: v.authMode }
+      auth: { mode: this.isHealthCheck() ? 'none' : v.authMode }
     }
-    if (v.authMode === 'token') {
+    if (request.auth.mode === 'token') {
       request.tokenTtl = v.tokenTtl
     }
     if (v.command === 'activate') {

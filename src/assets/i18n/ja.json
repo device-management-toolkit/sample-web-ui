@@ -3803,6 +3803,14 @@
     "description": "非アクティブ化コマンドの選択肢",
     "value": "非アクティブ化"
   },
+  "downloadRpc.command.discovery": {
+    "description": "検出コマンドの選択肢",
+    "value": "検出"
+  },
+  "downloadRpc.command.healthcheck": {
+    "description": "ヘルスチェック コマンドの選択肢",
+    "value": "ヘルスチェック"
+  },
   "downloadRpc.version.label": {
     "description": "rpc-go バージョンの選択欄のラベル",
     "value": "rpc-go バージョン"
@@ -3830,6 +3838,10 @@
   "downloadRpc.auth.noneNote": {
     "description": "パッケージに資格情報が含まれない場合に表示される注記",
     "value": "パッケージには資格情報が含まれません。デバイス上で別の方法で指定する必要があります。rpc の実行時に --auth-username と --auth-password（または --auth-token）を渡すか、環境変数 AUTH_USERNAME と AUTH_PASSWORD（または AUTH_TOKEN）を設定してください。"
+  },
+  "downloadRpc.auth.healthCheckNote": {
+    "description": "ヘルスチェック パッケージで認証オプションの代わりに表示される注記",
+    "value": "ヘルスチェックはデバイス上でローカルに実行され、準備状況を報告します。パッケージには資格情報が含まれず、資格情報も必要ありません。"
   },
   "downloadRpc.auth.token": {
     "description": "トークン生成の認証オプション",
@@ -3861,7 +3873,7 @@
   },
   "downloadRpc.subtitle": {
     "description": "RPC ダウンロードページのサブタイトル",
-    "value": "デバイスで Intel AMT をアクティブ化または非アクティブ化するための、すぐに使える rpc-go パッケージを作成します。"
+    "value": "デバイスで Intel AMT をアクティブ化、非アクティブ化、検出、またはヘルスチェックするための、すぐに使える rpc-go パッケージを作成します。"
   },
   "downloadRpc.intro.contents": {
     "description": "ダウンロードしたパッケージの内容の説明",
@@ -3869,11 +3881,11 @@
   },
   "downloadRpc.intro.usage": {
     "description": "ダウンロードしたパッケージをデバイスで使用する方法の説明",
-    "value": "zip をデバイスにコピーして展開し、そのフォルダーで管理者または root として \"rpc activate\" または \"rpc deactivate\"（Windows では rpc.exe）を実行してください。rpc-go は実行したフォルダーにある config.yaml を読み込みます。"
+    "value": "zip をデバイスにコピーして展開し、そのフォルダーで管理者または root として \"{{command}}\"（Windows では rpc.exe）を実行してください。rpc-go は実行したフォルダーにある config.yaml を読み込みます。"
   },
   "downloadRpc.command.hint": {
     "description": "RPC コマンドの選択欄のヒント",
-    "value": "アクティブ化は、選択したプロフィールでデバイスの Intel AMT をプロビジョニングします。非アクティブ化は AMT の構成を削除します。"
+    "value": "アクティブ化は、選択したプロフィールでデバイスの Intel AMT をプロビジョニングします。非アクティブ化は AMT の構成を削除します。検出はデバイスの AMT 情報を Console に送信します。ヘルスチェックは、デバイスがアクティブ化できる状態かどうかをローカルで報告します。"
   },
   "downloadRpc.version.hint": {
     "description": "rpc-go バージョンの選択欄のヒント",

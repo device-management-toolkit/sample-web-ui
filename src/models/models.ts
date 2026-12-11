@@ -690,7 +690,7 @@ export interface ServerFeatures {
   ciraEnabled: boolean
 }
 
-export type RpcCommand = 'activate' | 'deactivate'
+export type RpcCommand = 'activate' | 'deactivate' | 'discovery' | 'healthcheck'
 export type RpcAuthMode = 'none' | 'token'
 
 // One downloadable rpc-go build, as returned by Console.

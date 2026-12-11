@@ -3803,6 +3803,14 @@
     "description": "אפשרות הפקודה ביטול הפעלה",
     "value": "ביטול הפעלה"
   },
+  "downloadRpc.command.discovery": {
+    "description": "אפשרות פקודת גילוי",
+    "value": "גילוי"
+  },
+  "downloadRpc.command.healthcheck": {
+    "description": "אפשרות פקודת בדיקת תקינות",
+    "value": "בדיקת תקינות"
+  },
   "downloadRpc.version.label": {
     "description": "תווית בורר גרסת rpc-go",
     "value": "גרסת rpc-go"
@@ -3830,6 +3838,10 @@
   "downloadRpc.auth.noneNote": {
     "description": "הערה המוצגת כאשר החבילה לא תכיל אישורים",
     "value": "החבילה לא תכיל אישורים. עליך לספק אותם במכשיר בדרך אחרת: העבר ‎--auth-username ו-‎--auth-password (או ‎--auth-token) בעת הרצת rpc, או הגדר את משתני הסביבה AUTH_USERNAME ו-AUTH_PASSWORD (או AUTH_TOKEN)."
+  },
+  "downloadRpc.auth.healthCheckNote": {
+    "description": "הערה המוצגת במקום אפשרויות האימות בחבילת בדיקת תקינות",
+    "value": "בדיקת תקינות רצה באופן מקומי במכשיר ומדווחת על מוכנותו. החבילה אינה מכילה אישורים, ואין בהם צורך."
   },
   "downloadRpc.auth.token": {
     "description": "אפשרות האימות יצירת אסימון",
@@ -3861,7 +3873,7 @@
   },
   "downloadRpc.subtitle": {
     "description": "כותרת משנה של הדף הורדת RPC",
-    "value": "צור חבילת rpc-go מוכנה להפעלה כדי להפעיל או לבטל את הפעלת Intel AMT במכשיר."
+    "value": "צור חבילת rpc-go מוכנה להפעלה כדי להפעיל, לבטל הפעלה, לגלות או לבדוק את תקינות Intel AMT במכשיר."
   },
   "downloadRpc.intro.contents": {
     "description": "מסביר מה מכילה החבילה שהורדה",
@@ -3869,11 +3881,11 @@
   },
   "downloadRpc.intro.usage": {
     "description": "מסביר כיצד להשתמש בחבילה שהורדה במכשיר",
-    "value": "העתק את קובץ ה-zip למכשיר, חלץ אותו, ומתוך אותה תיקייה הרץ \"rpc activate\" או \"rpc deactivate\" (rpc.exe ב-Windows) כמנהל מערכת או כ-root. rpc-go קורא את config.yaml מהתיקייה שבה הוא רץ."
+    "value": "העתק את קובץ ה-zip למכשיר, חלץ אותו, ומתוך אותה תיקייה הרץ \"{{command}}\" (rpc.exe ב-Windows) כמנהל מערכת או כ-root. rpc-go קורא את config.yaml מהתיקייה שבה הוא רץ."
   },
   "downloadRpc.command.hint": {
     "description": "רמז לבורר פקודת RPC",
-    "value": "הפעלה מקצה את Intel AMT במכשיר באמצעות הפרופיל שנבחר. ביטול הפעלה מסיר את תצורת ה-AMT."
+    "value": "הפעלה מקצה את Intel AMT במכשיר באמצעות הפרופיל שנבחר. ביטול הפעלה מסיר את תצורת ה-AMT. גילוי שולח את פרטי ה-AMT של המכשיר ל-Console. בדיקת תקינות מדווחת באופן מקומי אם המכשיר מוכן להפעלה."
   },
   "downloadRpc.version.hint": {
     "description": "רמז לבורר גרסת rpc-go",

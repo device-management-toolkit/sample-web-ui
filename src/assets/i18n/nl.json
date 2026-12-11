@@ -3811,6 +3811,14 @@
     "description": "Optie voor het commando Deactiveren",
     "value": "Deactiveren"
   },
+  "downloadRpc.command.discovery": {
+    "description": "Optie voor de opdracht Detectie",
+    "value": "Detectie"
+  },
+  "downloadRpc.command.healthcheck": {
+    "description": "Optie voor de opdracht Statuscontrole",
+    "value": "Statuscontrole"
+  },
   "downloadRpc.version.label": {
     "description": "Label van de keuzelijst voor de rpc-go-versie",
     "value": "rpc-go-versie"
@@ -3838,6 +3846,10 @@
   "downloadRpc.auth.noneNote": {
     "description": "Opmerking die wordt getoond wanneer er geen referenties in het pakket worden opgenomen",
     "value": "Het pakket bevat geen referenties. U moet ze op het apparaat op een andere manier opgeven: geef --auth-username en --auth-password (of --auth-token) mee bij het uitvoeren van rpc, of stel de omgevingsvariabelen AUTH_USERNAME en AUTH_PASSWORD (of AUTH_TOKEN) in."
+  },
+  "downloadRpc.auth.healthCheckNote": {
+    "description": "Opmerking die bij een statuscontrolepakket in plaats van de verificatieopties wordt getoond",
+    "value": "Een statuscontrole wordt lokaal op het apparaat uitgevoerd en meldt of het gereed is. Het pakket bevat geen referenties en heeft ze ook niet nodig."
   },
   "downloadRpc.auth.token": {
     "description": "Authenticatieoptie Token genereren",
@@ -3869,7 +3881,7 @@
   },
   "downloadRpc.subtitle": {
     "description": "Ondertitel van de pagina RPC downloaden",
-    "value": "Maak een gebruiksklaar rpc-go-pakket om Intel AMT op een apparaat te activeren of te deactiveren."
+    "value": "Maak een gebruiksklaar rpc-go-pakket om Intel AMT op een apparaat te activeren, te deactiveren, te detecteren of te controleren."
   },
   "downloadRpc.intro.contents": {
     "description": "Legt uit wat het gedownloade pakket bevat",
@@ -3877,11 +3889,11 @@
   },
   "downloadRpc.intro.usage": {
     "description": "Legt uit hoe het gedownloade pakket op het apparaat wordt gebruikt",
-    "value": "Kopieer de zip naar het apparaat, pak deze uit en voer vanuit die map \"rpc activate\" of \"rpc deactivate\" (rpc.exe op Windows) uit als Administrator of root. rpc-go leest config.yaml uit de map waarin het wordt uitgevoerd."
+    "value": "Kopieer de zip naar het apparaat, pak deze uit en voer vanuit die map \"{{command}}\" (rpc.exe op Windows) uit als Administrator of root. rpc-go leest config.yaml uit de map waarin het wordt uitgevoerd."
   },
   "downloadRpc.command.hint": {
     "description": "Hint bij de keuzelijst voor het RPC-commando",
-    "value": "Activeren richt Intel AMT op het apparaat in met het geselecteerde profiel. Deactiveren verwijdert de AMT-configuratie."
+    "value": "Activeren richt Intel AMT op het apparaat in met het geselecteerde profiel. Deactiveren verwijdert de AMT-configuratie. Detectie stuurt de AMT-gegevens van het apparaat naar Console. Statuscontrole meldt lokaal of het apparaat klaar is voor activering."
   },
   "downloadRpc.version.hint": {
     "description": "Hint bij de keuzelijst voor de rpc-go-versie",

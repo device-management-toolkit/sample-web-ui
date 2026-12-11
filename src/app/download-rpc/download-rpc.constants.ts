@@ -7,8 +7,18 @@ import { FormOption, RpcAuthMode, RpcCommand } from '../../models/models'
 
 export const RpcCommands: FormOption<RpcCommand>[] = [
   { value: 'activate', label: 'downloadRpc.command.activate.value' },
-  { value: 'deactivate', label: 'downloadRpc.command.deactivate.value' }
+  { value: 'deactivate', label: 'downloadRpc.command.deactivate.value' },
+  { value: 'discovery', label: 'downloadRpc.command.discovery.value' },
+  { value: 'healthcheck', label: 'downloadRpc.command.healthcheck.value' }
 ]
+
+// The rpc-go invocation each package is built for; config.yaml supplies the rest.
+export const RpcRunCommands: Record<RpcCommand, string> = {
+  activate: 'rpc activate',
+  deactivate: 'rpc deactivate',
+  discovery: 'rpc amtinfo --sync',
+  healthcheck: 'rpc status'
+}
 
 // 'none' leaves the package without credentials; the operator supplies them on the device.
 export const AuthModes: FormOption<RpcAuthMode>[] = [

@@ -3811,6 +3811,14 @@
     "description": "خيار أمر إلغاء التنشيط",
     "value": "إلغاء التنشيط"
   },
+  "downloadRpc.command.discovery": {
+    "description": "خيار أمر الاكتشاف",
+    "value": "الاكتشاف"
+  },
+  "downloadRpc.command.healthcheck": {
+    "description": "خيار أمر فحص السلامة",
+    "value": "فحص السلامة"
+  },
   "downloadRpc.version.label": {
     "description": "تسمية محدد إصدار rpc-go",
     "value": "إصدار rpc-go"
@@ -3838,6 +3846,10 @@
   "downloadRpc.auth.noneNote": {
     "description": "ملاحظة تظهر عندما لا تتضمن الحزمة بيانات اعتماد",
     "value": "لن تحتوي الحزمة على بيانات اعتماد. يجب عليك تقديمها على الجهاز بطريقة أخرى: مرّر ‎--auth-username و‎--auth-password (أو ‎--auth-token) عند تشغيل rpc، أو اضبط متغيرات البيئة AUTH_USERNAME وAUTH_PASSWORD (أو AUTH_TOKEN)."
+  },
+  "downloadRpc.auth.healthCheckNote": {
+    "description": "ملاحظة تظهر بدلاً من خيارات المصادقة في حزمة فحص السلامة",
+    "value": "يعمل فحص السلامة محليًا على الجهاز ويُبلغ عن جاهزيته. لا تحتوي الحزمة على بيانات اعتماد، ولا حاجة إليها."
   },
   "downloadRpc.auth.token": {
     "description": "خيار المصادقة إنشاء رمز مميز",
@@ -3869,7 +3881,7 @@
   },
   "downloadRpc.subtitle": {
     "description": "العنوان الفرعي لصفحة تنزيل RPC",
-    "value": "أنشئ حزمة rpc-go جاهزة للتشغيل لتنشيط Intel AMT أو إلغاء تنشيطه على جهاز."
+    "value": "أنشئ حزمة rpc-go جاهزة للتشغيل لتنشيط Intel AMT أو إلغاء تنشيطه أو اكتشافه أو فحص سلامته على جهاز."
   },
   "downloadRpc.intro.contents": {
     "description": "يوضح محتويات الحزمة التي تم تنزيلها",
@@ -3877,11 +3889,11 @@
   },
   "downloadRpc.intro.usage": {
     "description": "يوضح كيفية استخدام الحزمة التي تم تنزيلها على الجهاز",
-    "value": "انسخ ملف zip إلى الجهاز، واستخرجه، ثم شغّل من ذلك المجلد \"rpc activate\" أو \"rpc deactivate\" (rpc.exe على Windows) بصلاحيات المسؤول أو root. يقرأ rpc-go ملف config.yaml من المجلد الذي يعمل فيه."
+    "value": "انسخ ملف zip إلى الجهاز، واستخرجه، ثم شغّل من ذلك المجلد \"{{command}}\" (rpc.exe على Windows) بصلاحيات المسؤول أو root. يقرأ rpc-go ملف config.yaml من المجلد الذي يعمل فيه."
   },
   "downloadRpc.command.hint": {
     "description": "تلميح محدد أمر RPC",
-    "value": "يقوم التنشيط بتوفير Intel AMT على الجهاز باستخدام الملف الشخصي المحدد. يزيل إلغاء التنشيط تكوين AMT."
+    "value": "يقوم التنشيط بتوفير Intel AMT على الجهاز باستخدام الملف الشخصي المحدد. يزيل إلغاء التنشيط تكوين AMT. يرسل الاكتشاف معلومات AMT الخاصة بالجهاز إلى Console. يُبلغ فحص السلامة محليًا عما إذا كان الجهاز جاهزًا للتنشيط."
   },
   "downloadRpc.version.hint": {
     "description": "تلميح محدد إصدار rpc-go",
