@@ -539,7 +539,8 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     if (isNaN(skuNum)) {
       // Non-vPro hardware has no Intel ME, so rpc-go reports no SKU and no HECI.
       // Without admin rights HECI can be unreachable on vPro too, so only trust it when elevated.
-      return info?.heciAvailable === false && info.isElevated === true ? 'non-vPro' : ''
+      // Only discovered devices are inferred; managed devices with no SKU stay blank.
+      return this.isDiscoveredTab && info?.heciAvailable === false && info.isElevated === true ? 'non-vPro' : ''
     }
     const isISM = (skuNum & 0x10) > 0
     const isVPro = (skuNum & 0x08) > 0

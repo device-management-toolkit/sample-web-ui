@@ -309,16 +309,27 @@ describe('DevicesComponent', () => {
       expect(component.getProductType(device)).toBe('')
     })
 
-    it('should return non-vPro when an elevated run found no SKU and no HECI', () => {
+    it('should return non-vPro for a discovered device whose elevated run found no SKU and no HECI', () => {
+      component.isCloudMode = false
+      component.onTabChange(1)
       const device = { ...device01, deviceInfo: { fwSku: '', heciAvailable: false, isElevated: true } } as Device
       expect(component.getProductType(device)).toBe('non-vPro')
+    })
+
+    it('should return an empty value for a managed device with no SKU and no HECI on an elevated run', () => {
+      component.isCloudMode = false
+      component.onTabChange(0)
+      const device = { ...device01, deviceInfo: { fwSku: '', heciAvailable: false, isElevated: true } } as Device
+      expect(component.getProductType(device)).toBe('')
     })
 
     it.each([
       ['not elevated', { heciAvailable: false, isElevated: false }],
       ['elevation not reported', { heciAvailable: false }],
       ['HECI available', { heciAvailable: true, isElevated: true }]
-    ])('should return an empty value with no SKU when %s', (_, info) => {
+    ])('should return an empty value for a discovered device with no SKU when %s', (_, info) => {
+      component.isCloudMode = false
+      component.onTabChange(1)
       const device = { ...device01, deviceInfo: { fwSku: '', ...info } } as Device
       expect(component.getProductType(device)).toBe('')
     })
@@ -375,6 +386,11 @@ describe('DevicesComponent', () => {
 
     it('leaves the cell empty for a managed device with no SKU', () => {
       showTab(0, { ...device01, deviceInfo: { fwSku: '' } } as Device)
+      expect(productTypeCell()).toBe('')
+    })
+
+    it('leaves the cell empty for a managed device with no SKU even when an elevated run found no Intel ME', () => {
+      showTab(0, { ...device01, deviceInfo: { fwSku: '', heciAvailable: false, isElevated: true } } as Device)
       expect(productTypeCell()).toBe('')
     })
   })
