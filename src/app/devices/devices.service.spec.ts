@@ -752,7 +752,9 @@ describe('DevicesService', () => {
           rpe: false
         })
         .subscribe()
-      httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/amt/features/device1`).flush({ status: 'SUCCESS' } as any)
+      const request = httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/amt/features/device1`)
+      expect(request.request.body.rpe).toBe(false)
+      request.flush({ status: 'SUCCESS' } as any)
 
       let latestGet: AMTFeaturesResponse | undefined
       service.getAMTFeatures('device1').subscribe((r) => {
@@ -767,45 +769,77 @@ describe('DevicesService', () => {
       expect(latestGet?.rpe).toBe(true)
     })
 
-    it('derives redirection from the chosen features rather than keeping the stale cached value', () => {
-      const seeded: AMTFeaturesResponse = {
-        userConsent: 'none',
-        optInState: 0,
-        redirection: false,
-        kvmAvailable: true,
-        KVM: false,
-        SOL: false,
-        IDER: false,
-        ocr: false,
-        httpsBootSupported: false,
-        winREBootSupported: false,
-        localPBABootSupported: false,
-        rpeSupported: false,
-        rpe: false,
-        pbaBootFilesPath: [],
-        winREBootFilesPath: { instanceID: '', biosBootString: '', bootString: '' }
-      }
-      const emitted: AMTFeaturesResponse[] = []
-      service.featuresChanges('device1').subscribe((v) => {
-        if (v) emitted.push(v)
-      })
-      service.getAMTFeatures('device1').subscribe()
-      httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/amt/features/device1`).flush(seeded)
+    describe('when RPE is unsupported', () => {
+      let emitted: AMTFeaturesResponse[]
 
-      // enabling KVM turns redirection on server-side; the cache must reflect that
-      service
-        .setAmtFeatures('device1', {
+      beforeEach(() => {
+        const seeded: AMTFeaturesResponse = {
           userConsent: 'none',
-          enableKVM: true,
-          enableSOL: false,
-          enableIDER: false,
+          optInState: 0,
+          redirection: false,
+          kvmAvailable: true,
+          KVM: false,
+          SOL: false,
+          IDER: false,
           ocr: false,
-          rpe: false
+          httpsBootSupported: false,
+          winREBootSupported: false,
+          localPBABootSupported: false,
+          rpeSupported: false,
+          rpe: false,
+          pbaBootFilesPath: [],
+          winREBootFilesPath: { instanceID: '', biosBootString: '', bootString: '' }
+        }
+        emitted = []
+        service.featuresChanges('device1').subscribe((v) => {
+          if (v) emitted.push(v)
         })
-        .subscribe()
-      httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/amt/features/device1`).flush({ status: 'SUCCESS' } as any)
+        service.getAMTFeatures('device1').subscribe()
+        httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/amt/features/device1`).flush(seeded)
+      })
 
-      expect(emitted[emitted.length - 1].redirection).toBe(true)
+      it('omits rpe false and derives redirection from the chosen features', () => {
+        service
+          .setAmtFeatures('device1', {
+            userConsent: 'none',
+            enableKVM: true,
+            enableSOL: false,
+            enableIDER: false,
+            ocr: false,
+            rpe: false
+          })
+          .subscribe()
+        const request = httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/amt/features/device1`)
+        expect(request.request.body).not.toHaveProperty('rpe')
+        request.flush({ status: 'SUCCESS' } as any)
+
+        expect(emitted[emitted.length - 1].redirection).toBe(true)
+      })
+
+      it('omits rpe true and preserves the cached RPE state', () => {
+        service
+          .setAmtFeatures('device1', {
+            userConsent: 'none',
+            enableKVM: true,
+            enableSOL: false,
+            enableIDER: false,
+            ocr: false,
+            rpe: true
+          })
+          .subscribe()
+        const request = httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/amt/features/device1`)
+        expect(request.request.body).not.toHaveProperty('rpe')
+        expect(emitted[emitted.length - 1].rpe).toBe(false)
+        request.flush({ status: 'SUCCESS' } as any)
+        expect(emitted[emitted.length - 1].rpe).toBe(false)
+      })
+
+      it('omits rpe from the default payload', () => {
+        service.setAmtFeatures('device1').subscribe()
+        const request = httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/amt/features/device1`)
+        expect(request.request.body).not.toHaveProperty('rpe')
+        request.flush({ status: 'SUCCESS' } as any)
+      })
     })
 
     it('clears redirection when no redirection feature remains enabled', () => {
@@ -846,6 +880,23 @@ describe('DevicesService', () => {
       httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/amt/features/device1`).flush({ status: 'SUCCESS' } as any)
 
       expect(emitted[emitted.length - 1].redirection).toBe(false)
+    })
+
+    it('sends rpe false when capabilities are unknown', () => {
+      service
+        .setAmtFeatures('device1', {
+          userConsent: 'none',
+          enableKVM: true,
+          enableSOL: true,
+          enableIDER: true,
+          ocr: false,
+          rpe: false
+        })
+        .subscribe()
+
+      const request = httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/amt/features/device1`)
+      expect(request.request.body.rpe).toBe(false)
+      request.flush({ status: 'SUCCESS' } as any)
     })
 
     it('does not seed the cache from a POST response when no features were loaded', () => {
