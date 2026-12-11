@@ -156,6 +156,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   public readonly isSearchingMore = signal(false)
   private fillRequest?: Subscription
   private readonly searchChanged = new Subject<void>()
+  private searchPageReloadPending = false
   // Managed tab only: per device, the matched values not shown in its row, as tooltip text.
   public readonly searchMatchTooltips = computed<Record<string, string>>(() => {
     const needle = normalizeSearchTerm(this.searchTerm())
@@ -312,9 +313,13 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.powerStates = this.devicesService.PowerStates
     this.directionality.change.pipe(takeUntilDestroyed()).subscribe((dir) => this.paneOverlay?.setDirection(dir))
     // Wait for typing to pause before searching later pages, so each keystroke isn't a request.
-    this.searchChanged
-      .pipe(debounceTime(SEARCH_DEBOUNCE_MS), takeUntilDestroyed())
-      .subscribe(() => this.fillPageWithMatches())
+    this.searchChanged.pipe(debounceTime(SEARCH_DEBOUNCE_MS), takeUntilDestroyed()).subscribe(() => {
+      if (this.searchPageReloadPending) {
+        this.getDevices()
+      } else {
+        this.fillPageWithMatches()
+      }
+    })
   }
 
   ngOnInit(): void {
@@ -341,7 +346,13 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   applyFilter(event: Event): void {
     this.stopFilling()
-    this.setSearch((event.target as HTMLInputElement).value)
+    const term = (event.target as HTMLInputElement).value
+    if (normalizeSearchTerm(term) !== this.devices.filter && this.pageEvent.startsFrom > 0) {
+      this.pageEvent.startsFrom = 0
+      if (this.paginator) this.paginator.pageIndex = 0
+      this.searchPageReloadPending = true
+    }
+    this.setSearch(term)
     this.searchChanged.next()
   }
 
@@ -391,6 +402,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getDevices(): void {
+    this.searchPageReloadPending = false
     this.isLoading.set(true)
     // Later-page matches belong to the page being replaced.
     this.stopFilling()
@@ -459,6 +471,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
         if (!device.connectionStatus) return of(device)
         return this.devicesService.getPowerState(device.guid).pipe(
           map((result) => ({ ...device, powerstate: result.powerstate })),
+          defaultIfEmpty(device),
           catchError((error) => {
             console.error(`Failed to get power state for device ${device.guid}:`, error)
             return of(device)
@@ -484,7 +497,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
       ? pageSize - (laterFilteredPage ? 0 : page.filter((d) => this.matchesSearch(d, needle)).length)
       : 0
     if (needed <= 0) {
-      if (this.laterMatches().length) this.showLaterMatches([])
+      this.showLaterMatches([])
       return
     }
     const onPage = new Set(laterFilteredPage ? [] : page.map((d) => d.guid))
@@ -493,7 +506,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     // -1 so the first batch always replaces the previous search's later matches.
     let shownCount = -1
     const batchSize = Math.max(pageSize, FILL_BATCH_SIZE)
-    const fetchBatch = (skip: number): Observable<{ skip: number; size: number }> =>
+    const fetchBatch = (skip: number): Observable<{ skip: number; size: number; newMatches: Device[] }> =>
       this.devicesService
         .getDevices({ pageSize: batchSize, startsFrom: skip, count: 'true', ...this.serverFilters() })
         .pipe(
@@ -513,7 +526,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
             this.enrichPowerStates(found.slice(firstMatch)).pipe(
               map((matches) => {
                 found.splice(firstMatch, matches.length, ...matches)
-                return { skip, size }
+                return { skip, size, newMatches: matches }
               })
             )
           )
@@ -531,11 +544,11 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
         }),
         finalize(() => this.isSearchingMore.set(false))
       )
-      .subscribe(() => {
+      .subscribe(({ newMatches }) => {
         // Batches that found nothing new leave the table alone.
         if (found.length === shownCount) return
         shownCount = found.length
-        this.showLaterMatches([...found])
+        this.showLaterMatches([...found], newMatches)
       })
   }
 
@@ -562,7 +575,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // The single writer of the table's rows: the loaded page, then any matches from later pages.
-  private showLaterMatches(matches: Device[]): void {
+  private showLaterMatches(matches: Device[], newMatches: Device[] = []): void {
     const rows = this.devices.filter && this.pageEvent.startsFrom > 0 ? matches : [...this.pageDevices(), ...matches]
     const selectedGuids = new Set(this.selectedDevices.selected.map((device) => device.guid))
     this.laterMatches.set(matches)
@@ -571,7 +584,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedDevices.select(...rows.filter((device) => selectedGuids.has(device.guid)))
     // Merged rather than replaced: tag edits and power actions update these maps after load.
     this.tagsByGuid.update((tags) => ({ ...tags, ...byGuid(matches, (d) => d.tags) }))
-    this.powerStateByGuid.update((states) => ({ ...byGuid(matches, powerState), ...states }))
+    this.powerStateByGuid.update((states) => ({ ...states, ...byGuid(newMatches, powerState) }))
   }
 
   tagFilterChange(event: MatSelectChange): void {
