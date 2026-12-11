@@ -117,11 +117,19 @@ export class HighlightDirective {
     const ranges: Range[] = []
     const walker = this.document.createTreeWalker(target, NodeFilter.SHOW_TEXT)
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const text = (node.textContent ?? '').toLowerCase()
+      const original = node.textContent ?? ''
+      const text = original.toLowerCase()
+      const offsets: { start: number; end: number }[] = []
+      let offset = 0
+      for (const character of original) {
+        const end = offset + character.length
+        offsets.push(...Array.from({ length: character.toLowerCase().length }, () => ({ start: offset, end })))
+        offset = end
+      }
       for (let at = text.indexOf(term); at !== -1; at = text.indexOf(term, at + term.length)) {
         const range = this.document.createRange()
-        range.setStart(node, at)
-        range.setEnd(node, at + term.length)
+        range.setStart(node, offsets[at].start)
+        range.setEnd(node, offsets[at + term.length - 1].end)
         ranges.push(range)
       }
     }

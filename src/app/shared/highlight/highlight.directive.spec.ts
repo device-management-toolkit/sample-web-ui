@@ -63,6 +63,40 @@ describe('HighlightDirective', () => {
     expect(painted()).toEqual(['beta'])
   })
 
+  it.each([
+    { text: '\u0130Pad', term: 'pad', match: 'Pad', start: 1, end: 4 },
+    { text: '\u0130Pad', term: 'i', match: '\u0130', start: 0, end: 1 },
+    { text: '\u0130Pad', term: '\u0130', match: '\u0130', start: 0, end: 1 },
+    { text: '\u0130\u0130Pad', term: 'pad', match: 'Pad', start: 2, end: 5 },
+    { text: '\uD83D\uDE00\u0130Pad', term: 'pad', match: 'Pad', start: 3, end: 6 },
+    { text: '\uD801\uDC00Pad', term: '\uD801\uDC28', match: '\uD801\uDC00', start: 0, end: 2 }
+  ])('maps lowercase offsets back to original text for $text / $term', ({ text, term, match, start, end }) => {
+    const { update } = setup()
+    expect(() =>
+      update((host) => {
+        host.rows.set([text])
+        host.term.set(term)
+      })
+    ).not.toThrow()
+    expect(painted()).toEqual([match])
+    const range = highlights.get('test-hl')!.ranges[0]
+    expect(range.startOffset).toBe(start)
+    expect(range.endOffset).toBe(end)
+  })
+
+  it('maps repeated matches after length-changing lowercase characters', () => {
+    const { update } = setup()
+    update((host) => {
+      host.rows.set(['\u0130Pad \u0130Pad'])
+      host.term.set('pad')
+    })
+    expect(painted()).toEqual(['Pad', 'Pad'])
+    expect(highlights.get('test-hl')!.ranges.map((range) => [range.startOffset, range.endOffset])).toEqual([
+      [1, 4],
+      [6, 9]
+    ])
+  })
+
   it('repaints when the text changes under the same term', () => {
     const { update } = setup()
     update((h) => h.term.set('gamma'))

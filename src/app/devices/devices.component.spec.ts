@@ -8,8 +8,10 @@ import { createSpyObj } from '../../test-helpers'
 import { ApplicationRef } from '@angular/core'
 import { Dir, Directionality } from '@angular/cdk/bidi'
 import { OverlayContainer, OverlayRef } from '@angular/cdk/overlay'
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { MatDialog } from '@angular/material/dialog'
+import { MatPaginatorHarness } from '@angular/material/paginator/testing'
 import { RouterTestingModule } from '@angular/router/testing'
 import { EMPTY, of, Subject, throwError } from 'rxjs'
 
@@ -331,6 +333,8 @@ describe('DevicesComponent', () => {
       expect(component.searchMatchTooltips()).toEqual({ [device02.guid]: 'deviceInfo.osDistro: Windows 11 Enterprise' })
       const icons = fixture.nativeElement.querySelectorAll('[data-cy="searchMatchIcon"]')
       expect(icons.length).toBe(1)
+      expect(icons[0].getAttribute('aria-hidden')).toBe('false')
+      expect(icons[0].getAttribute('tabindex')).toBe('0')
       expect(icons[0].getAttribute('aria-label')).toContain('deviceInfo.osDistro: Windows 11 Enterprise')
     })
 
@@ -451,6 +455,104 @@ describe('DevicesComponent', () => {
       expect(component.tagsByGuid()['later-guid-1']).toEqual(['tag-1'])
     })
 
+    it('enriches connected cloud matches before publishing them', () => {
+      component.isCloudMode = true
+      component.powerStates = { 8: 'Off' }
+      laterDevices = [later(1, 'match-connected'), { ...later(2, 'match-disconnected'), connectionStatus: false }]
+      const response = new Subject<{ powerstate: number }>()
+      const powerSpy = vi.mocked(TestBed.inject(DevicesService).getPowerState)
+      powerSpy.mockClear()
+      powerSpy.mockReturnValue(response)
+
+      searchFor('match')
+
+      expect(powerSpy).toHaveBeenCalledTimes(1)
+      expect(powerSpy).toHaveBeenCalledWith('later-guid-1')
+      expect(component.devices.data.some((device) => device.guid === 'later-guid-1')).toBe(false)
+      expect(component.isSearchingMore()).toBe(true)
+      response.next({ powerstate: 8 })
+      response.complete()
+      fixture.detectChanges()
+      expect(component.powerStateByGuid()['later-guid-1']).toBe(8)
+      expect(component.devices.filteredData.map((device) => device.hostname)).toEqual([
+        'match-connected',
+        'match-disconnected'
+      ])
+      expect(fixture.nativeElement.textContent).toContain('Power: Off')
+      expect(component.isSearchingMore()).toBe(false)
+    })
+
+    it('keeps a cloud match when power-state enrichment fails', () => {
+      component.isCloudMode = true
+      laterDevices = [later(1, 'match-connected')]
+      const error = new Error('power unavailable')
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      vi.mocked(TestBed.inject(DevicesService).getPowerState).mockReturnValue(throwError(() => error))
+
+      searchFor('match')
+
+      expect(component.devices.filteredData.map((device) => device.guid)).toEqual(['later-guid-1'])
+      expect(errorSpy).toHaveBeenCalledWith('Failed to get power state for device later-guid-1:', error)
+      expect(component.isSearchingMore()).toBe(false)
+    })
+
+    it('does not request power states for Console matches', () => {
+      component.isCloudMode = false
+      laterDevices = [later(1, 'match-connected')]
+      const powerSpy = vi.mocked(TestBed.inject(DevicesService).getPowerState)
+      powerSpy.mockClear()
+
+      searchFor('match')
+
+      expect(powerSpy).not.toHaveBeenCalled()
+      expect(component.devices.filteredData.map((device) => device.guid)).toEqual(['later-guid-1'])
+    })
+
+    it('does not refetch power states for matches accepted in earlier batches', () => {
+      component.isCloudMode = true
+      const firstBatch = Array.from({ length: 100 }, (_, index) =>
+        later(index, index === 0 ? 'match-first' : `other-${index}`)
+      )
+      getDevicesSpy.mockImplementation((options: { startsFrom: number }) =>
+        of({ data: options.startsFrom === 25 ? firstBatch : [later(100, 'match-second')], totalCount: 126 })
+      )
+      const powerSpy = vi.mocked(TestBed.inject(DevicesService).getPowerState)
+      powerSpy.mockClear()
+
+      searchFor('match-')
+
+      expect(powerSpy.mock.calls.map(([guid]) => guid)).toEqual(['later-guid-0', 'later-guid-100'])
+      expect(component.devices.filteredData.map((device) => device.hostname)).toEqual(['match-first', 'match-second'])
+    })
+
+    it('preserves a fresh power state when subsequent batches publish earlier matches again', () => {
+      component.isCloudMode = true
+      component.powerStates = { 2: 'On', 8: 'Off' }
+      const firstBatch = Array.from({ length: 100 }, (_, index) =>
+        later(index, index === 0 ? 'match-first' : `other-${index}`)
+      )
+      const nextBatch = new Subject<{ data: Device[]; totalCount: number }>()
+      getDevicesSpy.mockImplementation((options: { startsFrom: number }) =>
+        options.startsFrom === 25 ? of({ data: firstBatch, totalCount: 126 }) : nextBatch
+      )
+      vi.mocked(TestBed.inject(DevicesService).getPowerState).mockReturnValue(of({ powerstate: 2 }))
+
+      searchFor('match-')
+      expect(component.powerStateByGuid()['later-guid-0']).toBe(2)
+      expect(component.isSearchingMore()).toBe(true)
+      component.powerStateByGuid.update((states) => ({ ...states, 'later-guid-0': 8 }))
+
+      nextBatch.next({ data: [later(100, 'match-second')], totalCount: 126 })
+      nextBatch.complete()
+      fixture.detectChanges()
+
+      expect(component.powerStateByGuid()['later-guid-0']).toBe(8)
+      expect(component.powerStateByGuid()['later-guid-100']).toBe(2)
+      expect(component.devices.filteredData.map((device) => device.hostname)).toEqual(['match-first', 'match-second'])
+      expect(fixture.nativeElement.textContent).toContain('Power: Off')
+      expect(component.isSearchingMore()).toBe(false)
+    })
+
     it('keeps fetching batches until the page is full, then stops', () => {
       laterDevices = Array.from({ length: 300 }, (_, i) => later(i, i % 10 === 0 ? `match-${i}` : `other-${i}`))
       searchFor('match')
@@ -462,6 +564,66 @@ describe('DevicesComponent', () => {
       ])
       expect(component.devices.filteredData.length).toBe(25)
     })
+
+    it.each([true, false])(
+      'does not repeat late matches when advancing through filtered pages (cloud=%s)',
+      async (cloudMode) => {
+        component.isCloudMode = cloudMode
+        vi.mocked(TestBed.inject(DevicesService).getStats).mockReturnValue(
+          of({ totalCount: 100, activatedCount: 100, discoveredCount: 0, connectedCount: 100, disconnectedCount: 0 })
+        )
+        const devices = Array.from({ length: 100 }, (_, index) =>
+          later(index, index >= 75 ? `match-${index}` : `other-${index}`)
+        )
+        getDevicesSpy.mockImplementation((options: { startsFrom: number; pageSize: number }) =>
+          of({ data: devices.slice(options.startsFrom, options.startsFrom + options.pageSize), totalCount: 100 })
+        )
+        component.getDevices()
+        searchFor('match')
+        expect(component.devices.filteredData.map((device) => device.guid)).toEqual(
+          devices.slice(75).map((device) => device.guid)
+        )
+        fixture.detectChanges()
+        const paginator = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatPaginatorHarness)
+
+        for (const pageIndex of [
+          1,
+          2,
+          3
+        ]) {
+          await paginator.goToNextPage()
+          expect(component.pageEvent.startsFrom).toBe(pageIndex * 25)
+          expect(component.devices.filteredData).toEqual([])
+        }
+      }
+    )
+
+    it.each([true, false])(
+      'shows distinct filtered pages and supports returning to an earlier page (cloud=%s)',
+      (cloudMode) => {
+        component.isCloudMode = cloudMode
+        const devices = Array.from({ length: 100 }, (_, index) =>
+          later(index, index >= 50 ? `match-${index}` : `other-${index}`)
+        )
+        getDevicesSpy.mockImplementation((options: { startsFrom: number; pageSize: number }) =>
+          of({ data: devices.slice(options.startsFrom, options.startsFrom + options.pageSize), totalCount: 100 })
+        )
+        component.getDevices()
+        searchFor('match')
+        expect(component.devices.filteredData.map((device) => device.guid)).toEqual(
+          devices.slice(50, 75).map((device) => device.guid)
+        )
+
+        component.pageChanged({ pageSize: 25, pageIndex: 1, length: 100 })
+        expect(component.devices.filteredData.map((device) => device.guid)).toEqual(
+          devices.slice(75).map((device) => device.guid)
+        )
+        component.pageChanged({ pageSize: 25, pageIndex: 0, length: 100 })
+        expect(component.devices.filteredData.map((device) => device.guid)).toEqual(
+          devices.slice(50, 75).map((device) => device.guid)
+        )
+      }
+    )
 
     it('stops when there are no more devices', () => {
       laterDevices = Array.from({ length: 150 }, (_, i) => later(i, `other-${i}`))
@@ -512,6 +674,34 @@ describe('DevicesComponent', () => {
       expect(component.devices.data.map((d) => d.guid)).toEqual([device01.guid, device02.guid])
     })
 
+    it('removes a selected later match when clearing the search', () => {
+      laterDevices = [later(1, 'device01-twin')]
+      searchFor('device01')
+      const match = component.devices.data.find((device) => device.guid === 'later-guid-1')!
+      component.selectedDevices.select(device01, match)
+
+      searchFor('')
+
+      expect(component.selectedDevices.selected).toEqual([device01])
+      expect(component.selectedDevices.isSelected(match)).toBe(false)
+    })
+
+    it('replaces a selected later match with its refreshed row object', () => {
+      laterDevices = [later(1, 'device01-twin')]
+      searchFor('device01')
+      const match = component.devices.data.find((device) => device.guid === 'later-guid-1')!
+      component.selectedDevices.select(match)
+      const refreshed = { ...match, friendlyName: 'updated match' }
+      laterDevices = [refreshed]
+
+      component.fillPageWithMatches()
+
+      expect(component.selectedDevices.selected).toEqual([refreshed])
+      expect(component.selectedDevices.selected[0]).toBe(refreshed)
+      expect(component.selectedDevices.isSelected(refreshed)).toBe(true)
+      expect(component.selectedDevices.isSelected(match)).toBe(false)
+    })
+
     it('cancels a search in progress when the page reloads', () => {
       const response = new Subject<{ data: Device[]; totalCount: number }>()
       getDevicesSpy.mockReturnValueOnce(response)
@@ -535,6 +725,33 @@ describe('DevicesComponent', () => {
         expect(fillCalls()).toEqual([])
         vi.advanceTimersByTime(300)
         expect(fillCalls().length).toBe(1)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it.each(['device02', ''])('immediately cancels an obsolete scan when typing %j', (term) => {
+      vi.useFakeTimers()
+      try {
+        const response = new Subject<{ data: Device[]; totalCount: number }>()
+        getDevicesSpy.mockReturnValueOnce(response)
+        searchFor('device01')
+        expect(response.observed).toBe(true)
+        getDevicesSpy.mockClear()
+        getDevicesSpy.mockReturnValue(of({ data: [], totalCount: 2 }))
+
+        const input: HTMLInputElement = fixture.nativeElement.querySelector('[data-cy="filterSearch"] input')
+        input.value = term
+        input.dispatchEvent(new KeyboardEvent('keyup'))
+
+        expect(response.observed).toBe(false)
+        expect(component.isSearchingMore()).toBe(false)
+        response.next({ data: Array.from({ length: 100 }, (_, index) => later(index)), totalCount: 300 })
+        expect(getDevicesSpy).not.toHaveBeenCalled()
+        vi.advanceTimersByTime(299)
+        expect(getDevicesSpy).not.toHaveBeenCalled()
+        vi.advanceTimersByTime(1)
+        expect(getDevicesSpy).toHaveBeenCalledTimes(term ? 1 : 0)
       } finally {
         vi.useRealTimers()
       }
@@ -568,6 +785,7 @@ describe('DevicesComponent', () => {
     })
 
     it('highlights matches in tags and GUIDs too', () => {
+      component.isCloudMode = true
       fixture.detectChanges()
       type('common01')
       expect(highlights.get('devices-filter')?.ranges.map((r) => r.toString())).toEqual(['Common01', 'Common01'])
@@ -920,6 +1138,7 @@ describe('DevicesComponent', () => {
     })
 
     it('should show the power state fetched after a power action', async () => {
+      component.isCloudMode = true
       component.powerStates = { 2: 'On', 8: 'Off' }
       fixture.autoDetectChanges()
       await fixture.whenStable()

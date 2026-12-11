@@ -322,7 +322,6 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this.devices.paginator = this.paginator
     this.devices.sort = this.sort
     this.devices.filterPredicate = (device, needle) => this.matchesSearch(device, needle)
     // The overlay stays attached; the template's @if decides whether the pane is showing,
@@ -341,6 +340,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   applyFilter(event: Event): void {
+    this.stopFilling()
     this.setSearch((event.target as HTMLInputElement).value)
     this.searchChanged.next()
   }
@@ -409,32 +409,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(
         switchMap((res) => {
           responseTotalCount = res.totalCount
-          if (!environment.cloud) {
-            return of(res.data) // Return as-is for non-cloud
-          }
-
-          const connectedDevices = res.data.filter((d) => d.connectionStatus)
-          if (connectedDevices.length === 0) {
-            return of(res.data)
-          }
-
-          // Get all power states in parallel
-          const powerStateRequests = connectedDevices.map((device) =>
-            this.devicesService.getPowerState(device.guid).pipe(
-              map((powerResult) => ({ ...device, powerstate: powerResult.powerstate })),
-              catchError((error) => {
-                console.error(`Failed to get power state for device ${device.guid}:`, error)
-                return of(device) // Return device as-is if error occurs
-              })
-            )
-          )
-
-          return forkJoin(powerStateRequests).pipe(
-            map((updatedDevices) => {
-              const deviceMap = new Map(updatedDevices.map((d) => [d.guid, d]))
-              return res.data.map((device) => deviceMap.get(device.guid) || device)
-            })
-          )
+          return this.enrichPowerStates(res.data)
         }),
         catchError((err) => {
           console.error('Error in getDevices:', err)
@@ -477,6 +452,22 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
       })
   }
 
+  private enrichPowerStates(devices: Device[]): Observable<Device[]> {
+    if (!this.isCloudMode || !devices.some((device) => device.connectionStatus)) return of(devices)
+    return forkJoin(
+      devices.map((device) => {
+        if (!device.connectionStatus) return of(device)
+        return this.devicesService.getPowerState(device.guid).pipe(
+          map((result) => ({ ...device, powerstate: result.powerstate })),
+          catchError((error) => {
+            console.error(`Failed to get power state for device ${device.guid}:`, error)
+            return of(device)
+          })
+        )
+      })
+    )
+  }
+
   /**
    * The search box filters the loaded page, so a search can leave the page mostly empty.
    * Fetch the pages after it, in batches, adding their matches until the page is full or
@@ -487,13 +478,18 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     const page = this.pageDevices()
     const needle = this.devices.filter
     const pageSize = this.pageEvent.pageSize
-    const needed = needle ? pageSize - page.filter((d) => this.matchesSearch(d, needle)).length : 0
+    const filteredOffset = needle ? this.pageEvent.startsFrom : 0
+    const laterFilteredPage = filteredOffset > 0
+    const needed = needle
+      ? pageSize - (laterFilteredPage ? 0 : page.filter((d) => this.matchesSearch(d, needle)).length)
+      : 0
     if (needed <= 0) {
       if (this.laterMatches().length) this.showLaterMatches([])
       return
     }
-    const onPage = new Set(page.map((d) => d.guid))
+    const onPage = new Set(laterFilteredPage ? [] : page.map((d) => d.guid))
     const found: Device[] = []
+    let matchesSeen = 0
     // -1 so the first batch always replaces the previous search's later matches.
     let shownCount = -1
     const batchSize = Math.max(pageSize, FILL_BATCH_SIZE)
@@ -503,18 +499,28 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
         .pipe(
           map((res) => {
             const rows = res.data
+            const firstMatch = found.length
             for (const device of rows) {
               if (found.length < needed && !onPage.has(device.guid) && this.matchesSearch(device, needle)) {
                 onPage.add(device.guid)
+                if (laterFilteredPage && matchesSeen++ < filteredOffset) continue
                 found.push(device)
               }
             }
-            return { skip, size: rows.length }
-          })
+            return { skip, size: rows.length, firstMatch }
+          }),
+          switchMap(({ skip, size, firstMatch }) =>
+            this.enrichPowerStates(found.slice(firstMatch)).pipe(
+              map((matches) => {
+                found.splice(firstMatch, matches.length, ...matches)
+                return { skip, size }
+              })
+            )
+          )
         )
 
     this.isSearchingMore.set(true)
-    this.fillRequest = fetchBatch(this.pageEvent.startsFrom + pageSize)
+    this.fillRequest = fetchBatch(laterFilteredPage ? 0 : this.pageEvent.startsFrom + pageSize)
       .pipe(
         // A short batch is the last one; stop there, or as soon as the page is full.
         expand(({ skip, size }) => (size < batchSize || found.length >= needed ? EMPTY : fetchBatch(skip + batchSize))),
@@ -557,11 +563,15 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // The single writer of the table's rows: the loaded page, then any matches from later pages.
   private showLaterMatches(matches: Device[]): void {
+    const rows = this.devices.filter && this.pageEvent.startsFrom > 0 ? matches : [...this.pageDevices(), ...matches]
+    const selectedGuids = new Set(this.selectedDevices.selected.map((device) => device.guid))
     this.laterMatches.set(matches)
-    this.devices.data = [...this.pageDevices(), ...matches]
+    this.devices.data = rows
+    this.selectedDevices.clear()
+    this.selectedDevices.select(...rows.filter((device) => selectedGuids.has(device.guid)))
     // Merged rather than replaced: tag edits and power actions update these maps after load.
     this.tagsByGuid.update((tags) => ({ ...tags, ...byGuid(matches, (d) => d.tags) }))
-    this.powerStateByGuid.update((states) => ({ ...states, ...byGuid(matches, powerState) }))
+    this.powerStateByGuid.update((states) => ({ ...byGuid(matches, powerState), ...states }))
   }
 
   tagFilterChange(event: MatSelectChange): void {

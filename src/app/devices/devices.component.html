@@ -141,6 +141,7 @@
             class="mat-text-primary"
             data-cy="searchMatchIcon"
             tabindex="0"
+            aria-hidden="false"
             [matTooltip]="matches"
             [attr.aria-label]="('devices.search.matchedFields.value' | translate) + ': ' + matches"
             (click)="$event.stopPropagation()"
