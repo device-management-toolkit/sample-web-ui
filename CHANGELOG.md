@@ -1,3 +1,10 @@
+## [4.8.1](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.8.0...v4.8.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **devices:** omit unsupported RPE when updating features ([#3762](https://github.com/device-management-toolkit/sample-web-ui/issues/3762)) ([1646807](https://github.com/device-management-toolkit/sample-web-ui/commit/16468078220bef7a11eaca7910a0cbffe7130ed1))
+
 # [4.8.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.7.3...v4.8.0) (2026-12-09)
 
 
