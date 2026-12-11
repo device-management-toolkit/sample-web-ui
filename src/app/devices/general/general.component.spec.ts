@@ -9,7 +9,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { GeneralComponent } from './general.component'
 import { ActivatedRoute } from '@angular/router'
-import { of, Subject } from 'rxjs'
+import { of, Subject, throwError } from 'rxjs'
+import { Device, DeviceInfo } from '../../../models/models'
 import { DevicesService } from '../devices.service'
 import { provideTranslateService } from '@ngx-translate/core'
 import { By } from '@angular/platform-browser'
@@ -18,6 +19,32 @@ describe('GeneralComponent', () => {
   let component: GeneralComponent
   let fixture: ComponentFixture<GeneralComponent>
   let devicesServiceSpy: SpyObj<DevicesService>
+
+  const managedDevice: Device = {
+    hostname: '192.168.10.86',
+    friendlyName: 'amt18-NUC14RVH',
+    icon: 1,
+    connectionStatus: true,
+    guid: '548722af-4247-b42f-f677-88aedd665a00',
+    tags: [],
+    mpsInstance: '',
+    mpsusername: '',
+    tenantId: '',
+    dnsSuffix: ''
+  }
+  const reportedInfo: DeviceInfo = {
+    fwVersion: '18.1.18',
+    fwBuild: '2724',
+    fwSku: '16392',
+    currentMode: 'admin control mode',
+    features: 'AMT Pro Corporate',
+    ipAddress: '192.168.10.86',
+    lastSynced: '2026-11-30T23:16:53.005490913Z' as unknown as Date,
+    cpuModel: 'Intel(R) Core(TM) Ultra 5 135H',
+    osDistro: 'Ubuntu 26.04.1 LTS',
+    certHashes: ['43df5774b03e7fef5fe40d931a7bedf1bb2e6b42738c4e6d3841103d3aa7f339'],
+    meNetwork: { wired: { ipAddress: '192.168.10.86', macAddress: '88:ae:dd:66:5a:00', linkStatus: 'up' } }
+  }
 
   beforeEach(() => {
     devicesServiceSpy = createSpyObj('DevicesService', [
@@ -28,6 +55,7 @@ describe('GeneralComponent', () => {
       'getAMTVersion',
       'getAMTFeatures',
       'getAMTFeaturesCached',
+      'getDeviceShared',
       'getGeneralSettings',
       'PowerStates',
       'sendPowerAction',
@@ -64,6 +92,7 @@ describe('GeneralComponent', () => {
     devicesServiceSpy.featuresChanges.mockReturnValue(of(null))
     devicesServiceSpy.getGeneralSettings.mockReturnValue(of({}))
     devicesServiceSpy.getAMTVersion.mockReturnValue(of(['']))
+    devicesServiceSpy.getDeviceShared.mockReturnValue(of(managedDevice))
     TestBed.configureTestingModule({
       imports: [GeneralComponent],
       providers: [
@@ -257,5 +286,72 @@ describe('GeneralComponent', () => {
     response$.complete()
 
     expect(component.isUpdatingFeatures()).toBe(false)
+  })
+
+  describe('device information card', () => {
+    const card = (): HTMLElement | null => fixture.nativeElement.querySelector('[data-cy="deviceInfoCard"]')
+
+    it('stays hidden when the device reported no details', () => {
+      expect(devicesServiceSpy.getDeviceShared).toHaveBeenCalled()
+      expect(card()).toBeNull()
+    })
+
+    it('shows everything the device reported, grouped like the discovered pane', () => {
+      component.device.set({ ...managedDevice, deviceInfo: reportedInfo })
+      fixture.detectChanges()
+
+      expect(component.deviceInfoSections().map((s) => s.title)).toEqual([
+        'devices.discoveredPane.sectionPlatform.value',
+        'devices.discoveredPane.sectionAmt.value',
+        'devices.discoveredPane.sectionOs.value',
+        'devices.discoveredPane.sectionNetwork.value'
+      ])
+      const amt = component.deviceInfoSections()[1]
+      // Product type and control mode use the devices table's labels.
+      expect(amt.rows).toContainEqual({
+        label: 'devices.discoveredPane.productType.value',
+        value: 'vPro',
+        mono: undefined
+      })
+      expect(amt.rows).toContainEqual({
+        label: 'devices.discoveredPane.currentMode.value',
+        value: { key: 'devices.controlMode.acm.value' },
+        mono: undefined
+      })
+      const text = card()?.textContent ?? ''
+      expect(text).toContain('Intel(R) Core(TM) Ultra 5 135H')
+      expect(text).toContain('88:ae:dd:66:5a:00')
+      expect(card()?.querySelector('[data-cy="discoveredPaneCertHashes"]')).toBeTruthy()
+      // One card per section, like the AMT cards above.
+      expect(card()?.querySelectorAll('mat-card').length).toBe(4)
+      // Formatted like the discovered pane, with plain spaces so it copies cleanly.
+      const synced = card()?.querySelector('mat-card-subtitle')?.textContent ?? ''
+      expect(synced).toContain('2026')
+      expect(synced).not.toMatch(/[\u202F]/)
+    })
+
+    it('follows deviceId: clears the previous device and ignores its late response', () => {
+      const first = new Subject<Device>()
+      const second = new Subject<Device>()
+      devicesServiceSpy.getDeviceShared.mockImplementation((id: string) => (id === 'a' ? first : second))
+      const reused = TestBed.createComponent(GeneralComponent)
+      reused.componentRef.setInput('deviceId', 'a')
+      reused.detectChanges()
+      reused.componentRef.setInput('deviceId', 'b')
+      reused.detectChanges()
+      first.next({ ...managedDevice, guid: 'a', deviceInfo: reportedInfo })
+      expect(reused.componentInstance.device()).toBeNull()
+      second.next({ ...managedDevice, guid: 'b', deviceInfo: reportedInfo })
+      expect(reused.componentInstance.device()?.guid).toBe('b')
+    })
+
+    it('stays hidden and keeps the page working when loading the device fails', () => {
+      devicesServiceSpy.getDeviceShared.mockReturnValue(throwError(() => new Error('boom')))
+      const failed = TestBed.createComponent(GeneralComponent)
+      failed.detectChanges()
+      expect(failed.componentInstance.device()).toBeNull()
+      expect(failed.nativeElement.querySelector('[data-cy="deviceInfoCard"]')).toBeNull()
+      expect(failed.componentInstance.isLoading()).toBe(false)
+    })
   })
 })

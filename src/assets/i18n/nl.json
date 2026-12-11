@@ -989,6 +989,14 @@
     "description": "Fout bij het uitvoeren van acties.",
     "value": "Power-actie mislukt"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "Overeenkomende velden"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "Meer apparaten doorzoeken…"
+  },
   "devices.filter.searchHint": {
     "description": "Hinttekst onder zoekinvoer voor apparaten",
     "value": "Voer tekst in om de huidige pagina te filteren"
@@ -1674,6 +1682,10 @@
   "general.amtSummaryDescription": {
     "description": "Beschrijving voor AMT-samenvattingskaart",
     "value": "Samenvatting van AMT-informatie"
+  },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "Door het apparaat gemelde gegevens"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "Label voor AMT Trusted DNS Suffix",

@@ -981,6 +981,14 @@
     "description": "שגיאה פעולות חשמל שנכשלו",
     "value": "פעולת חשמל נכשלה"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "שדות תואמים"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "מחפש מכשירים נוספים…"
+  },
   "devices.filter.searchHint": {
     "description": "רמז טקסט תחת מכשירים קלט חיפוש",
     "value": "הזן טקסט כדי לסנן את הדף הנוכחי"
@@ -1666,6 +1674,10 @@
   "general.amtSummaryDescription": {
     "description": "תיאור לכרטיס סיכום AMT",
     "value": "סיכום מידע AMT"
+  },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "פרטים שהמכשיר דיווח"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "תווית עבור סיומת DNS מהימנים של AMT",

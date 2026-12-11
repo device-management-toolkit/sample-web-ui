@@ -36,6 +36,10 @@
 @if (isLoading()) {
   <mat-progress-bar mode="indeterminate"></mat-progress-bar>
 }
+@if (isSearchingMore()) {
+  <!-- Later pages are being searched to fill this one with matches. -->
+  <mat-progress-bar mode="indeterminate" data-cy="searchingMoreProgress"></mat-progress-bar>
+}
 
 <mat-card appearance="outlined" class="filter-card">
   <mat-card-content class="flex flex-row flex-wrap gap-16">
@@ -45,7 +49,11 @@
         matInput
         (keyup)="applyFilter($event)"
         [placeholder]="'devices.filter.searchPlaceholder.value' | translate" />
-      <mat-hint>{{ 'devices.filter.searchHint.value' | translate }}</mat-hint>
+      @if (isSearchingMore()) {
+        <mat-hint data-cy="searchingMore">{{ 'devices.filter.searchingMore.value' | translate }}</mat-hint>
+      } @else {
+        <mat-hint>{{ 'devices.filter.searchHint.value' | translate }}</mat-hint>
+      }
     </mat-form-field>
     <mat-form-field data-cy="filterTags">
       <mat-label>{{ 'devices.filter.tags.value' | translate }}</mat-label>
@@ -93,7 +101,13 @@
       (action)="addDevice()" />
   }
 } @else {
-  <mat-table [dataSource]="devices" [trackBy]="trackDevice" matSort [style.--action-count]="actionCount">
+  <mat-table
+    [dataSource]="devices"
+    [trackBy]="trackDevice"
+    matSort
+    [style.--action-count]="actionCount"
+    [appHighlight]="searchTerm()"
+    highlightName="devices-filter">
     <!-- select Column -->
     <ng-container matColumnDef="select">
       <mat-header-cell *matHeaderCellDef>
@@ -116,17 +130,30 @@
       <mat-header-cell *matHeaderCellDef mat-sort-header>
         {{ 'devices.table.hostname.value' | translate }}
       </mat-header-cell>
-      <mat-cell *matCellDef="let element">
+      <mat-cell *matCellDef="let element" appHighlightTarget>
         {{ element.hostname }}
         @if (element.friendlyName) {
           <span>&nbsp;({{ element.friendlyName }})</span>
+        }
+        @if (searchMatchTooltips()[element.guid]; as matches) {
+          <!-- The search matched values with no column here; the tooltip says which. -->
+          <mat-icon
+            class="mat-text-primary"
+            data-cy="searchMatchIcon"
+            tabindex="0"
+            aria-hidden="false"
+            [matTooltip]="matches"
+            [attr.aria-label]="('devices.search.matchedFields.value' | translate) + ': ' + matches"
+            (click)="$event.stopPropagation()"
+            >manage_search</mat-icon
+          >
         }
       </mat-cell>
     </ng-container>
     <!-- guid Column -->
     <ng-container matColumnDef="guid">
       <mat-header-cell *matHeaderCellDef> {{ 'devices.table.guid.value' | translate }}</mat-header-cell>
-      <mat-cell data-cy="guid" *matCellDef="let element">
+      <mat-cell data-cy="guid" *matCellDef="let element" appHighlightTarget>
         {{ element.guid }}
       </mat-cell>
     </ng-container>
@@ -149,7 +176,7 @@
       <!-- not sortable: productType is computed, not a real Device property -->
       <mat-header-cell *matHeaderCellDef>{{ 'devices.table.productType.value' | translate }}</mat-header-cell>
       <mat-cell *matCellDef="let element">
-        <span class="product-type-chip">{{ getProductType(element) }}</span>
+        <span class="product-type-chip" appHighlightTarget>{{ getProductType(element) }}</span>
       </mat-cell>
     </ng-container>
     <!-- controlMode Column: only meaningful for activated devices, so it's hidden on Discovered -->
@@ -159,6 +186,7 @@
       <mat-cell *matCellDef="let element">
         <span
           class="control-mode-chip"
+          appHighlightTarget
           [class.active]="getControlMode(element) === 'acm' || getControlMode(element) === 'ccm'">
           {{ controlModeKey(getControlMode(element)) | translate }}
         </span>
@@ -174,7 +202,7 @@
       <mat-cell class="tags" *matCellDef="let element">
         <mat-icon class="addTag" (click)="$event.stopPropagation(); editTagsForDevice(element.guid)">edit</mat-icon>
 
-        <mat-chip-set>
+        <mat-chip-set appHighlightTarget>
           <!-- $index: chips are plain text, so an edit reuses them instead of rebuilding the set -->
           @for (tag of tagsByGuid()[element.guid]; track $index) {
             <mat-chip [disableRipple]="true">{{ tag }}</mat-chip>
@@ -286,6 +314,10 @@
       [productType]="getProductType(device)"
       [controlMode]="getControlMode(device)"
       [loadError]="paneLoadError()"
+      [searchTerm]="searchTerm()"
+      [appHighlight]="searchTerm()"
+      highlightName="device-pane-filter"
+      [highlightScrollKey]="device.guid"
       (adopt)="adoptDevice(device)"
       (closed)="closePane()"
       animate.leave="discovered-pane-leave" />
