@@ -3807,6 +3807,14 @@
     "description": "Poista aktivointi -komennon vaihtoehto",
     "value": "Poista aktivointi"
   },
+  "downloadRpc.command.discovery": {
+    "description": "Havaitseminen-komennon vaihtoehto",
+    "value": "Havaitseminen"
+  },
+  "downloadRpc.command.healthcheck": {
+    "description": "Kuntotarkistus-komennon vaihtoehto",
+    "value": "Kuntotarkistus"
+  },
   "downloadRpc.version.label": {
     "description": "rpc-go-version valitsimen nimi",
     "value": "rpc-go-versio"
@@ -3834,6 +3842,10 @@
   "downloadRpc.auth.noneNote": {
     "description": "Huomautus, kun pakettiin ei sisällytetä tunnistetietoja",
     "value": "Paketti ei sisällä tunnistetietoja. Sinun on annettava ne laitteessa muulla tavoin: anna --auth-username ja --auth-password (tai --auth-token) suorittaessasi rpc:tä, tai aseta ympäristömuuttujat AUTH_USERNAME ja AUTH_PASSWORD (tai AUTH_TOKEN)."
+  },
+  "downloadRpc.auth.healthCheckNote": {
+    "description": "Huomautus, joka näytetään todennusvaihtoehtojen sijaan kuntotarkistuspaketissa",
+    "value": "Kuntotarkistus suoritetaan paikallisesti laitteessa ja se raportoi laitteen valmiuden. Paketti ei sisällä tunnistetietoja, eikä niitä tarvita."
   },
   "downloadRpc.auth.token": {
     "description": "Luo tunnus -todentamisvaihtoehto",
@@ -3865,7 +3877,7 @@
   },
   "downloadRpc.subtitle": {
     "description": "Lataa RPC -sivun alaotsikko",
-    "value": "Luo käyttövalmis rpc-go-paketti Intel AMT:n aktivointiin tai aktivoinnin poistamiseen laitteessa."
+    "value": "Luo käyttövalmis rpc-go-paketti Intel AMT:n aktivointiin, aktivoinnin poistamiseen, havaitsemiseen tai kuntotarkistukseen laitteessa."
   },
   "downloadRpc.intro.contents": {
     "description": "Kertoo, mitä ladattu paketti sisältää",
@@ -3873,11 +3885,11 @@
   },
   "downloadRpc.intro.usage": {
     "description": "Kertoo, miten ladattua pakettia käytetään laitteessa",
-    "value": "Kopioi zip laitteeseen, pura se ja suorita kyseisessä kansiossa \"rpc activate\" tai \"rpc deactivate\" (Windowsissa rpc.exe) järjestelmänvalvojana tai root-käyttäjänä. rpc-go lukee config.yaml-tiedoston kansiosta, jossa se suoritetaan."
+    "value": "Kopioi zip laitteeseen, pura se ja suorita kyseisessä kansiossa \"{{command}}\" (Windowsissa rpc.exe) järjestelmänvalvojana tai root-käyttäjänä. rpc-go lukee config.yaml-tiedoston kansiosta, jossa se suoritetaan."
   },
   "downloadRpc.command.hint": {
     "description": "RPC-komennon valitsimen vihje",
-    "value": "Aktivoi ottaa Intel AMT:n käyttöön laitteessa valitulla profiililla. Poista aktivointi poistaa AMT-määrityksen."
+    "value": "Aktivoi ottaa Intel AMT:n käyttöön laitteessa valitulla profiililla. Poista aktivointi poistaa AMT-määrityksen. Havaitseminen lähettää laitteen AMT-tiedot Consoleen. Kuntotarkistus raportoi paikallisesti, onko laite valmis aktivointiin."
   },
   "downloadRpc.version.hint": {
     "description": "rpc-go-version valitsimen vihje",

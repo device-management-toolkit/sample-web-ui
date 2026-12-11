@@ -3807,6 +3807,14 @@
     "description": "Option für den Befehl „Deaktivieren“",
     "value": "Deaktivieren"
   },
+  "downloadRpc.command.discovery": {
+    "description": "Option für den Befehl „Erkennung“",
+    "value": "Erkennung"
+  },
+  "downloadRpc.command.healthcheck": {
+    "description": "Option für den Befehl „Integritätsprüfung“",
+    "value": "Integritätsprüfung"
+  },
   "downloadRpc.version.label": {
     "description": "Beschriftung der Auswahl für die rpc-go-Version",
     "value": "rpc-go-Version"
@@ -3834,6 +3842,10 @@
   "downloadRpc.auth.noneNote": {
     "description": "Hinweis, wenn keine Anmeldedaten in das Paket eingebettet werden",
     "value": "Das Paket enthält keine Anmeldedaten. Sie müssen diese auf dem Gerät auf anderem Weg angeben: Übergeben Sie beim Ausführen von rpc --auth-username und --auth-password (oder --auth-token), oder setzen Sie die Umgebungsvariablen AUTH_USERNAME und AUTH_PASSWORD (oder AUTH_TOKEN)."
+  },
+  "downloadRpc.auth.healthCheckNote": {
+    "description": "Hinweis anstelle der Authentifizierungsoptionen bei einem Paket zur Integritätsprüfung",
+    "value": "Eine Integritätsprüfung läuft lokal auf dem Gerät und meldet dessen Bereitschaft. Das Paket enthält keine Anmeldedaten, und es werden auch keine benötigt."
   },
   "downloadRpc.auth.token": {
     "description": "Authentifizierungsoption „Token generieren“",
@@ -3865,7 +3877,7 @@
   },
   "downloadRpc.subtitle": {
     "description": "Untertitel der Seite „RPC herunterladen“",
-    "value": "Erstellen Sie ein sofort einsatzbereites rpc-go-Paket, um Intel AMT auf einem Gerät zu aktivieren oder zu deaktivieren."
+    "value": "Erstellen Sie ein sofort einsatzbereites rpc-go-Paket, um Intel AMT auf einem Gerät zu aktivieren, zu deaktivieren, zu erkennen oder zu prüfen."
   },
   "downloadRpc.intro.contents": {
     "description": "Erklärt, was das heruntergeladene Paket enthält",
@@ -3873,11 +3885,11 @@
   },
   "downloadRpc.intro.usage": {
     "description": "Erklärt, wie das heruntergeladene Paket auf dem Gerät verwendet wird",
-    "value": "Kopieren Sie die ZIP-Datei auf das Gerät, entpacken Sie sie und führen Sie in diesem Ordner \"rpc activate\" oder \"rpc deactivate\" (unter Windows rpc.exe) als Administrator oder root aus. rpc-go liest die config.yaml aus dem Ordner, in dem es ausgeführt wird."
+    "value": "Kopieren Sie die ZIP-Datei auf das Gerät, entpacken Sie sie und führen Sie in diesem Ordner \"{{command}}\" (unter Windows rpc.exe) als Administrator oder root aus. rpc-go liest die config.yaml aus dem Ordner, in dem es ausgeführt wird."
   },
   "downloadRpc.command.hint": {
     "description": "Hinweis zur RPC-Befehlsauswahl",
-    "value": "Aktivieren stellt Intel AMT auf dem Gerät mit dem ausgewählten Profil bereit. Deaktivieren entfernt die AMT-Konfiguration."
+    "value": "Aktivieren stellt Intel AMT auf dem Gerät mit dem ausgewählten Profil bereit. Deaktivieren entfernt die AMT-Konfiguration. Erkennung sendet die AMT-Informationen des Geräts an Console. Integritätsprüfung meldet lokal, ob das Gerät für die Aktivierung bereit ist."
   },
   "downloadRpc.version.hint": {
     "description": "Hinweis zur Auswahl der rpc-go-Version",
