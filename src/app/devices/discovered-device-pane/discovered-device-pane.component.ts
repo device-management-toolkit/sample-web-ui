@@ -63,6 +63,9 @@ const LINK_STATUS_LABELS: Record<string, string> = {
   up: 'devices.discoveredPane.linkStatusUp.value',
   down: 'devices.discoveredPane.linkStatusDown.value'
 }
+// Shown when the device reported no SKU and the devices table couldn't infer a type either.
+const UNKNOWN_PRODUCT_TYPE: PaneLabel = { key: 'devices.productType.unknown.value' }
+
 const DHCP_MODE_LABELS: Record<string, string> = {
   active: 'devices.discoveredPane.dhcpModeActive.value',
   passive: 'devices.discoveredPane.dhcpModePassive.value'
@@ -110,7 +113,15 @@ export class DiscoveredDevicePaneComponent implements AfterViewInit {
 
   public readonly sections = computed<PaneSection[]>(() => {
     const info = this.info()
-    if (!info) return []
+    // No details still means no SKU, so show the type as Unknown to match the devices table.
+    if (!info) {
+      return [
+        {
+          title: 'devices.discoveredPane.sectionAmt.value',
+          rows: this.rows([['productType', this.productType() || UNKNOWN_PRODUCT_TYPE]])
+        }
+      ]
+    }
     return [
       this.platformSection(info),
       this.amtSection(info),
@@ -169,7 +180,7 @@ export class DiscoveredDevicePaneComponent implements AfterViewInit {
         // With no SKU and no inferred type, the device didn't report one, so say so rather than drop the row.
         [
           'productType',
-          this.productType() || (info.fwSku?.trim() ? '' : { key: 'devices.productType.unknown.value' })
+          this.productType() || (info.fwSku?.trim() ? '' : UNKNOWN_PRODUCT_TYPE)
         ],
         ['fwVersion', info.fwVersion],
         ['fwBuild', info.fwBuild],

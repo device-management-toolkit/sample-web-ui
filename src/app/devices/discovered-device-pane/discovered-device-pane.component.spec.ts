@@ -41,10 +41,32 @@ describe('DiscoveredDevicePaneComponent', () => {
     component = fixture.componentInstance
   })
 
-  it('shows an empty message when the device reported no details', () => {
-    render(baseDevice)
-    expect(component.sections()).toEqual([])
-    expect(fixture.nativeElement.querySelector('[data-cy="discoveredPaneEmpty"]')).toBeTruthy()
+  it('shows an empty message and an Unknown product type when the device reported no details', () => {
+    fixture.componentRef.setInput('device', baseDevice)
+    fixture.componentRef.setInput('productType', '')
+    fixture.detectChanges()
+    expect(component.sections()).toEqual([
+      {
+        title: 'devices.discoveredPane.sectionAmt.value',
+        rows: [
+          expect.objectContaining({
+            label: 'devices.discoveredPane.productType.value',
+            value: { key: 'devices.productType.unknown.value' }
+          })
+        ]
+      }
+    ])
+    const empty = fixture.nativeElement.querySelectorAll('[data-cy="discoveredPaneEmpty"]')
+    expect(empty.length).toBe(1)
+    expect(fixture.nativeElement.textContent).toContain('devices.productType.unknown.value')
+  })
+
+  it('does not show the empty message when the device reported details', () => {
+    render({
+      ...baseDevice,
+      deviceInfo: { fwVersion: '', fwBuild: '', fwSku: '16392', currentMode: '', features: '', ipAddress: '' }
+    })
+    expect(fixture.nativeElement.querySelector('[data-cy="discoveredPaneEmpty"]')).toBeNull()
   })
 
   it('formats discovery timestamps with plain spaces so they copy cleanly', () => {

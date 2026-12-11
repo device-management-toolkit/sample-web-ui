@@ -42,6 +42,11 @@
     </dl>
   }
 
+  <!-- The pane still lists the Unknown product type below, so keep explaining why nothing else is shown. -->
+  @if (!info()) {
+    <p class="empty" data-cy="discoveredPaneEmpty">{{ 'devices.discoveredPane.empty.value' | translate }}</p>
+  }
+
   @for (section of sections(); track section.title; let i = $index) {
     <section class="pane-section" [attr.aria-labelledby]="'discovered-section-' + i">
       <h3 [id]="'discovered-section-' + i">{{ section.title | translate: section.titleParams }}</h3>
