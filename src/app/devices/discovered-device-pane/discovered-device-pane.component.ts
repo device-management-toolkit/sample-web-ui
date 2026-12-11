@@ -166,7 +166,11 @@ export class DiscoveredDevicePaneComponent implements AfterViewInit {
     return {
       title: 'devices.discoveredPane.sectionAmt.value',
       rows: this.rows([
-        ['productType', this.productType()],
+        // With no SKU and no inferred type, the device didn't report one, so say so rather than drop the row.
+        [
+          'productType',
+          this.productType() || (info.fwSku?.trim() ? '' : { key: 'devices.productType.unknown.value' })
+        ],
         ['fwVersion', info.fwVersion],
         ['fwBuild', info.fwBuild],
         ['sku', info.fwSku],

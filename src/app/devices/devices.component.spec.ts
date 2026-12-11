@@ -308,6 +308,75 @@ describe('DevicesComponent', () => {
       const device = { ...device01, deviceInfo: { fwSku: 'notanumber' } } as Device
       expect(component.getProductType(device)).toBe('')
     })
+
+    it('should return non-vPro when an elevated run found no SKU and no HECI', () => {
+      const device = { ...device01, deviceInfo: { fwSku: '', heciAvailable: false, isElevated: true } } as Device
+      expect(component.getProductType(device)).toBe('non-vPro')
+    })
+
+    it.each([
+      ['not elevated', { heciAvailable: false, isElevated: false }],
+      ['elevation not reported', { heciAvailable: false }],
+      ['HECI available', { heciAvailable: true, isElevated: true }]
+    ])('should return an empty value with no SKU when %s', (_, info) => {
+      const device = { ...device01, deviceInfo: { fwSku: '', ...info } } as Device
+      expect(component.getProductType(device)).toBe('')
+    })
+  })
+
+  describe('isProductTypeUnknown and the product type cell', () => {
+    const productTypeCell = (): string =>
+      (fixture.nativeElement.querySelector('.product-type-chip') as HTMLElement | null)?.textContent?.trim() ?? ''
+
+    const showTab = (tab: number, device: Device): void => {
+      component.isCloudMode = false
+      getDevicesSpy.mockReturnValue(of({ data: [device], totalCount: 1 }))
+      component.onTabChange(tab)
+      fixture.detectChanges()
+    }
+
+    it.each([
+      ['no deviceInfo', undefined],
+      ['an empty SKU', { fwSku: '' }],
+      ['a blank SKU', { fwSku: '  ' }]
+    ])('is true for a discovered device with %s', (_, deviceInfo) => {
+      component.isCloudMode = false
+      component.onTabChange(1)
+      expect(component.isProductTypeUnknown({ ...device01, deviceInfo } as Device)).toBe(true)
+    })
+
+    it('is false for a discovered device that reported a SKU', () => {
+      component.isCloudMode = false
+      component.onTabChange(1)
+      expect(component.isProductTypeUnknown({ ...device01, deviceInfo: { fwSku: '16392' } } as Device)).toBe(false)
+    })
+
+    it('is false for a managed device with no SKU', () => {
+      component.isCloudMode = false
+      component.onTabChange(0)
+      expect(component.isProductTypeUnknown({ ...device01, deviceInfo: { fwSku: '' } } as Device)).toBe(false)
+    })
+
+    it('shows Unknown for a discovered device with no SKU', () => {
+      showTab(1, { ...device01, deviceInfo: { fwSku: '' } } as Device)
+      expect(productTypeCell()).toBe('devices.productType.unknown.value')
+    })
+
+    it('shows the reported type for a discovered device with a SKU', () => {
+      showTab(1, { ...device01, deviceInfo: { fwSku: '16392' } } as Device)
+      expect(productTypeCell()).toBe('vPro')
+    })
+
+    it('shows non-vPro for a discovered device whose elevated run found no Intel ME', () => {
+      showTab(1, { ...device01, deviceInfo: { fwSku: '', heciAvailable: false, isElevated: true } } as Device)
+      expect(component.isProductTypeUnknown(component.devices.data[0])).toBe(false)
+      expect(productTypeCell()).toBe('non-vPro')
+    })
+
+    it('leaves the cell empty for a managed device with no SKU', () => {
+      showTab(0, { ...device01, deviceInfo: { fwSku: '' } } as Device)
+      expect(productTypeCell()).toBe('')
+    })
   })
 
   describe('getControlMode', () => {

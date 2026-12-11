@@ -1125,6 +1125,10 @@
     "description": "Control mode chip label when the control mode is not available",
     "value": "UNKNOWN"
   },
+  "devices.productType.unknown": {
+    "description": "Product type shown for a discovered device that reported no firmware SKU",
+    "value": "Desconocido"
+  },
   "devices.discoveredPane.close": {
     "description": "Accessible label for the button that closes the discovered device pane",
     "value": "Cerrar detalles del dispositivo"

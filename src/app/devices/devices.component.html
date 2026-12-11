@@ -149,7 +149,13 @@
       <!-- not sortable: productType is computed, not a real Device property -->
       <mat-header-cell *matHeaderCellDef>{{ 'devices.table.productType.value' | translate }}</mat-header-cell>
       <mat-cell *matCellDef="let element">
-        <span class="product-type-chip">{{ getProductType(element) }}</span>
+        <span class="product-type-chip">
+          @if (isProductTypeUnknown(element)) {
+            {{ 'devices.productType.unknown.value' | translate }}
+          } @else {
+            {{ getProductType(element) }}
+          }
+        </span>
       </mat-cell>
     </ng-container>
     <!-- controlMode Column: only meaningful for activated devices, so it's hidden on Discovered -->

@@ -534,13 +534,24 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getProductType(device: Device): string {
-    const skuNum = parseInt(device.deviceInfo?.fwSku ?? '', 10)
-    if (isNaN(skuNum)) return ''
+    const info = device.deviceInfo
+    const skuNum = parseInt(info?.fwSku ?? '', 10)
+    if (isNaN(skuNum)) {
+      // Non-vPro hardware has no Intel ME, so rpc-go reports no SKU and no HECI.
+      // Without admin rights HECI can be unreachable on vPro too, so only trust it when elevated.
+      return info?.heciAvailable === false && info.isElevated === true ? 'non-vPro' : ''
+    }
     const isISM = (skuNum & 0x10) > 0
     const isVPro = (skuNum & 0x08) > 0
     if (isISM) return 'ISM'
     if (isVPro) return 'vPro'
     return 'non-vPro'
+  }
+
+  // A discovered device with no SKU, whose type can't be inferred either, didn't report a type,
+  // so say so rather than leave the cell blank. Managed devices keep the empty cell.
+  isProductTypeUnknown(device: Device): boolean {
+    return this.isDiscoveredTab && !device.deviceInfo?.fwSku?.trim() && !this.getProductType(device)
   }
 
   getControlMode(device: Device): string {

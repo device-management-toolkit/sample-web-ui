@@ -166,6 +166,58 @@ describe('DiscoveredDevicePaneComponent', () => {
     if (expected) expect(fixture.nativeElement.textContent).toContain(expected)
   })
 
+  it('shows Unknown for the product type when the device reported no SKU', () => {
+    fixture.componentRef.setInput('device', {
+      ...baseDevice,
+      deviceInfo: { fwVersion: '', fwBuild: '', fwSku: '', currentMode: '', features: '', ipAddress: '', cpuModel: 'x' }
+    })
+    fixture.componentRef.setInput('productType', '')
+    fixture.detectChanges()
+    const amt = component.sections().find((s) => s.title === 'devices.discoveredPane.sectionAmt.value')
+    expect(amt?.rows[0]).toEqual(
+      expect.objectContaining({
+        label: 'devices.discoveredPane.productType.value',
+        value: { key: 'devices.productType.unknown.value' }
+      })
+    )
+    expect(fixture.nativeElement.textContent).toContain('devices.productType.unknown.value')
+  })
+
+  it('shows the inferred product type when the device reported no SKU', () => {
+    fixture.componentRef.setInput('device', {
+      ...baseDevice,
+      deviceInfo: {
+        fwVersion: '',
+        fwBuild: '',
+        fwSku: '',
+        currentMode: '',
+        features: '',
+        ipAddress: '',
+        heciAvailable: false,
+        isElevated: true
+      }
+    })
+    fixture.componentRef.setInput('productType', 'non-vPro')
+    fixture.detectChanges()
+    const amt = component.sections().find((s) => s.title === 'devices.discoveredPane.sectionAmt.value')
+    expect(amt?.rows[0]).toEqual(
+      expect.objectContaining({ label: 'devices.discoveredPane.productType.value', value: 'non-vPro' })
+    )
+    expect(fixture.nativeElement.textContent).not.toContain('devices.productType.unknown.value')
+  })
+
+  it('shows the reported product type when the device reported a SKU', () => {
+    render({
+      ...baseDevice,
+      deviceInfo: { fwVersion: '', fwBuild: '', fwSku: '16392', currentMode: '', features: '', ipAddress: '' }
+    })
+    const amt = component.sections().find((s) => s.title === 'devices.discoveredPane.sectionAmt.value')
+    expect(amt?.rows[0]).toEqual(
+      expect.objectContaining({ label: 'devices.discoveredPane.productType.value', value: 'vPro' })
+    )
+    expect(fixture.nativeElement.textContent).not.toContain('devices.productType.unknown.value')
+  })
+
   it('shows whether discovery ran elevated and could reach the MEI driver', () => {
     render({
       ...baseDevice,
@@ -181,6 +233,8 @@ describe('DiscoveredDevicePaneComponent', () => {
         isElevated: false
       }
     })
+    fixture.componentRef.setInput('productType', '')
+    fixture.detectChanges()
     const amt = component.sections()[0]
     expect(amt.title).toBe('devices.discoveredPane.sectionAmt.value')
     expect(amt.rows).toEqual([
@@ -193,7 +247,8 @@ describe('DiscoveredDevicePaneComponent', () => {
       dd.textContent?.trim()
     )
     expect(values).toEqual([
-      'vPro',
+      // No SKU and no inferred type, so the type shows as Unknown.
+      'devices.productType.unknown.value',
       'common.yes.value',
       '6.17.0-29-generic',
       'common.no.value'
