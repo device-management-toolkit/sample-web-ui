@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  **********************************************************************/
 
-import { ChangeDetectionStrategy, Component, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 import { NgTemplateOutlet } from '@angular/common'
 import { MatDivider } from '@angular/material/divider'
 import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle } from '@angular/material/expansion'
+import { MatCard, MatCardContent, MatCardHeader, MatCardSubtitle, MatCardTitle } from '@angular/material/card'
 import { TranslatePipe } from '@ngx-translate/core'
 import { PaneLabel, PaneSection, PaneValue } from './device-info-sections'
 
@@ -24,6 +25,11 @@ import { PaneLabel, PaneSection, PaneValue } from './device-info-sections'
     MatExpansionPanelHeader,
     MatExpansionPanelTitle,
     MatDivider,
+    MatCard,
+    MatCardHeader,
+    MatCardTitle,
+    MatCardSubtitle,
+    MatCardContent,
     TranslatePipe
   ]
 })
@@ -31,6 +37,16 @@ export class DeviceInfoSectionsComponent {
   public readonly sections = input.required<PaneSection[]>()
   // Prefix for heading ids, so two lists on one page keep unique aria-labelledby targets.
   public readonly idPrefix = input('device-info-section')
+  // Show each section as its own card, two to a row, like the other cards on the General tab.
+  public readonly cards = input(false)
+  // Card layout only: a subtitle under the first card's title (e.g. when the device last synced).
+  public readonly subtitle = input('')
+  public readonly sectionPairs = computed(() => {
+    const sections = this.sections()
+    const pairs: PaneSection[][] = []
+    for (let i = 0; i < sections.length; i += 2) pairs.push(sections.slice(i, i + 2))
+    return pairs
+  })
 
   isFlag(value: PaneValue): value is boolean {
     return typeof value === 'boolean'

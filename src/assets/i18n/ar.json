@@ -1675,6 +1675,10 @@
     "description": "وصف بطاقة ملخص AMT",
     "value": "ملخص معلومات AMT"
   },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "التفاصيل التي أبلغ عنها الجهاز"
+  },
   "general.amtTrustedDNSSuffix": {
     "description": "تسمية لـ AMT Trusted DNS Suffix",
     "value": "لاحق DNS الموثوق به من AMT (MEBx):"

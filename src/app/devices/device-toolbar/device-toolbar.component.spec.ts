@@ -35,7 +35,7 @@ describe('DeviceToolbarComponent', () => {
 
     devicesService = createSpyObj('DevicesService', [
       'sendPowerAction',
-      'getDevice',
+      'getDeviceShared',
       'sendDeactivate',
       'getPowerState',
       'getPowerStateCached',
@@ -81,7 +81,7 @@ describe('DeviceToolbarComponent', () => {
     } as any
     devicesService.getAMTFeatures.mockReturnValue(of(mockAMTFeatures))
     devicesService.getAMTFeaturesCached.mockReturnValue(of(mockAMTFeatures))
-    getDeviceSpy = devicesService.getDevice.mockReturnValue(of({ guid: 'guid' } as any))
+    getDeviceSpy = devicesService.getDeviceShared.mockReturnValue(of({ guid: 'guid' } as any))
     sendDeactivateSpy = devicesService.sendDeactivate.mockReturnValue(of({ status: 'SUCCESS' }))
     devicesService.getAMTVersion.mockReturnValue(
       of({
