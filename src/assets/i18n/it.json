@@ -1353,6 +1353,22 @@
     "description": "Etichetta aria per il pulsante di aggiornamento dello stato di alimentazione",
     "value": "Aggiorna stato di alimentazione"
   },
+  "deviceToolbar.power.pending": {
+    "description": "Power tooltip suffix while a power action is in progress and Intel AMT has not reported its result yet",
+    "value": "in attesa di conferma da Intel AMT"
+  },
+  "deviceToolbar.power.restarting": {
+    "description": "Power tooltip while a reset, power cycle or soft reset is in progress",
+    "value": "Riavvio in corso"
+  },
+  "deviceToolbar.power.sleepUnconfirmed": {
+    "description": "Power tooltip suffix after Sleep when Intel AMT kept reporting the device as on, so the UI cannot see it wake",
+    "value": "richiesta; Intel AMT non può segnalare il risveglio di questo dispositivo, fare clic per aggiornare"
+  },
+  "deviceToolbar.power.unreachable": {
+    "description": "Power tooltip suffix when the power state could not be read from Intel AMT",
+    "value": "Intel AMT non raggiungibile"
+  },
   "deviceUserConsent.description": {
     "description": "Descrizione del consenso dell'utente per i dispositivi",
     "value": "Per accedere al sistema è necessario un codice di consenso dell'utente generato da Intel AMT."

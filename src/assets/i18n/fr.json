@@ -1361,6 +1361,22 @@
     "description": "Libellé aria pour le bouton d'actualisation de l'état d'alimentation",
     "value": "Actualiser l'état d'alimentation"
   },
+  "deviceToolbar.power.pending": {
+    "description": "Power tooltip suffix while a power action is in progress and Intel AMT has not reported its result yet",
+    "value": "en attente de confirmation par Intel AMT"
+  },
+  "deviceToolbar.power.restarting": {
+    "description": "Power tooltip while a reset, power cycle or soft reset is in progress",
+    "value": "Redémarrage"
+  },
+  "deviceToolbar.power.sleepUnconfirmed": {
+    "description": "Power tooltip suffix after Sleep when Intel AMT kept reporting the device as on, so the UI cannot see it wake",
+    "value": "demandé ; Intel AMT ne peut pas signaler le réveil de cet appareil, cliquez pour actualiser"
+  },
+  "deviceToolbar.power.unreachable": {
+    "description": "Power tooltip suffix when the power state could not be read from Intel AMT",
+    "value": "Intel AMT injoignable"
+  },
   "deviceUserConsent.description": {
     "description": "Description du consentement de l'utilisateur pour les appareils",
     "value": "Un code de consentement utilisateur généré par Intel AMT est nécessaire pour accéder au système."
