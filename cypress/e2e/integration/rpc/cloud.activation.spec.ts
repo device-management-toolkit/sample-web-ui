@@ -144,7 +144,9 @@ if (Cypress.expose('ISOLATE').charAt(0).toLowerCase() !== 'y') {
               const { combined } = buildOutput(result)
               cy.log(combined)
               expect(combined).to.contain(
-                'Specified AMT domain suffix: dontmatch.com does not match list of available AMT domain suffixes.'
+                // No final period: RPS builds this text with a period for AMT below 19 (Validator.ts)
+                // and without one for AMT 19 and newer (domainCertFailureMessage in activation.ts).
+                'Specified AMT domain suffix: dontmatch.com does not match list of available AMT domain suffixes'
               )
             })
             getAmtInfoWithRetry(infoCommand).then((info) => {
