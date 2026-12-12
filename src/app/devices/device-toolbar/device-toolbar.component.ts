@@ -4,10 +4,10 @@
  **********************************************************************/
 
 import { Component, OnInit, inject, signal, input, DestroyRef } from '@angular/core'
-import { catchError, finalize, switchMap } from 'rxjs/operators'
+import { catchError, exhaustMap, filter, finalize, map, startWith, switchMap } from 'rxjs/operators'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { Router } from '@angular/router'
-import { Observable, of, forkJoin, EMPTY, timer } from 'rxjs'
+import { Observable, of, forkJoin, EMPTY, timer, Subject, merge, fromEvent } from 'rxjs'
 import { DevicesService } from '../devices.service'
 import SnackbarDefaults from '../../shared/config/snackBarDefault'
 import { AMTFeaturesResponse, BootDetails, Device, UserConsentResponse } from '../../../models/models'
@@ -31,6 +31,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 
 const PROVISIONING_MODE_CCM = 4
+// How often the toolbar re-reads the power state while the device page is open.
+// Matches the KVM session's power state polling interval.
+export const POWER_STATE_POLL_INTERVAL_MS = 15000
 
 interface PowerOptions {
   label: string
@@ -74,6 +77,10 @@ export class DeviceToolbarComponent implements OnInit {
   public isCloudMode = environment.cloud
   public device = signal<Device | null>(null)
   public powerState = signal('Unknown')
+  // True after a power action was accepted, until the next successful power state read.
+  public readonly powerActionInProgress = signal(false)
+  // Restarts the polling schedule; the value is the delay before the next read.
+  private readonly restartPowerStatePolling = new Subject<number>()
   public basePowerOptions: PowerOptions[] = [
     {
       label: 'powerOptions.hibernate.value',
@@ -165,6 +172,7 @@ export class DeviceToolbarComponent implements OnInit {
         this.devicesService.device.next(data)
         this.isPinned.set(data.certHash != null && data.certHash !== '')
         this.loadPowerState()
+        this.startPowerStatePolling()
         this.loadAMTFeatures()
         // react to AMT feature updates emitted by service
         this.devicesService
@@ -217,20 +225,11 @@ export class DeviceToolbarComponent implements OnInit {
     this.powerOptions.set(options)
   }
 
-  private setOptimisticPowerState(action: number): void {
-    // Immediately reflect the expected outcome so the UI doesn't show the
-    // old state while waiting for the device to transition.
-    switch (action) {
-      case 2: // power on
-        this.powerState.set('deviceToolbar.power.on.value')
-        break
-      case 8: // power off
-      case 12: // soft off
-        this.powerState.set('deviceToolbar.power.off.value')
-        break
-      default: // reset, cycle, etc. — state is transitioning
-        this.powerState.set('Unknown')
-    }
+  // The UI only displays what the backend reports: a successful read sets the
+  // colour and ends any "in progress" indication.
+  private applyPowerState(powerstate: number): void {
+    this.setPowerStateLabel(powerstate)
+    this.powerActionInProgress.set(false)
   }
 
   private setPowerStateLabel(powerstate: number): void {
@@ -254,22 +253,50 @@ export class DeviceToolbarComponent implements OnInit {
 
   refreshPowerState(): void {
     // Bypass the cache so manual refresh always fetches the latest state from the device.
-    this.fetchPowerState(this.devicesService.getPowerState(this.deviceId()), false, () => {
+    this.fetchPowerState(this.devicesService.getPowerState(this.deviceId()), () => {
       const msg: string = this.translate.instant('kvm.errorRetrievePower.value')
       this.snackBar.open(msg, undefined, SnackbarDefaults.defaultError)
     })
   }
 
-  private silentRefreshPowerState(): void {
-    // Refresh without showing the loading spinner — used after a power action
-    // where the optimistic state is already shown to the user.
-    this.fetchPowerState(this.devicesService.getPowerState(this.deviceId()), true)
+  // Re-reads the power state on a fixed interval while the device page is open,
+  // so changes made outside this page (OS shutdown, sleep, another client) show up.
+  // - Skips reads while the browser tab is hidden and reads at once when it becomes visible.
+  // - A failed read is ignored: the last known colour stays.
+  // - Restarting (after a power action) cancels any in-flight read, so a reading
+  //   taken before the action can't end the "in progress" indication.
+  private startPowerStatePolling(): void {
+    const tabVisible$ = fromEvent(document, 'visibilitychange').pipe(
+      filter(() => !document.hidden),
+      // Read now, unless a power action was just sent; then keep its full wait.
+      map(() => (this.powerActionInProgress() ? POWER_STATE_POLL_INTERVAL_MS : 0))
+    )
+
+    merge(this.restartPowerStatePolling, tabVisible$)
+      .pipe(
+        startWith(POWER_STATE_POLL_INTERVAL_MS),
+        switchMap((initialDelay) =>
+          timer(initialDelay, POWER_STATE_POLL_INTERVAL_MS).pipe(
+            filter(() => !document.hidden),
+            exhaustMap(() => this.devicesService.getPowerState(this.deviceId()).pipe(catchError(() => EMPTY)))
+          )
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((powerState) => {
+        this.applyPowerState(powerState.powerstate)
+      })
   }
 
-  private fetchPowerState(source: Observable<any>, silent = false, onError?: () => void): void {
-    if (!silent) {
-      this.isLoading().set(true)
-    }
+  // Shows the "in progress" look and waits a full interval before the next read,
+  // giving the device time to start the transition.
+  private markPowerActionInProgress(): void {
+    this.powerActionInProgress.set(true)
+    this.restartPowerStatePolling.next(POWER_STATE_POLL_INTERVAL_MS)
+  }
+
+  private fetchPowerState(source: Observable<any>, onError?: () => void): void {
+    this.isLoading().set(true)
 
     source
       .pipe(
@@ -281,14 +308,12 @@ export class DeviceToolbarComponent implements OnInit {
           return EMPTY
         }),
         finalize(() => {
-          if (!silent) {
-            this.isLoading().set(false)
-          }
+          this.isLoading().set(false)
         }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((powerState) => {
-        this.setPowerStateLabel(powerState.powerstate)
+        this.applyPowerState(powerState.powerstate)
       })
   }
 
@@ -487,20 +512,14 @@ export class DeviceToolbarComponent implements OnInit {
           } else {
             const msg: string = this.translate.instant('devices.powerActionSent.value')
             this.snackBar.open(msg, undefined, SnackbarDefaults.defaultSuccess)
+            this.markPowerActionInProgress()
           }
         } else {
           if (data.ReturnValue === 0) {
             const msg: string = this.translate.instant('devices.powerActionSent.value')
             console.log('Power action sent successfully:', data)
             this.snackBar.open(msg, undefined, SnackbarDefaults.defaultSuccess)
-            // Set expected state immediately for instant feedback.
-            this.setOptimisticPowerState(action)
-            // Then silently confirm actual state after device transitions — no loading spinner.
-            timer(5000)
-              .pipe(takeUntilDestroyed(this.destroyRef))
-              .subscribe(() => {
-                this.silentRefreshPowerState()
-              })
+            this.markPowerActionInProgress()
           } else {
             console.log('Power action failed:', data)
             const msg: string = this.translate.instant('devices.failPowerAction.value')

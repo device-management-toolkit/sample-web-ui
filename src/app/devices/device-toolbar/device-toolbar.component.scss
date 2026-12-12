@@ -2,3 +2,21 @@
   margin-left: 15px;
   //margin-inline-start: 15px;
 }
+
+// Shown after a power action until the next successful power state read.
+// The icon keeps the real power colour; only the pulse marks "in progress".
+.power-in-progress mat-icon {
+  animation: power-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes power-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .power-in-progress mat-icon {
+    animation: none;
+  }
+}
