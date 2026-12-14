@@ -2,3 +2,21 @@
   margin-left: 15px;
   //margin-inline-start: 15px;
 }
+
+// Power button while a power action is waiting for Intel AMT to confirm it.
+.power-pending mat-icon {
+  animation: power-pending-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes power-pending-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .power-pending mat-icon {
+    animation: none;
+    opacity: 0.5;
+  }
+}

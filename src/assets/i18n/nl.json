@@ -1361,6 +1361,22 @@
     "description": "Aria-label voor de knop voor het vernieuwen van de energiestatus",
     "value": "Energiestatus vernieuwen"
   },
+  "deviceToolbar.power.pending": {
+    "description": "Power tooltip suffix while a power action is in progress and Intel AMT has not reported its result yet",
+    "value": "wacht op bevestiging door Intel AMT"
+  },
+  "deviceToolbar.power.restarting": {
+    "description": "Power tooltip while a reset, power cycle or soft reset is in progress",
+    "value": "Opnieuw opstarten"
+  },
+  "deviceToolbar.power.sleepUnconfirmed": {
+    "description": "Power tooltip suffix after Sleep when Intel AMT kept reporting the device as on, so the UI cannot see it wake",
+    "value": "aangevraagd; Intel AMT kan niet melden wanneer dit apparaat ontwaakt, klik om te vernieuwen"
+  },
+  "deviceToolbar.power.unreachable": {
+    "description": "Power tooltip suffix when the power state could not be read from Intel AMT",
+    "value": "Intel AMT niet bereikbaar"
+  },
   "deviceUserConsent.description": {
     "description": "Beschrijving voor toestemming van de gebruiker voor apparaten",
     "value": "Er is een door Intel AMT gegenereerde gebruikersinstemmingscode vereist om toegang te krijgen tot het systeem."

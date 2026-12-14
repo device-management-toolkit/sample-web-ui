@@ -1361,6 +1361,22 @@
     "description": "Пометка aria для кнопки обновления статуса питания",
     "value": "Обновить статус питания"
   },
+  "deviceToolbar.power.pending": {
+    "description": "Power tooltip suffix while a power action is in progress and Intel AMT has not reported its result yet",
+    "value": "ожидание подтверждения от Intel AMT"
+  },
+  "deviceToolbar.power.restarting": {
+    "description": "Power tooltip while a reset, power cycle or soft reset is in progress",
+    "value": "Перезапуск"
+  },
+  "deviceToolbar.power.sleepUnconfirmed": {
+    "description": "Power tooltip suffix after Sleep when Intel AMT kept reporting the device as on, so the UI cannot see it wake",
+    "value": "запрошен; Intel AMT не может сообщить о пробуждении этого устройства, нажмите для обновления"
+  },
+  "deviceToolbar.power.unreachable": {
+    "description": "Power tooltip suffix when the power state could not be read from Intel AMT",
+    "value": "Intel AMT недоступен"
+  },
   "deviceUserConsent.description": {
     "description": "Описание согласия пользователя для устройств",
     "value": "Для доступа к системе требуется код согласия пользователя, сгенерированный Intel AMT."

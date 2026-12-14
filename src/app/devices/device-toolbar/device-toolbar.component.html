@@ -53,17 +53,11 @@
     <button
       mat-icon-button
       type="button"
-      [matTooltip]="powerState() | translate"
+      [matTooltip]="(powerLabel() | translate) + (powerStateNote() ? ' (' + (powerStateNote()! | translate) + ')' : '')"
       [attr.aria-label]="'deviceToolbar.power.refreshAriaLabel.value' | translate"
-      [style.color]="
-        powerState() === 'deviceToolbar.power.on.value'
-          ? 'green'
-          : powerState() === 'deviceToolbar.power.sleep.value'
-            ? 'yellow'
-            : powerState() === 'deviceToolbar.power.off.value'
-              ? 'red'
-              : 'gray'
-      "
+      [attr.aria-busy]="powerActionInProgress()"
+      [class.power-pending]="powerPulsing()"
+      [style.color]="powerColor()"
       (click)="refreshPowerState()">
       <mat-icon>mode_standby</mat-icon>
     </button>

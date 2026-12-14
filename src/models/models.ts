@@ -227,6 +227,10 @@ export interface RemoteEraseRequest extends BootCapabilities {
 
 export interface PowerState {
   powerstate: number
+  // 3 = the OS is in a power-saving state (Modern Standby) while CIM reports "on".
+  // Console sends osPowerSavingState; MPS sends OSPowerSavingState.
+  osPowerSavingState?: number
+  OSPowerSavingState?: number
 }
 
 export interface CIMChassis {

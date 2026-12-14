@@ -3,14 +3,24 @@
  * SPDX-License-Identifier: Apache-2.0
  **********************************************************************/
 
-import { Component, OnInit, inject, signal, input, DestroyRef } from '@angular/core'
-import { catchError, finalize, switchMap } from 'rxjs/operators'
+import { Component, OnInit, inject, signal, input, computed, DestroyRef, DOCUMENT } from '@angular/core'
+import {
+  catchError,
+  defaultIfEmpty,
+  exhaustMap,
+  filter,
+  finalize,
+  map,
+  switchMap,
+  takeUntil,
+  timeout
+} from 'rxjs/operators'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { Router } from '@angular/router'
-import { Observable, of, forkJoin, EMPTY, timer } from 'rxjs'
+import { Observable, of, forkJoin, Subject, Subscription, concat, defer, timer } from 'rxjs'
 import { DevicesService } from '../devices.service'
 import SnackbarDefaults from '../../shared/config/snackBarDefault'
-import { AMTFeaturesResponse, BootDetails, Device, UserConsentResponse } from '../../../models/models'
+import { AMTFeaturesResponse, BootDetails, Device, PowerState, UserConsentResponse } from '../../../models/models'
 import { MatDialog } from '@angular/material/dialog'
 import { AreYouSureDialogComponent } from '../../shared/are-you-sure/are-you-sure.component'
 import { environment } from '../../../environments/environment'
@@ -31,6 +41,88 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 
 const PROVISIONING_MODE_CCM = 4
+
+const POWER_STATE_ON = 'deviceToolbar.power.on.value'
+const POWER_STATE_SLEEP = 'deviceToolbar.power.sleep.value'
+const POWER_STATE_OFF = 'deviceToolbar.power.off.value'
+const POWER_STATE_UNKNOWN = 'Unknown'
+// Shown while a restart is in progress; AMT itself reports "on" through a reboot.
+const POWER_STATE_RESTARTING = 'deviceToolbar.power.restarting.value'
+// Tooltip notes (translation keys).
+const POWER_NOTE_PENDING = 'deviceToolbar.power.pending.value'
+const POWER_NOTE_UNREACHABLE = 'deviceToolbar.power.unreachable.value'
+const POWER_NOTE_SLEEP_UNCONFIRMED = 'deviceToolbar.power.sleepUnconfirmed.value'
+
+// CIM_AssociatedPowerManagementService.PowerState values.
+const CIM_POWER_ON = 2
+const CIM_SLEEP_LIGHT = 3
+const CIM_SLEEP_DEEP = 4
+// IPS_PowerManagementService.OSPowerSavingState: the OS is in a power-saving state (Modern Standby) while CIM says "on".
+const OS_POWER_SAVING = 3
+
+// Power button colours. While no power action is in progress the button shows what AMT last reported. From the moment
+// AMT accepts an action until it has taken effect, the button shows the action instead (only blue pulses):
+//   Reset / Power Cycle (and reset to BIOS/PXE/...)  red, until the device is back up, then green
+//   Soft Reset                                       blue (pulsing) until the device goes down, red, then green
+//   Sleep                                            yellow, until the device is awake, then green
+//   Power Off / Soft Off / Hibernate / Power Up      blue (pulsing), until AMT reports the result (red / green)
+export const POWER_COLOR_ON = 'green'
+export const POWER_COLOR_SLEEP = 'yellow'
+export const POWER_COLOR_OFF = 'red'
+export const POWER_COLOR_UNKNOWN = 'gray'
+export const POWER_COLOR_IN_PROGRESS = '#1e88e5'
+
+// After an accepted power action AMT is read at this interval until the action has taken effect.
+export const POWER_WATCH_INTERVAL_MS = 5_000
+// An action is followed for at most this long; then the button shows what AMT reports at that time. If AMT cannot be
+// read then, the button keeps the action until AMT answers (checked every POWER_DOWN_CHECK_INTERVAL_MS).
+export const POWER_WATCH_TIMEOUT_MS = 120_000
+// Only a guard against a request that never ends. Console allows a slow device up to 30 s (wsman client) and its
+// HTTP server 40 s, so a shorter limit would turn slow-but-valid reads into failures.
+export const POWER_READ_TIMEOUT_MS = 45_000
+// AMT reports "on" through a whole reboot, so it cannot say when the device is back up. A restart is shown for at least
+// this long and ends at the first "on" reading after it (if AMT stops answering during the reboot, when it answers
+// again). Measured on a real device: up 29 s after Reset and 36 s after Power Cycle.
+export const POWER_RESTART_MIN_MS = 40_000
+// A soft reset lets the OS shut down first. Measured on a real device: the OS went down 64 s and was up 95 s after it,
+// while AMT reported "on" throughout. It is shown as down (red) when AMT reports it down or stops answering, or at the
+// latest after POWER_SOFT_RESTART_DOWN_MS; it ends at the first "on" after POWER_SOFT_RESTART_MIN_MS.
+export const POWER_SOFT_RESTART_DOWN_MS = 60_000
+export const POWER_SOFT_RESTART_MIN_MS = 100_000
+// While AMT reports the device asleep or off and no action is in progress, AMT is read this often so the button turns
+// green when the device is woken or powered on outside the UI. Nothing is read while the device is on: polling an idle
+// device is what made it show "Unknown" in v4.7.1 (#3735), and a failed read never changes the colour.
+export const POWER_DOWN_CHECK_INTERVAL_MS = 30_000
+
+// What an action leads to.
+type PowerTransitionKind = 'on' | 'sleep' | 'off' | 'restart' | 'softRestart' | 'other'
+
+// Action codes sent to the backend: CIM power states below 100, boot actions from 100.
+const POWER_ON_ACTIONS = [
+  2,
+  100,
+  106,
+  108,
+  110,
+  401
+] // power up, power up to BIOS/HTTPS boot/PBA/WinRE/PXE
+const POWER_SLEEP_ACTIONS = [4]
+const POWER_OFF_ACTIONS = [
+  7,
+  8,
+  12
+] // hibernate, power off, soft off
+const POWER_SOFT_RESTART_ACTIONS = [14] // soft reset
+const POWER_RESTART_ACTIONS = [
+  5,
+  10,
+  101,
+  105,
+  107,
+  109,
+  202,
+  400
+] // power cycle, reset, reset to BIOS/HTTPS boot/PBA/WinRE/IDER/PXE
 
 interface PowerOptions {
   label: string
@@ -64,6 +156,7 @@ export class DeviceToolbarComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef)
   public readonly router = inject(Router)
   private readonly translate = inject(TranslateService)
+  private readonly document = inject(DOCUMENT)
 
   public readonly isLoading = input(signal(false))
 
@@ -73,7 +166,39 @@ export class DeviceToolbarComponent implements OnInit {
   public amtFeatures = signal<AMTFeaturesResponse | null>(null)
   public isCloudMode = environment.cloud
   public device = signal<Device | null>(null)
-  public powerState = signal('Unknown')
+  // What AMT last reported.
+  public powerState = signal(POWER_STATE_UNKNOWN)
+  // Translation key added to the tooltip, e.g. why the button may not show a fresh reading. Null when there is none.
+  public powerStateNote = signal<string | null>(null)
+  // True while a power action is being followed (the button pulses).
+  public readonly powerActionInProgress = signal(false)
+  // What the button shows for the action in progress instead of AMT's state; null when it shows AMT's state.
+  private readonly powerAction = signal<{ color: string; label: string } | null>(null)
+  public readonly powerLabel = computed(() => this.powerAction()?.label ?? this.powerState())
+  // Only "waiting" (blue) pulses; red and yellow are shown solid.
+  public readonly powerPulsing = computed(
+    () => this.powerActionInProgress() && this.powerColor() === POWER_COLOR_IN_PROGRESS
+  )
+  public readonly powerColor = computed(() => {
+    const action = this.powerAction()
+    if (action != null) return action.color
+    switch (this.powerState()) {
+      case POWER_STATE_ON:
+        return POWER_COLOR_ON
+      case POWER_STATE_SLEEP:
+        return POWER_COLOR_SLEEP
+      case POWER_STATE_OFF:
+        return POWER_COLOR_OFF
+      default:
+        return POWER_COLOR_UNKNOWN
+    }
+  })
+  private powerWatch: Subscription | null = null
+  // After a watch that ended without a result (a Sleep still asleep, or AMT unreadable at the deadline): keep checking
+  // every POWER_DOWN_CHECK_INTERVAL_MS until AMT answers, then show its state.
+  private awaitingWake = false
+  // Cancels a pending power-state read when a newer one (refresh or power action) takes over.
+  private readonly powerFetchCancelled = new Subject<void>()
   public basePowerOptions: PowerOptions[] = [
     {
       label: 'powerOptions.hibernate.value',
@@ -177,6 +302,39 @@ export class DeviceToolbarComponent implements OnInit {
             }
           })
       })
+    this.followWakeWhileDown()
+  }
+
+  // While AMT reports the device asleep or off, re-reads it every POWER_DOWN_CHECK_INTERVAL_MS so a wake or power-on
+  // from outside the UI (keyboard, power button, wake timer) turns the button green. Only on a visible tab, never
+  // during an action, and a failed read never changes the colour.
+  private followWakeWhileDown(): void {
+    timer(POWER_DOWN_CHECK_INTERVAL_MS, POWER_DOWN_CHECK_INTERVAL_MS)
+      .pipe(
+        filter(
+          () =>
+            (this.awaitingWake ||
+              (this.powerAction() == null &&
+                (this.powerState() === POWER_STATE_SLEEP || this.powerState() === POWER_STATE_OFF))) &&
+            this.powerWatch == null &&
+            !this.isLoading()() &&
+            this.document.visibilityState === 'visible'
+        ),
+        // A refresh or a new action supersedes this read, so a stale answer cannot overwrite a newer state.
+        exhaustMap(() => this.readPowerState().pipe(takeUntil(this.powerFetchCancelled))),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((state) => {
+        // An action may have started while the read was in flight; it owns the button.
+        if (this.powerWatch != null) return
+        if (this.awaitingWake) {
+          const label = this.applyReading(state)
+          // Awake ("on") or asleep as AMT reports it: from now on the button shows AMT's state.
+          if (label != null) this.endPowerAction()
+        } else if (this.powerAction() == null) {
+          this.applyReading(state)
+        }
+      })
   }
 
   private loadAMTFeatures(): void {
@@ -217,34 +375,170 @@ export class DeviceToolbarComponent implements OnInit {
     this.powerOptions.set(options)
   }
 
-  private setOptimisticPowerState(action: number): void {
-    // Immediately reflect the expected outcome so the UI doesn't show the
-    // old state while waiting for the device to transition.
-    switch (action) {
-      case 2: // power on
-        this.powerState.set('deviceToolbar.power.on.value')
-        break
-      case 8: // power off
-      case 12: // soft off
-        this.powerState.set('deviceToolbar.power.off.value')
-        break
-      default: // reset, cycle, etc. — state is transitioning
-        this.powerState.set('Unknown')
+  private static powerTransitionKind(action: number): PowerTransitionKind {
+    if (POWER_ON_ACTIONS.includes(action)) return 'on'
+    if (POWER_SLEEP_ACTIONS.includes(action)) return 'sleep'
+    if (POWER_OFF_ACTIONS.includes(action)) return 'off'
+    if (POWER_RESTART_ACTIONS.includes(action)) return 'restart'
+    if (POWER_SOFT_RESTART_ACTIONS.includes(action)) return 'softRestart'
+    return 'other'
+  }
+
+  // Maps an AMT reading to a button label, or null when the reading says nothing about power
+  // (failed read, empty response, CIM Unknown (0) or Other (1)).
+  static powerStateLabel(state: PowerState | null | undefined): string | null {
+    // Number(): a backend that sends the value as text must not turn "on" into "off".
+    const powerstate = state?.powerstate == null ? null : Number(state.powerstate)
+    if (powerstate == null || Number.isNaN(powerstate) || powerstate === 0 || powerstate === 1) return null
+    if (powerstate === CIM_POWER_ON) {
+      const osPowerSavingState = state?.osPowerSavingState ?? state?.OSPowerSavingState
+      return osPowerSavingState != null && Number(osPowerSavingState) === OS_POWER_SAVING
+        ? POWER_STATE_SLEEP
+        : POWER_STATE_ON
+    }
+    if (powerstate === CIM_SLEEP_LIGHT || powerstate === CIM_SLEEP_DEEP) return POWER_STATE_SLEEP
+    return POWER_STATE_OFF
+  }
+
+  // One power-state read that never errors: a failure, timeout or empty response (the error interceptor completes a
+  // 504 without a value) all come back as null. Background reads don't show the "device not responding" snackbar.
+  private readPowerState(): Observable<PowerState | null> {
+    return this.devicesService.getPowerState(this.deviceId(), { background: true }).pipe(
+      timeout({ first: POWER_READ_TIMEOUT_MS }),
+      map((state) => state ?? null),
+      catchError(() => of(null)),
+      defaultIfEmpty(null)
+    )
+  }
+
+  // Shows what AMT reported and returns the label, or null if the reading says nothing about power. Such a reading
+  // never changes the colour (that is what showed "Unknown" on an idle device in #3735); the tooltip says AMT could
+  // not be reached.
+  private applyReading(state: PowerState | null): string | null {
+    const label = DeviceToolbarComponent.powerStateLabel(state)
+    if (label == null) {
+      this.powerStateNote.set(POWER_NOTE_UNREACHABLE)
+    } else {
+      this.powerState.set(label)
+      this.powerStateNote.set(null)
+    }
+    return label
+  }
+
+  // Follows an accepted power action: shows the action on the button (see the colours above) until it has taken effect,
+  // then AMT's state again. Reads every POWER_WATCH_INTERVAL_MS for at most POWER_WATCH_TIMEOUT_MS, then stops.
+  private watchPowerTransition(action: number): void {
+    this.endPowerAction()
+    // An earlier read still in flight must not overwrite what this watch shows.
+    this.powerFetchCancelled.next()
+    const kind = DeviceToolbarComponent.powerTransitionKind(action)
+    const startedAt = Date.now()
+    // AMT reported the device down, or could not be read, since the action.
+    let wentDown = false
+
+    const showRestarting = (): void => this.powerAction.set({ color: POWER_COLOR_OFF, label: POWER_STATE_RESTARTING })
+    if (kind === 'restart') {
+      showRestarting()
+    } else if (kind === 'sleep') {
+      this.powerAction.set({ color: POWER_COLOR_SLEEP, label: POWER_STATE_SLEEP })
+    } else {
+      this.powerAction.set({ color: POWER_COLOR_IN_PROGRESS, label: this.powerState() })
+    }
+
+    const reads = timer(POWER_WATCH_INTERVAL_MS, POWER_WATCH_INTERVAL_MS).pipe(
+      // Don't compete with a request the toolbar is already making to the device.
+      filter(() => !this.isLoading()()),
+      exhaustMap(() => this.readPowerState()),
+      // After exhaustMap, so a read still in flight at the deadline is dropped and the final read starts on time.
+      takeUntil(timer(POWER_WATCH_TIMEOUT_MS)),
+      map((state) => ({ state, last: false }))
+    )
+    // One last read at the deadline, so the button ends on what AMT reports at that time.
+    const finalRead = defer(() => this.readPowerState()).pipe(map((state) => ({ state, last: true })))
+
+    this.powerActionInProgress.set(true)
+    this.powerStateNote.set(POWER_NOTE_PENDING)
+    this.powerWatch = concat(reads, finalRead)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ state, last }) => {
+        const label = this.applyReading(state)
+        const elapsed = Date.now() - startedAt
+        if (label !== POWER_STATE_ON) wentDown = true
+        if (
+          kind === 'softRestart' &&
+          this.powerAction()?.color === POWER_COLOR_IN_PROGRESS &&
+          (wentDown || elapsed >= POWER_SOFT_RESTART_DOWN_MS)
+        ) {
+          showRestarting()
+        }
+
+        let done: boolean
+        switch (kind) {
+          case 'on':
+            done = label === POWER_STATE_ON
+            break
+          case 'sleep':
+            // AMT reports the sleep, or it stopped answering (the device slept) and now reports it awake again.
+            done = label === POWER_STATE_SLEEP || (label === POWER_STATE_ON && wentDown)
+            break
+          case 'off':
+            done = label === POWER_STATE_OFF
+            break
+          case 'restart':
+            done = label === POWER_STATE_ON && elapsed >= POWER_RESTART_MIN_MS
+            break
+          case 'softRestart':
+            done = label === POWER_STATE_ON && elapsed >= POWER_SOFT_RESTART_MIN_MS
+            break
+          default:
+            done = true
+        }
+
+        if (done) {
+          this.endPowerAction()
+        } else if (last && kind === 'sleep') {
+          // Still asleep at the deadline: keep the button yellow.
+          this.stopPowerWatch()
+          if (wentDown) {
+            // AMT stops answering while the device sleeps; the slow check turns the button green once it answers "on".
+            this.awaitingWake = true
+          } else {
+            // AMT reported "on" throughout (e.g. s2idle with AMT still reachable), so it cannot report the wake either.
+            this.powerStateNote.set(POWER_NOTE_SLEEP_UNCONFIRMED)
+          }
+        } else if (last && label == null) {
+          // AMT could not be read at the deadline: keep the action on the button rather than fall back to the state
+          // from before it (e.g. a Reset turning green unconfirmed). The slow check ends it once AMT answers.
+          this.stopPowerWatch()
+          this.awaitingWake = true
+        } else if (last) {
+          this.endPowerAction()
+        } else if (label != null) {
+          this.powerStateNote.set(POWER_NOTE_PENDING)
+        }
+      })
+    if (kind === 'softRestart') {
+      // Turn red at POWER_SOFT_RESTART_DOWN_MS even if a slow read spans that moment. Part of the watch, so it is
+      // cancelled when the action ends or is replaced.
+      this.powerWatch.add(
+        timer(POWER_SOFT_RESTART_DOWN_MS).subscribe(() => {
+          if (this.powerAction()?.color === POWER_COLOR_IN_PROGRESS) showRestarting()
+        })
+      )
     }
   }
 
-  private setPowerStateLabel(powerstate: number): void {
-    switch (powerstate) {
-      case 2:
-        this.powerState.set('deviceToolbar.power.on.value')
-        break
-      case 3:
-      case 4:
-        this.powerState.set('deviceToolbar.power.sleep.value')
-        break
-      default:
-        this.powerState.set('deviceToolbar.power.off.value')
-    }
+  private stopPowerWatch(): void {
+    this.powerWatch?.unsubscribe()
+    this.powerWatch = null
+    this.powerActionInProgress.set(false)
+  }
+
+  // Ends any power action shown on the button: from now on it shows AMT's state.
+  private endPowerAction(): void {
+    this.stopPowerWatch()
+    this.awaitingWake = false
+    this.powerAction.set(null)
   }
 
   private loadPowerState(): void {
@@ -254,41 +548,41 @@ export class DeviceToolbarComponent implements OnInit {
 
   refreshPowerState(): void {
     // Bypass the cache so manual refresh always fetches the latest state from the device.
-    this.fetchPowerState(this.devicesService.getPowerState(this.deviceId()), false, () => {
-      const msg: string = this.translate.instant('kvm.errorRetrievePower.value')
-      this.snackBar.open(msg, undefined, SnackbarDefaults.defaultError)
-    })
+    this.fetchPowerState(
+      this.devicesService.getPowerState(this.deviceId()),
+      () => {
+        const msg: string = this.translate.instant('kvm.errorRetrievePower.value')
+        this.snackBar.open(msg, undefined, SnackbarDefaults.defaultError)
+      },
+      // AMT answered: show what it reports now instead of a pending power action. If it did not answer (e.g. the device
+      // is asleep), the action stays on the button and is still followed.
+      () => this.endPowerAction()
+    )
   }
 
-  private silentRefreshPowerState(): void {
-    // Refresh without showing the loading spinner — used after a power action
-    // where the optimistic state is already shown to the user.
-    this.fetchPowerState(this.devicesService.getPowerState(this.deviceId()), true)
-  }
-
-  private fetchPowerState(source: Observable<any>, silent = false, onError?: () => void): void {
-    if (!silent) {
-      this.isLoading().set(true)
-    }
+  private fetchPowerState(source: Observable<PowerState>, onError?: () => void, onAnswered?: () => void): void {
+    this.powerFetchCancelled.next()
+    this.isLoading().set(true)
 
     source
       .pipe(
+        map((state): PowerState | null => state ?? null),
         catchError((err) => {
           if (onError) {
             console.error(err)
             onError()
           }
-          return EMPTY
+          return of(null)
         }),
+        defaultIfEmpty(null),
         finalize(() => {
-          if (!silent) {
-            this.isLoading().set(false)
-          }
+          this.isLoading().set(false)
         }),
+        takeUntil(this.powerFetchCancelled),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe((powerState) => {
-        this.setPowerStateLabel(powerState.powerstate)
+      .subscribe((state) => {
+        if (this.applyReading(state) != null) onAnswered?.()
       })
   }
 
@@ -480,32 +774,23 @@ export class DeviceToolbarComponent implements OnInit {
         })
       )
       .subscribe((data) => {
-        if (this.isCloudMode) {
-          if (data.Body?.ReturnValueStr === 'NOT_READY') {
-            const msg: string = this.translate.instant('devices.powerActionNotReady.value')
-            this.snackBar.open(msg, undefined, SnackbarDefaults.defaultWarn)
-          } else {
-            const msg: string = this.translate.instant('devices.powerActionSent.value')
-            this.snackBar.open(msg, undefined, SnackbarDefaults.defaultSuccess)
-          }
+        if (data == null) {
+          return // request failed; the error is already shown
+        }
+        // MPS (cloud) wraps the AMT result in Body; Console returns it at the top level.
+        const result = this.isCloudMode ? (data.Body?.RequestPowerStateChange_OUTPUT ?? data.Body) : data
+        if (this.isCloudMode && result?.ReturnValueStr === 'NOT_READY') {
+          const msg: string = this.translate.instant('devices.powerActionNotReady.value')
+          this.snackBar.open(msg, undefined, SnackbarDefaults.defaultWarn)
+        } else if (result?.ReturnValue != null && Number(result.ReturnValue) === 0) {
+          const msg: string = this.translate.instant('devices.powerActionSent.value')
+          this.snackBar.open(msg, undefined, SnackbarDefaults.defaultSuccess)
+          // Only a power action AMT accepted is followed; a rejected one leaves the button as it was.
+          this.watchPowerTransition(action)
         } else {
-          if (data.ReturnValue === 0) {
-            const msg: string = this.translate.instant('devices.powerActionSent.value')
-            console.log('Power action sent successfully:', data)
-            this.snackBar.open(msg, undefined, SnackbarDefaults.defaultSuccess)
-            // Set expected state immediately for instant feedback.
-            this.setOptimisticPowerState(action)
-            // Then silently confirm actual state after device transitions — no loading spinner.
-            timer(5000)
-              .pipe(takeUntilDestroyed(this.destroyRef))
-              .subscribe(() => {
-                this.silentRefreshPowerState()
-              })
-          } else {
-            console.log('Power action failed:', data)
-            const msg: string = this.translate.instant('devices.failPowerAction.value')
-            this.snackBar.open(msg, undefined, SnackbarDefaults.defaultError)
-          }
+          console.log('Power action failed:', data)
+          const msg: string = this.translate.instant('devices.failPowerAction.value')
+          this.snackBar.open(msg, undefined, SnackbarDefaults.defaultError)
         }
       })
   }

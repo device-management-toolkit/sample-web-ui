@@ -1265,6 +1265,22 @@
     "description": "Aria-etikett för strömstatusuppdateringsknappen",
     "value": "Uppdatera strömstatus"
   },
+  "deviceToolbar.power.pending": {
+    "description": "Power tooltip suffix while a power action is in progress and Intel AMT has not reported its result yet",
+    "value": "väntar på bekräftelse från Intel AMT"
+  },
+  "deviceToolbar.power.restarting": {
+    "description": "Power tooltip while a reset, power cycle or soft reset is in progress",
+    "value": "Startar om"
+  },
+  "deviceToolbar.power.sleepUnconfirmed": {
+    "description": "Power tooltip suffix after Sleep when Intel AMT kept reporting the device as on, so the UI cannot see it wake",
+    "value": "begärd; Intel AMT kan inte rapportera när enheten vaknar, klicka för att uppdatera"
+  },
+  "deviceToolbar.power.unreachable": {
+    "description": "Power tooltip suffix when the power state could not be read from Intel AMT",
+    "value": "Intel AMT kan inte nås"
+  },
   "deviceUserConsent.description": {
     "description": "Beskrivning av användarens samtycke för enheter",
     "value": "En användarkod genererad av Intel AMT krävs för att få åtkomst till systemet."
