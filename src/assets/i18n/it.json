@@ -1121,6 +1121,18 @@
     "description": "Control mode chip label when the control mode is not available",
     "value": "UNKNOWN"
   },
+  "devices.productType.unknown": {
+    "description": "Product type shown for a discovered device that reported no firmware SKU",
+    "value": "Sconosciuto"
+  },
+  "devices.productType.hintNotElevated": {
+    "description": "Product type shown on hover when rpc-go ran without admin rights and reported no firmware SKU",
+    "value": "rpc-go è stato eseguito senza diritti di amministratore o root, quindi non è stato possibile leggere il tipo di prodotto. Eseguilo di nuovo con sudo o come amministratore."
+  },
+  "devices.productType.hintNoIntelMe": {
+    "description": "Product type shown on hover when an elevated rpc-go run found no Intel ME and reported no firmware SKU",
+    "value": "Intel ME non è stato rilevato. Questo dispositivo probabilmente non è vPro oppure il driver Intel MEI non è installato."
+  },
   "devices.discoveredPane.close": {
     "description": "Accessible label for the button that closes the discovered device pane",
     "value": "Chiudi dettagli dispositivo"

@@ -24,8 +24,10 @@ import { DeviceInfoSectionsComponent } from '../device-info-sections/device-info
 import {
   buildDeviceInfoSections,
   deviceTimestamp,
+  PaneLabel,
   PaneSection,
-  ControlMode
+  ControlMode,
+  productTypeHint
 } from '../device-info-sections/device-info-sections'
 
 /**
@@ -73,9 +75,17 @@ export class DiscoveredDevicePaneComponent implements AfterViewInit {
   public readonly firstDiscovered = computed(() => deviceTimestamp(this.info()?.firstDiscovered, this.locale))
   public readonly lastSynced = computed(() => deviceTimestamp(this.info()?.lastSynced, this.locale))
 
-  public readonly sections = computed<PaneSection[]>(() =>
-    buildDeviceInfoSections(this.device(), this.productType(), this.controlMode())
-  )
+  public readonly sections = computed<PaneSection[]>(() => {
+    // With no usable SKU the device didn't report a type, so say so rather than drop the row,
+    // and explain why when the details show it. No details at all shows Unknown too, matching the devices table.
+    const productType = this.productType() || this.unknownProductType()
+    return buildDeviceInfoSections(this.device(), productType, this.controlMode())
+  })
+
+  private unknownProductType(): PaneLabel {
+    const hint = productTypeHint(this.device())
+    return hint ? { key: 'devices.productType.unknown.value', hint } : { key: 'devices.productType.unknown.value' }
+  }
 
   ngAfterViewInit(): void {
     // Move focus into the pane so keyboard and screen reader users land on what just opened.

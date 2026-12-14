@@ -66,7 +66,12 @@ import { MatDivider } from '@angular/material/divider'
 import { MatCard, MatCardContent } from '@angular/material/card'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { DiscoveredDevicePaneComponent } from './discovered-device-pane/discovered-device-pane.component'
-import { controlModeKey, deviceControlMode, deviceProductType } from './device-info-sections/device-info-sections'
+import {
+  controlModeKey,
+  deviceControlMode,
+  deviceProductType,
+  productTypeHint
+} from './device-info-sections/device-info-sections'
 import { adoptEligibility } from './adopt-eligibility'
 
 @Component({
@@ -577,7 +582,21 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.activeTab.set(0)
   }
 
+  // The type comes only from the SKU. Unavailable HECI is not proof of non-vPro: rpc-go reports it
+  // for any probe failure, including a vPro device whose MEI driver is missing, even when elevated.
   readonly getProductType = deviceProductType
+
+  // A discovered device with no usable SKU didn't report a type, so say so rather than leave the cell blank.
+  // Managed devices keep the empty cell.
+  isProductTypeUnknown(device: Device): boolean {
+    return this.isDiscoveredTab && !this.getProductType(device)
+  }
+
+  // Translation key explaining an Unknown product type, or '' when there's nothing to explain.
+  productTypeHint(device: Device): string {
+    return this.isProductTypeUnknown(device) ? productTypeHint(device) : ''
+  }
+
   readonly getControlMode = deviceControlMode
   protected readonly controlModeKey = controlModeKey
 

@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { Device, DeviceInfo } from '../../../models/models'
-import { buildDeviceInfoSections, deviceControlMode } from './device-info-sections'
+import { buildDeviceInfoSections, deviceControlMode, productTypeHint } from './device-info-sections'
 
 describe('device info sections', () => {
   const device = (info: Partial<DeviceInfo>): Device =>
@@ -20,5 +20,31 @@ describe('device info sections', () => {
     const sections = buildDeviceInfoSections(device({ fwVersion: '18.1.18', upid: { csmeId: 'ABC', oemId: null } }))
     const upid = sections.flatMap((s) => s.subsections ?? []).find((s) => s.title.includes('sectionUpid'))
     expect(upid?.rows.map((r) => r.value)).toEqual(['ABC'])
+  })
+
+  describe('productTypeHint', () => {
+    it('explains that rpc-go needs admin rights when it ran without them', () => {
+      expect(productTypeHint(device({ fwSku: '', isElevated: false, heciAvailable: false }))).toBe(
+        'devices.productType.hintNotElevated.value'
+      )
+    })
+
+    it('says Intel ME was not detected when an elevated run found no HECI', () => {
+      expect(productTypeHint(device({ fwSku: '', isElevated: true, heciAvailable: false }))).toBe(
+        'devices.productType.hintNoIntelMe.value'
+      )
+    })
+
+    it.each([
+      ['a usable SKU', { fwSku: '16392', isElevated: false }],
+      ['no elevation info', { fwSku: '', heciAvailable: false }],
+      ['HECI available on an elevated run', { fwSku: '', isElevated: true, heciAvailable: true }]
+    ])('gives no hint for %s', (_, info) => {
+      expect(productTypeHint(device(info))).toBe('')
+    })
+
+    it('gives no hint when the device reported no details', () => {
+      expect(productTypeHint({ guid: 'g', hostname: 'h' } as Device)).toBe('')
+    })
   })
 })
