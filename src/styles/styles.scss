@@ -31,3 +31,8 @@ mat-sidenav-container {
 .error-messages.mdc-list-item__primary-text {
   white-space: break-spaces;
 }
+
+// Long values with no spaces (CSME ID, hashes, DNS names) wrap instead of overflowing their column.
+.break-anywhere {
+  overflow-wrap: anywhere;
+}

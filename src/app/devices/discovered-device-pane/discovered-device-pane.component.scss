@@ -3,7 +3,6 @@ $ink: var(--mat-sys-on-surface);
 $ink-muted: var(--mat-sys-on-surface-variant);
 $discovered: var(--mat-sys-outline);
 $rule: var(--mat-sys-outline-variant);
-$rule-soft: var(--mat-sys-surface-container-highest);
 
 :host {
   --pane-offset: 100%;
@@ -143,79 +142,6 @@ dd {
 
 .identity {
   margin-block-start: 20px;
-}
-
-.pane-section {
-  margin-block-start: 24px;
-  padding-block-start: 16px;
-  border-block-start: 1px solid $rule-soft;
-
-  h3 {
-    margin: 0 0 12px;
-    font-size: 15px;
-    line-height: 22px;
-    font-weight: 500;
-  }
-}
-
-.pane-subsection {
-  margin-block-start: 16px;
-
-  h4 {
-    margin: 0 0 8px;
-    color: $ink-muted;
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 500;
-  }
-
-  // A rule along the inline-start edge shows which group a nested subsection belongs to.
-  &.nested {
-    margin-block-start: 12px;
-    padding-inline-start: 12px;
-    border-inline-start: 2px solid $rule-soft;
-  }
-
-  h5 {
-    margin: 0 0 6px;
-    color: $ink-muted;
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 400;
-  }
-}
-
-// Flat panel so it reads as part of the section, not a floating card.
-.hashes.mat-expansion-panel {
-  margin-block-start: 16px;
-  border: 1px solid $rule;
-  border-radius: 4px;
-  box-shadow: none;
-  background: transparent;
-
-  .mat-expansion-panel-header {
-    padding-inline: 16px;
-    height: 44px;
-  }
-  .mat-expansion-panel-header-title {
-    color: $ink;
-    font-size: 14px;
-  }
-}
-
-.hash-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    padding-block: 6px;
-    overflow-wrap: anywhere;
-    line-height: 18px;
-  }
-  li + li {
-    border-block-start: 1px solid $rule-soft;
-  }
 }
 
 .error {

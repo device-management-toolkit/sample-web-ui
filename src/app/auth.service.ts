@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  **********************************************************************/
 
-import { HttpClient } from '@angular/common/http'
+import { HttpClient, HttpContext, HttpContextToken, HttpErrorResponse } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core'
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs'
-import { catchError, filter, map } from 'rxjs/operators'
+import { BehaviorSubject, combineLatest, defer, Observable, of } from 'rxjs'
+import { catchError, filter, map, shareReplay } from 'rxjs/operators'
 import { environment } from '../environments/environment'
 import { Router } from '@angular/router'
 import { ValidatorError, MPSVersion, RPSVersion } from '../models/models'
@@ -17,6 +17,8 @@ const SESSION_FLAG = 'sessionActive'
 
 // The session JWT. Cloud sends it; the Console binary purges it.
 const TOKEN_KEY = 'loggedInUser'
+
+export const HANDLE_AUTH_FORM_ERRORS = new HttpContextToken<boolean>(() => false)
 
 @Injectable({
   providedIn: 'root'
@@ -33,6 +35,11 @@ export class AuthService {
   )
 
   isLoggedIn = false
+  private logoutNavigationPending = false
+  // Kept in memory, not history state, so a reload or Back does not show it again.
+  private passwordChangedNotice = false
+  // One probe per session; see isPasswordChangeSupported().
+  private passwordChangeSupported$?: Observable<boolean>
   url = `${environment.mpsServer}/api/v1/authorize`
 
   constructor() {
@@ -140,6 +147,7 @@ export class AuthService {
   login(username: string, password: string): Observable<any> {
     return this.http.post<any>(this.url, { username, password }).pipe(
       map((data: any) => {
+        this.passwordChangeSupported$ = undefined
         if (!environment.useOAuth) {
           this.isLoggedIn = true
           if (environment.cloud) {
@@ -159,8 +167,96 @@ export class AuthService {
     )
   }
 
-  logout(): void {
-    if (environment.authDisabled) {
+  changePassword(
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string
+  ): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.url}/password`,
+      {
+        currentPassword,
+        newPassword,
+        confirmPassword
+      },
+      { context: new HttpContext().set(HANDLE_AUTH_FORM_ERRORS, true) }
+    )
+  }
+
+  // Console registers password change only for standalone auth with the keyring
+  // secret backend. An empty request fails validation (400 JSON with a string
+  // `error`) before anything is read or stored; other backends answer 404 or the
+  // UI's index.html. Anything else, such as a 429, reads as unsupported. The
+  // result is cached until the next login or logout, so the mutating endpoint is
+  // probed once per session.
+  isPasswordChangeSupported(): Observable<boolean> {
+    if (environment.cloud || environment.useOAuth || environment.authDisabled) {
+      return of(false)
+    }
+    this.passwordChangeSupported$ ??= this.http.post(`${this.url}/password`, {}).pipe(
+      map(() => false),
+      catchError((error: HttpErrorResponse) => of(error.status === 400 && typeof error.error?.error === 'string')),
+      shareReplay(1)
+    )
+    return this.passwordChangeSupported$
+  }
+
+  // Returns true once after logout({ passwordChanged: true }).
+  consumePasswordChangedNotice(): boolean {
+    const notice = this.passwordChangedNotice
+    this.passwordChangedNotice = false
+    return notice
+  }
+
+  // Console injects the loopback setup API only while keyring first-run setup
+  // is pending. Without it (config backend, or keyring already configured)
+  // there is nothing to set up.
+  getSetupStatus(): Observable<{ setupRequired: boolean }> {
+    if (!this.setupAPIBase()) {
+      return of({ setupRequired: false })
+    }
+    return this.setupRequest<{ setupRequired: boolean }>('/api/v1/auth/setup/status')
+  }
+
+  completeFirstRunSetup(
+    token: string,
+    username: string,
+    password: string,
+    confirmPassword: string
+  ): Observable<{ status: string }> {
+    return this.setupRequest<{ status: string }>('/api/v1/auth/setup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, username, password, confirmPassword })
+    })
+  }
+
+  // HttpClient cannot set `credentials: 'omit'` on XHR, so the setup calls use
+  // fetch to keep cookies off a same-origin request. Errors keep the
+  // HttpErrorResponse shape the setup page reads.
+  private setupRequest<T>(path: string, init: RequestInit = {}): Observable<T> {
+    const url = `${this.setupAPIBase()}${path}`
+    // defer, like HttpClient, sends the request only on subscribe.
+    return defer(() =>
+      fetch(url, { ...init, credentials: 'omit' }).then(async (response) => {
+        const body = await response.json().catch(() => null)
+        // Console always answers a successful setup call with JSON. An empty or
+        // non-JSON 200 (for example a proxy page) is a failure, not a result.
+        if (!response.ok || body === null) {
+          throw new HttpErrorResponse({ error: body, status: response.status, statusText: response.statusText, url })
+        }
+        return body as T
+      })
+    )
+  }
+
+  private setupAPIBase(): string {
+    const runtimeConfig = window as Window & { __CONSOLE_SETUP_API__?: string }
+    return runtimeConfig.__CONSOLE_SETUP_API__ || ''
+  }
+
+  logout(options?: { passwordChanged?: boolean }): void {
+    if (environment.authDisabled || this.logoutNavigationPending) {
       return
     }
 
@@ -168,6 +264,10 @@ export class AuthService {
 
     this.isLoggedIn = false
     this.loggedInSubject$.next(this.isLoggedIn)
+    this.passwordChangeSupported$ = undefined
+    if (options?.passwordChanged) {
+      this.passwordChangedNotice = true
+    }
     localStorage.removeItem(SESSION_FLAG)
     localStorage.removeItem(TOKEN_KEY)
 
@@ -178,7 +278,12 @@ export class AuthService {
       this.http.post(`${this.url}/logout`, {}).subscribe({ error: () => undefined })
     }
 
-    this.router.navigate(['/login'])
+    // A late 401 must not start a second navigation to /login.
+    this.logoutNavigationPending = true
+    const reset = (): void => {
+      this.logoutNavigationPending = false
+    }
+    this.router.navigate(['/login']).then(reset, reset)
   }
 
   getMPSVersion(): Observable<any> {

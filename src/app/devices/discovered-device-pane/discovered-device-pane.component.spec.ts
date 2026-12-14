@@ -6,7 +6,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideTranslateService } from '@ngx-translate/core'
-import { DiscoveredDevicePaneComponent, PaneValue } from './discovered-device-pane.component'
+import { DiscoveredDevicePaneComponent } from './discovered-device-pane.component'
+import { PaneValue } from '../device-info-sections/device-info-sections'
 import { Device } from '../../../models/models'
 
 describe('DiscoveredDevicePaneComponent', () => {
@@ -240,9 +241,9 @@ describe('DiscoveredDevicePaneComponent', () => {
       expect.objectContaining({ label: 'devices.discoveredPane.meInterfaceVersion.value', value: '6.17.0-29-generic' }),
       expect.objectContaining({ label: 'devices.discoveredPane.isElevated.value', value: false })
     ])
-    const values = Array.from(fixture.nativeElement.querySelectorAll('dd') as NodeListOf<HTMLElement>).map((dd) =>
-      dd.textContent?.trim()
-    )
+    const values = Array.from(
+      fixture.nativeElement.querySelectorAll('[data-cy="deviceInfoValue"]') as NodeListOf<HTMLElement>
+    ).map((value) => value.textContent?.trim())
     expect(values).toEqual([
       'vPro',
       'common.yes.value',
