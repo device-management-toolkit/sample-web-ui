@@ -78,9 +78,19 @@ export function deviceProductType(device: Device): string {
 export function productTypeHint(device: Device): string {
   if (deviceProductType(device)) return ''
   const info = device.deviceInfo
+  // Checked first: re-running with admin rights is the fix to try, whatever heciAvailable says.
   if (info?.isElevated === false) return 'devices.productType.hintNotElevated.value'
   if (info?.isElevated === true && info.heciAvailable === false) return 'devices.productType.hintNoIntelMe.value'
   return ''
+}
+
+// The product type as the Discovered tab and pane show it: the SKU's type, or Unknown (with the reason,
+// when there is one) for a device that reported no usable SKU. Shared so the table and pane always agree.
+export function discoveredProductType(device: Device): string | PaneLabel {
+  const type = deviceProductType(device)
+  if (type) return type
+  const hint = productTypeHint(device)
+  return { key: 'common.unknown.value', ...(hint && { hint }) }
 }
 
 export type ControlMode = 'acm' | 'ccm' | 'notActivated' | 'unknown'

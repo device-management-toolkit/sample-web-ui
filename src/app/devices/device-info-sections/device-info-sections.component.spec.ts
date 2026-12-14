@@ -71,14 +71,14 @@ describe('DeviceInfoSectionsComponent', () => {
         rows: [
           {
             label: 'productType',
-            value: { key: 'devices.productType.unknown.value', hint: 'devices.productType.hintNoIntelMe.value' }
+            value: { key: 'common.unknown.value', hint: 'devices.productType.hintNoIntelMe.value' }
           },
           { label: 'plain', value: { key: 'devices.discoveredPane.linkStatusUp.value' } }
         ]
       }
     ])
     const [withHint, plain] = Array.from(el.querySelectorAll('[data-cy="deviceInfoValue"]'))
-    expect(withHint.textContent).toContain('devices.productType.unknown.value')
+    expect(withHint.textContent).toContain('common.unknown.value')
     expect(withHint.querySelector('[data-cy="deviceInfoHint"]')?.textContent?.trim()).toBe(
       'devices.productType.hintNoIntelMe.value'
     )

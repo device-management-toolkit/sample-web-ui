@@ -24,10 +24,9 @@ import { DeviceInfoSectionsComponent } from '../device-info-sections/device-info
 import {
   buildDeviceInfoSections,
   deviceTimestamp,
-  PaneLabel,
+  discoveredProductType,
   PaneSection,
-  ControlMode,
-  productTypeHint
+  ControlMode
 } from '../device-info-sections/device-info-sections'
 
 /**
@@ -58,7 +57,6 @@ export class DiscoveredDevicePaneComponent implements AfterViewInit {
   private readonly locale = inject(LOCALE_ID)
 
   public readonly device = input.required<Device>()
-  public readonly productType = input('')
   // The devices table's control mode for this device, so both show the same label.
   public readonly controlMode = input<ControlMode | ''>('')
   // The fetch for the latest copy failed, so what is shown may be out of date or missing.
@@ -75,17 +73,10 @@ export class DiscoveredDevicePaneComponent implements AfterViewInit {
   public readonly firstDiscovered = computed(() => deviceTimestamp(this.info()?.firstDiscovered, this.locale))
   public readonly lastSynced = computed(() => deviceTimestamp(this.info()?.lastSynced, this.locale))
 
-  public readonly sections = computed<PaneSection[]>(() => {
-    // With no usable SKU the device didn't report a type, so say so rather than drop the row,
-    // and explain why when the details show it. No details at all shows Unknown too, matching the devices table.
-    const productType = this.productType() || this.unknownProductType()
-    return buildDeviceInfoSections(this.device(), productType, this.controlMode())
-  })
-
-  private unknownProductType(): PaneLabel {
-    const hint = productTypeHint(this.device())
-    return hint ? { key: 'devices.productType.unknown.value', hint } : { key: 'devices.productType.unknown.value' }
-  }
+  // Same product type as the devices table: Unknown, with the reason when known, if there's no usable SKU.
+  public readonly sections = computed<PaneSection[]>(() =>
+    buildDeviceInfoSections(this.device(), discoveredProductType(this.device()), this.controlMode())
+  )
 
   ngAfterViewInit(): void {
     // Move focus into the pane so keyboard and screen reader users land on what just opened.

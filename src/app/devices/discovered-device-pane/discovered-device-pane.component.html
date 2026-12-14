@@ -58,15 +58,13 @@
     </dl>
   }
 
-  <!-- The pane still lists the product type below, so keep explaining why nothing else is shown.
-       A DNS suffix from Console is a reported detail, so the message is left out then. -->
+  <!-- The sections below always list the product type (Unknown at least), so this explains why nothing
+       else is shown. A DNS suffix from Console is a reported detail, so the message is left out then. -->
   @if (!info() && !device().dnsSuffix && !loadError()) {
     <p class="empty" data-cy="discoveredPaneEmpty">{{ 'devices.discoveredPane.empty.value' | translate }}</p>
   }
 
   @if (sections().length) {
     <app-device-info-sections [sections]="sections()" idPrefix="discovered-section" />
-  } @else if (!loadError()) {
-    <p class="empty" data-cy="discoveredPaneEmpty">{{ 'devices.discoveredPane.empty.value' | translate }}</p>
   }
 </div>

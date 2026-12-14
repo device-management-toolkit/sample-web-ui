@@ -5,7 +5,12 @@
 
 import { describe, expect, it } from 'vitest'
 import { Device, DeviceInfo } from '../../../models/models'
-import { buildDeviceInfoSections, deviceControlMode, productTypeHint } from './device-info-sections'
+import {
+  buildDeviceInfoSections,
+  deviceControlMode,
+  discoveredProductType,
+  productTypeHint
+} from './device-info-sections'
 
 describe('device info sections', () => {
   const device = (info: Partial<DeviceInfo>): Device =>
@@ -20,6 +25,23 @@ describe('device info sections', () => {
     const sections = buildDeviceInfoSections(device({ fwVersion: '18.1.18', upid: { csmeId: 'ABC', oemId: null } }))
     const upid = sections.flatMap((s) => s.subsections ?? []).find((s) => s.title.includes('sectionUpid'))
     expect(upid?.rows.map((r) => r.value)).toEqual(['ABC'])
+  })
+
+  describe('discoveredProductType', () => {
+    it('is the type from the SKU when there is one', () => {
+      expect(discoveredProductType(device({ fwSku: '16392', isElevated: false }))).toBe('vPro')
+    })
+
+    it('is Unknown with the reason when the device reported no SKU and the details say why', () => {
+      expect(discoveredProductType(device({ fwSku: '', isElevated: true, heciAvailable: false }))).toEqual({
+        key: 'common.unknown.value',
+        hint: 'devices.productType.hintNoIntelMe.value'
+      })
+    })
+
+    it('is Unknown without a hint when nothing explains the missing SKU', () => {
+      expect(discoveredProductType({ guid: 'g', hostname: 'h' } as Device)).toEqual({ key: 'common.unknown.value' })
+    })
   })
 
   describe('productTypeHint', () => {

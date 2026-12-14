@@ -70,7 +70,8 @@ import {
   controlModeKey,
   deviceControlMode,
   deviceProductType,
-  productTypeHint
+  discoveredProductType,
+  PaneLabel
 } from './device-info-sections/device-info-sections'
 import { adoptEligibility } from './adopt-eligibility'
 
@@ -582,19 +583,13 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.activeTab.set(0)
   }
 
-  // The type comes only from the SKU. Unavailable HECI is not proof of non-vPro: rpc-go reports it
-  // for any probe failure, including a vPro device whose MEI driver is missing, even when elevated.
+  // The type comes only from the SKU; a device with no usable SKU has no type.
   readonly getProductType = deviceProductType
 
-  // A discovered device with no usable SKU didn't report a type, so say so rather than leave the cell blank.
-  // Managed devices keep the empty cell.
-  isProductTypeUnknown(device: Device): boolean {
-    return this.isDiscoveredTab && !this.getProductType(device)
-  }
-
-  // Translation key explaining an Unknown product type, or '' when there's nothing to explain.
-  productTypeHint(device: Device): string {
-    return this.isProductTypeUnknown(device) ? productTypeHint(device) : ''
+  // What the product type cell shows. Discovered devices with no usable SKU show Unknown, with the reason
+  // when known; managed devices keep the empty cell.
+  productTypeCell(device: Device): string | PaneLabel {
+    return this.isDiscoveredTab ? discoveredProductType(device) : deviceProductType(device)
   }
 
   readonly getControlMode = deviceControlMode
