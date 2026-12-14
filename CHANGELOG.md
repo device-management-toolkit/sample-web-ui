@@ -1,3 +1,10 @@
+# [4.9.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.8.1...v4.9.0) (2026-12-14)
+
+
+### Features
+
+* **devices:** add discovery and health check to download rpc ([8a5ae26](https://github.com/device-management-toolkit/sample-web-ui/commit/8a5ae26c49c5a5ab8dca08d33e87b0e9a9eccfe5)), closes [device-management-toolkit/console#1472](https://github.com/device-management-toolkit/console/issues/1472)
+
 ## [4.8.1](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.8.0...v4.8.1) (2026-12-11)
 
 
