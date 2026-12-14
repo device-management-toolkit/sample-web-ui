@@ -720,4 +720,5 @@ export interface PackageRequest {
   tokenTtl?: string // token auth only
   profile?: string // activate only
   domain?: string // activate + ACM only
+  skipAmtCertCheck?: boolean // sent only when checked
 }

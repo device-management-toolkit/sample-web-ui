@@ -3847,6 +3847,14 @@
     "description": "Opzione di autenticazione Genera token",
     "value": "Genera token"
   },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "Etichetta dell’opzione per ignorare il controllo del certificato AMT",
+    "value": "Ignora il controllo del certificato AMT"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "Suggerimento sotto l’opzione per ignorare il controllo del certificato AMT",
+    "value": "Connettersi ad AMT tramite TLS senza verificarne il certificato, ad esempio quando AMT usa un certificato autofirmato. Lasciare deselezionato salvo in caso di errore di connessione."
+  },
   "downloadRpc.download": {
     "description": "Etichetta del pulsante Scarica",
     "value": "Scarica"

@@ -3855,6 +3855,14 @@
     "description": "خيار المصادقة إنشاء رمز مميز",
     "value": "إنشاء رمز مميز"
   },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "تسمية خيار تخطي التحقق من شهادة AMT",
+    "value": "تخطي التحقق من شهادة AMT"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "تلميح أسفل خيار تخطي التحقق من شهادة AMT",
+    "value": "الاتصال بـ AMT عبر TLS دون التحقق من شهادة AMT، مثلاً عندما يستخدم AMT شهادة موقّعة ذاتيًا. اتركه دون تحديد ما لم يفشل الاتصال."
+  },
   "downloadRpc.download": {
     "description": "تسمية زر التنزيل",
     "value": "تنزيل"

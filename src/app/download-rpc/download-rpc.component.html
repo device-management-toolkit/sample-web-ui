@@ -124,6 +124,13 @@
           </mat-form-field>
         }
       }
+
+      <mat-checkbox formControlName="skipAmtCertCheck" class="skip-amt-cert" data-cy="skipAmtCertCheck">
+        <div>
+          <div>{{ 'downloadRpc.skipAmtCertCheck.label.value' | translate }}</div>
+          <small>{{ 'downloadRpc.skipAmtCertCheck.hint.value' | translate }}</small>
+        </div>
+      </mat-checkbox>
     </form>
   </mat-card-content>
   <mat-card-actions>

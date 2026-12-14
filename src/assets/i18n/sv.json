@@ -3555,6 +3555,14 @@
     "description": "Autentiseringsalternativet Generera token",
     "value": "Generera token"
   },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "Etikett för alternativet att hoppa över kontroll av AMT-certifikat",
+    "value": "Hoppa över kontroll av AMT-certifikat"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "Tips under alternativet att hoppa över kontroll av AMT-certifikat",
+    "value": "Anslut till AMT via TLS utan att verifiera AMT:s certifikat, till exempel när AMT använder ett självsignerat certifikat. Lämna avmarkerat om inte anslutningen misslyckas."
+  },
   "downloadRpc.download": {
     "description": "Etikett för knappen Ladda ned",
     "value": "Ladda ned"

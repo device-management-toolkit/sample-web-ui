@@ -1205,6 +1205,14 @@
     "description": "Generate token auth option",
     "value": "Generate token"
   },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "Skip AMT certificate check option label",
+    "value": "Skip AMT certificate check"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "Hint under the skip AMT certificate check option",
+    "value": "Connect to AMT over TLS without verifying AMT's certificate, for example when AMT uses a self-signed certificate. Leave unchecked unless the connection fails."
+  },
   "downloadRpc.download": {
     "description": "Download button label",
     "value": "Download"

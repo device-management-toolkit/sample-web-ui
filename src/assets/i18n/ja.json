@@ -3847,6 +3847,14 @@
     "description": "トークン生成の認証オプション",
     "value": "トークンを生成"
   },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "AMT 証明書の検証をスキップするオプションのラベル",
+    "value": "AMT 証明書の検証をスキップ"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "AMT 証明書の検証をスキップするオプションの下のヒント",
+    "value": "AMT の証明書を検証せずに TLS で AMT に接続します（AMT が自己署名証明書を使用している場合など）。接続に失敗する場合を除き、オフのままにしてください。"
+  },
   "downloadRpc.download": {
     "description": "ダウンロードボタンのラベル",
     "value": "ダウンロード"

@@ -3851,6 +3851,14 @@
     "description": "Luo tunnus -todentamisvaihtoehto",
     "value": "Luo tunnus"
   },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "AMT-varmenteen tarkistuksen ohitusvaihtoehdon nimi",
+    "value": "Ohita AMT-varmenteen tarkistus"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "Vihje AMT-varmenteen tarkistuksen ohitusvaihtoehdon alla",
+    "value": "Yhdistä AMT:hen TLS:n kautta tarkistamatta AMT:n varmennetta, esimerkiksi kun AMT käyttää itse allekirjoitettua varmennetta. Jätä valitsematta, ellei yhteys epäonnistu."
+  },
   "downloadRpc.download": {
     "description": "Lataa-painikkeen teksti",
     "value": "Lataa"
