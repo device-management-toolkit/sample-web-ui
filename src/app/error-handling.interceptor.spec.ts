@@ -7,11 +7,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createSpyObj, type SpyObj } from '../test-helpers'
 import { TestBed } from '@angular/core/testing'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http'
+import { HttpClient, HttpContext, provideHttpClient, withInterceptors } from '@angular/common/http'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { MatDialog } from '@angular/material/dialog'
 import { AuthService } from './auth.service'
-import { errorHandlingInterceptor } from './error-handling.interceptor'
+import { BACKGROUND_REQUEST, errorHandlingInterceptor } from './error-handling.interceptor'
 import { DialogContentComponent } from './shared/dialog-content/dialog-content.component'
 import { provideTranslateService } from '@ngx-translate/core'
 
@@ -151,6 +151,19 @@ describe('ErrorHandlingInterceptor', () => {
     req.flush({}, { status: 504, statusText: 'Gateway Timeout' })
 
     expect(snackbar.open).toHaveBeenCalledExactlyOnceWith(expect.any(String), expect.any(String), { duration: 5000 })
+  })
+
+  it('should pass a 504 on a background request to the caller without the snackbar', () => {
+    let status: number | undefined
+    httpClient.get('/test', { context: new HttpContext().set(BACKGROUND_REQUEST, true) }).subscribe({
+      error: (error) => (status = error.status)
+    })
+
+    const req = httpMock.expectOne('/test')
+    req.flush({}, { status: 504, statusText: 'Gateway Timeout' })
+
+    expect(snackbar.open).not.toHaveBeenCalled()
+    expect(status).toBe(504)
   })
 
   it('should rethrow other errors', () => {

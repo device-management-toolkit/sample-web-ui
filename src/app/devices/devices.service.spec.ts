@@ -8,6 +8,7 @@ import { TestBed } from '@angular/core/testing'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { DevicesService } from './devices.service'
+import { BACKGROUND_REQUEST } from '../error-handling.interceptor'
 import { environment } from '../../environments/environment'
 import {
   AMTFeaturesResponse,
@@ -918,6 +919,37 @@ describe('DevicesService', () => {
 
   describe('getPowerState', () => {
     const mockResponse: PowerState = { powerstate: 2 }
+
+    it('sends power-state reads as foreground requests by default', () => {
+      service.getPowerState('device1').subscribe()
+
+      const req = httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/amt/power/state/device1`)
+      expect(req.request.context.get(BACKGROUND_REQUEST)).toBe(false)
+      req.flush(mockResponse)
+    })
+
+    it('marks the read as a background request when asked', () => {
+      service.getPowerState('device1', { background: true }).subscribe()
+
+      const req = httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/amt/power/state/device1`)
+      expect(req.request.context.get(BACKGROUND_REQUEST)).toBe(true)
+      req.flush(mockResponse)
+    })
+
+    it('reports a read as pending until it completes or fails', () => {
+      const url = `${mockEnvironment.mpsServer}/api/v1/amt/power/state/device1`
+      expect(service.isPowerStateReadPending('device1')).toBe(false)
+
+      service.getPowerState('device1').subscribe()
+      expect(service.isPowerStateReadPending('device1')).toBe(true)
+      expect(service.isPowerStateReadPending('device2')).toBe(false)
+      httpMock.expectOne(url).flush(mockResponse)
+      expect(service.isPowerStateReadPending('device1')).toBe(false)
+
+      service.getPowerState('device1').subscribe({ error: () => undefined })
+      httpMock.expectOne(url).flush({}, { status: 500, statusText: 'Error' })
+      expect(service.isPowerStateReadPending('device1')).toBe(false)
+    })
 
     it('should fetch power state for a device', () => {
       service.getPowerState('device1').subscribe((response) => {
