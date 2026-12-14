@@ -1667,6 +1667,10 @@
     "description": "AMTサマリーカードの説明",
     "value": "AMT情報の要約"
   },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "デバイスが報告した詳細"
+  },
   "general.amtTrustedDNSSuffix": {
     "description": "AMT Trusted DNS サフィックスのラベル",
     "value": "AMT Trusted DNS サフィックス (MEBx):"

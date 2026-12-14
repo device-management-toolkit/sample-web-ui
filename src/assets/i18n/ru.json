@@ -1675,6 +1675,10 @@
     "description": "Описание для карты AMT Summary",
     "value": "Резюме информации AMT"
   },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "Сведения, переданные устройством"
+  },
   "general.amtTrustedDNSSuffix": {
     "description": "Метка для доверенного DNS-суффикса AMT",
     "value": "Доверенный DNS-суффикс AMT (MEBx):"

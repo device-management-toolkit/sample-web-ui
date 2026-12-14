@@ -1675,6 +1675,10 @@
     "description": "Beschrijving voor AMT-samenvattingskaart",
     "value": "Samenvatting van AMT-informatie"
   },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "Door het apparaat gemelde gegevens"
+  },
   "general.amtTrustedDNSSuffix": {
     "description": "Label voor AMT Trusted DNS Suffix",
     "value": "AMT vertrouwd DNS-achtervoegsel (MEBx):"

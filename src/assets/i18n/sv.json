@@ -1579,6 +1579,10 @@
     "description": "Beskrivning för AMT-sammanfattningskort",
     "value": "Sammanfattning av AMT-information"
   },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "Uppgifter som enheten har rapporterat"
+  },
   "general.amtTrustedDNSSuffix": {
     "description": "Etikett för AMT Trusted DNS Suffix",
     "value": "AMT Trusted DNS Suffix (MEBx):"

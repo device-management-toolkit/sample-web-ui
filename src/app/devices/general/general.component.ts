@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  **********************************************************************/
 
-import { Component, OnDestroy, OnInit, computed, inject, signal, input } from '@angular/core'
+import { Component, LOCALE_ID, OnDestroy, OnInit, computed, inject, signal, input } from '@angular/core'
 import { MatCardModule } from '@angular/material/card'
 import { MatCheckboxModule } from '@angular/material/checkbox'
 import { MatSelectModule } from '@angular/material/select'
@@ -12,7 +12,19 @@ import { getSkuFromAmtVersion, skuLabel } from '../sku'
 import { DevicesService } from '../devices.service'
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { MatSnackBar } from '@angular/material/snack-bar'
-import { catchError, finalize, forkJoin, Subject, takeUntil, throwError } from 'rxjs'
+import {
+  catchError,
+  defaultIfEmpty,
+  finalize,
+  forkJoin,
+  of,
+  Subject,
+  switchMap,
+  takeUntil,
+  tap,
+  throwError
+} from 'rxjs'
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop'
 import SnackbarDefaults from '../../shared/config/snackBarDefault'
 import { MatProgressBar } from '@angular/material/progress-bar'
 import { environment } from '../../../environments/environment'
@@ -20,6 +32,8 @@ import { MatTooltip } from '@angular/material/tooltip'
 import { MatIcon } from '@angular/material/icon'
 import { MatButton } from '@angular/material/button'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
+import { DeviceInfoSectionsComponent } from '../device-info-sections/device-info-sections.component'
+import { buildDeviceInfoSections, deviceTimestamp } from '../device-info-sections/device-info-sections'
 
 @Component({
   selector: 'app-general',
@@ -33,7 +47,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core'
     MatTooltip,
     TranslatePipe,
     MatIcon,
-    MatButton
+    MatButton,
+    DeviceInfoSectionsComponent
   ],
   templateUrl: './general.component.html',
   styleUrl: './general.component.scss'
@@ -41,6 +56,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 export class GeneralComponent implements OnInit, OnDestroy {
   private readonly snackBar = inject(MatSnackBar)
   private readonly devicesService = inject(DevicesService)
+  private readonly locale = inject(LOCALE_ID)
   private readonly fb = inject(FormBuilder)
   private readonly translate = inject(TranslateService)
 
@@ -94,7 +110,15 @@ export class GeneralComponent implements OnInit, OnDestroy {
   public amtSKU = signal<string | null>(null)
   public amtProvisioningMode = signal<string | null>(null)
   public cloudMode = environment.cloud
-  public device: Device | null = null
+  // The device record from console/MPS, for the details rpc-go reported (deviceInfo).
+  public readonly device = signal<Device | null>(null)
+  public readonly deviceInfoSections = computed(() => {
+    const device = this.device()
+    return device ? buildDeviceInfoSections(device) : []
+  })
+  public readonly deviceInfoLastSynced = computed(() =>
+    deviceTimestamp(this.device()?.deviceInfo?.lastSynced, this.locale)
+  )
   public userConsentValues = [
     'none',
     'kvm',
@@ -105,6 +129,27 @@ export class GeneralComponent implements OnInit, OnDestroy {
 
   private readonly destroy$ = new Subject<void>()
   private readonly pendingFeatureUpdates = signal(0)
+
+  constructor() {
+    // Loaded on its own so a failure here leaves the AMT cards working; the cards stay hidden instead.
+    // Device detail reuses this component when the route moves to another device, so follow deviceId:
+    // clear the old record and drop any request still running for the previous device.
+    toObservable(this.deviceId)
+      .pipe(
+        tap(() => this.device.set(null)),
+        switchMap((id) =>
+          this.devicesService.getDeviceShared(id).pipe(
+            catchError(() => of(null)),
+            // The error interceptor completes a 504 without emitting.
+            defaultIfEmpty(null)
+          )
+        ),
+        takeUntilDestroyed()
+      )
+      .subscribe((device) => {
+        this.device.set(device)
+      })
+  }
 
   ngOnInit(): void {
     forkJoin({

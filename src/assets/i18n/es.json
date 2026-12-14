@@ -1671,6 +1671,10 @@
     "description": "Descripción de la tarjeta de resumen de AMT",
     "value": "Resumen de la información de AMT"
   },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "Detalles que informó el dispositivo"
+  },
   "general.amtTrustedDNSSuffix": {
     "description": "Etiqueta para el sufijo DNS de confianza de AMT",
     "value": "Sufijo DNS de confianza de AMT (MEBx):"

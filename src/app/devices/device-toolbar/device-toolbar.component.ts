@@ -158,7 +158,7 @@ export class DeviceToolbarComponent implements OnInit {
 
   ngOnInit(): void {
     this.devicesService
-      .getDevice(this.deviceId())
+      .getDeviceShared(this.deviceId())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data) => {
         this.device.set(data)

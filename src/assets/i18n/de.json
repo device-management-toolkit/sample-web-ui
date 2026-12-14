@@ -1671,6 +1671,10 @@
     "description": "Beschreibung für AMT-Zusammenfassungskarte",
     "value": "Zusammenfassung der AMT-Informationen"
   },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "Vom Gerät gemeldete Details"
+  },
   "general.amtTrustedDNSSuffix": {
     "description": "Bezeichnung für AMT Trusted DNS Suffix",
     "value": "AMT-vertrauenswürdiger DNS-Suffix (MEBx):"

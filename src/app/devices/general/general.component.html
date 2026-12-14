@@ -30,7 +30,7 @@
               @if (amtVersion()) {
                 {{ amtVersion() }}
               } @else {
-                {{ this.device?.deviceInfo?.fwVersion }}
+                {{ device()?.deviceInfo?.fwVersion }}
               }
             </span>
           }
@@ -215,3 +215,22 @@
     </mat-card-content>
   </mat-card>
 </div>
+@if (deviceInfoSections().length) {
+  <!-- Everything the device reported, one card per section, after the AMT cards. -->
+  <div data-cy="deviceInfoCard">
+    <app-device-info-sections
+      [sections]="deviceInfoSections()"
+      [cards]="true"
+      [subtitle]="
+        deviceInfoLastSynced()
+          ? ('general.deviceInfoDescription.value' | translate) +
+            ' (' +
+            ('devices.discoveredPane.lastSynced.value' | translate) +
+            ': ' +
+            deviceInfoLastSynced() +
+            ')'
+          : ('general.deviceInfoDescription.value' | translate)
+      "
+      idPrefix="general-device-info" />
+  </div>
+}

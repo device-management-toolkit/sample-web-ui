@@ -1667,6 +1667,10 @@
     "description": "תיאור לכרטיס סיכום AMT",
     "value": "סיכום מידע AMT"
   },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "פרטים שהמכשיר דיווח"
+  },
   "general.amtTrustedDNSSuffix": {
     "description": "תווית עבור סיומת DNS מהימנים של AMT",
     "value": "AMT מהימן של DNS סיומת (MEBX):"
