@@ -3863,6 +3863,14 @@
     "description": "Authentifizierungsoption „Token generieren“",
     "value": "Token generieren"
   },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "Beschriftung der Option zum Überspringen der AMT-Zertifikatsprüfung",
+    "value": "AMT-Zertifikatsprüfung überspringen"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "Hinweis unter der Option zum Überspringen der AMT-Zertifikatsprüfung",
+    "value": "Verbindung zu AMT über TLS ohne Prüfung des AMT-Zertifikats herstellen, z. B. wenn AMT ein selbstsigniertes Zertifikat verwendet. Nur aktivieren, wenn die Verbindung sonst fehlschlägt."
+  },
   "downloadRpc.download": {
     "description": "Beschriftung der Schaltfläche „Herunterladen“",
     "value": "Herunterladen"

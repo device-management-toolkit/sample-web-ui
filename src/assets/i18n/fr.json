@@ -3867,6 +3867,14 @@
     "description": "Option d’authentification Générer un jeton",
     "value": "Générer un jeton"
   },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "Libellé de l’option pour ignorer la vérification du certificat AMT",
+    "value": "Ignorer la vérification du certificat AMT"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "Indication sous l’option pour ignorer la vérification du certificat AMT",
+    "value": "Se connecter à AMT via TLS sans vérifier son certificat, par exemple lorsqu’AMT utilise un certificat auto-signé. Laissez décoché sauf si la connexion échoue."
+  },
   "downloadRpc.download": {
     "description": "Libellé du bouton Télécharger",
     "value": "Télécharger"

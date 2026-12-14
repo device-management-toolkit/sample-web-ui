@@ -3867,6 +3867,14 @@
     "description": "Authenticatieoptie Token genereren",
     "value": "Token genereren"
   },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "Label van de optie om de AMT-certificaatcontrole over te slaan",
+    "value": "AMT-certificaatcontrole overslaan"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "Hint onder de optie om de AMT-certificaatcontrole over te slaan",
+    "value": "Via TLS verbinding maken met AMT zonder het AMT-certificaat te controleren, bijvoorbeeld als AMT een zelfondertekend certificaat gebruikt. Laat uitgeschakeld tenzij de verbinding mislukt."
+  },
   "downloadRpc.download": {
     "description": "Label van de knop Downloaden",
     "value": "Downloaden"

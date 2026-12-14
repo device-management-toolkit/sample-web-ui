@@ -3859,6 +3859,14 @@
     "description": "אפשרות האימות יצירת אסימון",
     "value": "צור אסימון"
   },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "תווית האפשרות לדילוג על בדיקת אישור AMT",
+    "value": "דלג על בדיקת אישור AMT"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "רמז מתחת לאפשרות לדילוג על בדיקת אישור AMT",
+    "value": "התחבר ל-AMT דרך TLS בלי לאמת את האישור של AMT, למשל כאשר AMT משתמש באישור בחתימה עצמית. השאר לא מסומן אלא אם החיבור נכשל."
+  },
   "downloadRpc.download": {
     "description": "תווית לחצן ההורדה",
     "value": "הורדה"
