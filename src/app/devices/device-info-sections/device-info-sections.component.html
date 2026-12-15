@@ -44,7 +44,16 @@
           @if (isFlag(row.value)) {
             {{ (row.value ? 'common.yes.value' : 'common.no.value') | translate }}
           } @else if (isLabel(row.value)) {
-            {{ row.value.key | translate }}
+            @if (row.value.hint) {
+              <span class="flex-col items-end">
+                <span>{{ row.value.key | translate }}</span>
+                <span class="mat-font-body-sm mat-text-on-surface-variant" data-cy="deviceInfoHint">
+                  {{ row.value.hint | translate }}
+                </span>
+              </span>
+            } @else {
+              {{ row.value.key | translate }}
+            }
           } @else if (row.mono) {
             <code>{{ row.value }}</code>
           } @else {

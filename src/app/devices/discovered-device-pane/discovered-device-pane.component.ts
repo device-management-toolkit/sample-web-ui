@@ -24,6 +24,7 @@ import { DeviceInfoSectionsComponent } from '../device-info-sections/device-info
 import {
   buildDeviceInfoSections,
   deviceTimestamp,
+  discoveredProductType,
   PaneSection,
   ControlMode
 } from '../device-info-sections/device-info-sections'
@@ -56,7 +57,6 @@ export class DiscoveredDevicePaneComponent implements AfterViewInit {
   private readonly locale = inject(LOCALE_ID)
 
   public readonly device = input.required<Device>()
-  public readonly productType = input('')
   // The devices table's control mode for this device, so both show the same label.
   public readonly controlMode = input<ControlMode | ''>('')
   // The fetch for the latest copy failed, so what is shown may be out of date or missing.
@@ -73,8 +73,9 @@ export class DiscoveredDevicePaneComponent implements AfterViewInit {
   public readonly firstDiscovered = computed(() => deviceTimestamp(this.info()?.firstDiscovered, this.locale))
   public readonly lastSynced = computed(() => deviceTimestamp(this.info()?.lastSynced, this.locale))
 
+  // Same product type as the devices table: Unknown, with the reason when known, if there's no usable SKU.
   public readonly sections = computed<PaneSection[]>(() =>
-    buildDeviceInfoSections(this.device(), this.productType(), this.controlMode())
+    buildDeviceInfoSections(this.device(), discoveredProductType(this.device()), this.controlMode())
   )
 
   ngAfterViewInit(): void {

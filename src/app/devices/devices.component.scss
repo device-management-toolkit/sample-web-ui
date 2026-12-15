@@ -38,6 +38,14 @@ mat-tab-group ::ng-deep .mdc-tab {
   background: var(--mat-sys-surface-container-highest);
 }
 
+// Marks an Unknown product type that has an explanation on hover or focus.
+.product-type-hint-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
 .control-mode-chip {
   background: var(--mat-sys-secondary-container);
   color: var(--mat-sys-on-secondary-container);

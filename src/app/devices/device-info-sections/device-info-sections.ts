@@ -9,6 +9,8 @@ import { Device, DeviceInfo, MEInterfaceInfo, OSInterfaceInfo } from '../../../m
 // Translation key for a fixed value rpc-go reports in English.
 export interface PaneLabel {
   key: string
+  // Translation key for a note shown under the value, e.g. why the product type is unknown.
+  hint?: string
 }
 // A value is plain text, a yes/no flag, or a label; the template translates the last two.
 export type PaneValue = string | boolean | PaneLabel
@@ -70,6 +72,27 @@ export function deviceProductType(device: Device): string {
   return 'non-vPro'
 }
 
+// Why a device's product type is unknown, as a translation key; '' when there's nothing to explain.
+// A missing SKU is never taken as non-vPro: without admin rights HECI is unreachable even on vPro,
+// and when elevated it is also unreachable on vPro hardware whose MEI driver isn't installed.
+export function productTypeHint(device: Device): string {
+  if (deviceProductType(device)) return ''
+  const info = device.deviceInfo
+  // Checked first: re-running with admin rights is the fix to try, whatever heciAvailable says.
+  if (info?.isElevated === false) return 'devices.productType.hintNotElevated.value'
+  if (info?.isElevated === true && info.heciAvailable === false) return 'devices.productType.hintNoIntelMe.value'
+  return ''
+}
+
+// The product type as the Discovered tab and pane show it: the SKU's type, or Unknown (with the reason,
+// when there is one) for a device that reported no usable SKU. Shared so the table and pane always agree.
+export function discoveredProductType(device: Device): string | PaneLabel {
+  const type = deviceProductType(device)
+  if (type) return type
+  const hint = productTypeHint(device)
+  return { key: 'common.unknown.value', ...(hint && { hint }) }
+}
+
 export type ControlMode = 'acm' | 'ccm' | 'notActivated' | 'unknown'
 
 // Translation key for a control mode, as the devices table shows it.
@@ -98,17 +121,21 @@ export function deviceTimestamp(value: Date | string | undefined, locale: string
  * Groups everything rpc-go reported about a device (deviceInfo) into titled sections
  * (platform, Intel AMT, OS, network). Fields the device did not report are left out.
  * productType and controlMode default to the devices table's values, so both show the same label.
+ * productType can also be a label, e.g. Unknown when the device reported no SKU.
  */
 export function buildDeviceInfoSections(
   device: Device,
-  productType = deviceProductType(device),
+  productType: PaneValue = deviceProductType(device),
   controlMode: ControlMode | '' = deviceControlMode(device)
 ): PaneSection[] {
   const info = device.deviceInfo
   const amtDnsSuffixRow: RowEntry = ['dnsSuffix', device.dnsSuffix]
   if (!info) {
-    const suffixOnly = prune({ title: 'devices.discoveredPane.sectionAmt.value', rows: rows([amtDnsSuffixRow]) })
-    return suffixOnly ? [suffixOnly] : []
+    const amtOnly = prune({
+      title: 'devices.discoveredPane.sectionAmt.value',
+      rows: rows([['productType', productType], amtDnsSuffixRow])
+    })
+    return amtOnly ? [amtOnly] : []
   }
   return [
     platformSection(info),
@@ -132,7 +159,7 @@ function controlModeValue(raw: string | undefined, mode: ControlMode | ''): Pane
 
 function amtSection(
   info: DeviceInfo,
-  productType: string,
+  productType: PaneValue,
   controlMode: ControlMode | '',
   dnsSuffixRow: RowEntry
 ): PaneSection {

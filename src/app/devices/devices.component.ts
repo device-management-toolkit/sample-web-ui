@@ -66,7 +66,13 @@ import { MatDivider } from '@angular/material/divider'
 import { MatCard, MatCardContent } from '@angular/material/card'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { DiscoveredDevicePaneComponent } from './discovered-device-pane/discovered-device-pane.component'
-import { controlModeKey, deviceControlMode, deviceProductType } from './device-info-sections/device-info-sections'
+import {
+  controlModeKey,
+  deviceControlMode,
+  deviceProductType,
+  discoveredProductType,
+  PaneLabel
+} from './device-info-sections/device-info-sections'
 import { adoptEligibility } from './adopt-eligibility'
 
 @Component({
@@ -577,7 +583,15 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.activeTab.set(0)
   }
 
+  // The type comes only from the SKU; a device with no usable SKU has no type.
   readonly getProductType = deviceProductType
+
+  // What the product type cell shows. Discovered devices with no usable SKU show Unknown, with the reason
+  // when known; managed devices keep the empty cell.
+  productTypeCell(device: Device): string | PaneLabel {
+    return this.isDiscoveredTab ? discoveredProductType(device) : deviceProductType(device)
+  }
+
   readonly getControlMode = deviceControlMode
   protected readonly controlModeKey = controlModeKey
 

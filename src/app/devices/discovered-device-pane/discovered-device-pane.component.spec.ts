@@ -8,7 +8,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideTranslateService } from '@ngx-translate/core'
 import { DiscoveredDevicePaneComponent } from './discovered-device-pane.component'
 import { PaneValue } from '../device-info-sections/device-info-sections'
-import { Device } from '../../../models/models'
+import { Device, DeviceInfo } from '../../../models/models'
 
 describe('DiscoveredDevicePaneComponent', () => {
   let fixture: ComponentFixture<DiscoveredDevicePaneComponent>
@@ -29,7 +29,6 @@ describe('DiscoveredDevicePaneComponent', () => {
 
   const render = (device: Device): void => {
     fixture.componentRef.setInput('device', device)
-    fixture.componentRef.setInput('productType', 'vPro')
     fixture.detectChanges()
   }
 
@@ -42,10 +41,31 @@ describe('DiscoveredDevicePaneComponent', () => {
     component = fixture.componentInstance
   })
 
-  it('shows an empty message when the device reported no details', () => {
-    render(baseDevice)
-    expect(component.sections()).toEqual([])
-    expect(fixture.nativeElement.querySelector('[data-cy="discoveredPaneEmpty"]')).toBeTruthy()
+  it('shows an empty message and an Unknown product type when the device reported no details', () => {
+    fixture.componentRef.setInput('device', baseDevice)
+    fixture.detectChanges()
+    expect(component.sections()).toEqual([
+      {
+        title: 'devices.discoveredPane.sectionAmt.value',
+        rows: [
+          expect.objectContaining({
+            label: 'devices.discoveredPane.productType.value',
+            value: { key: 'common.unknown.value' }
+          })
+        ]
+      }
+    ])
+    const empty = fixture.nativeElement.querySelectorAll('[data-cy="discoveredPaneEmpty"]')
+    expect(empty.length).toBe(1)
+    expect(fixture.nativeElement.textContent).toContain('common.unknown.value')
+  })
+
+  it('does not show the empty message when the device reported details', () => {
+    render({
+      ...baseDevice,
+      deviceInfo: { fwVersion: '', fwBuild: '', fwSku: '16392', currentMode: '', features: '', ipAddress: '' }
+    })
+    expect(fixture.nativeElement.querySelector('[data-cy="discoveredPaneEmpty"]')).toBeNull()
   })
 
   it('shows an error instead of the empty message when loading the latest details failed', () => {
@@ -86,6 +106,7 @@ describe('DiscoveredDevicePaneComponent', () => {
     expect(sections.length).toBe(1)
     expect(sections[0].title).toBe('devices.discoveredPane.sectionAmt.value')
     expect(sections[0].rows.map((r) => [r.label, r.value])).toEqual([
+      ['devices.discoveredPane.productType.value', { key: 'common.unknown.value' }],
       ['devices.discoveredPane.dnsSuffix.value', 'corp.example.com']
     ])
     expect(fixture.nativeElement.querySelector('[data-cy="discoveredPaneEmpty"]')).toBeNull()
@@ -218,6 +239,73 @@ describe('DiscoveredDevicePaneComponent', () => {
     if (expected) expect(fixture.nativeElement.textContent).toContain(expected)
   })
 
+  it('shows Unknown for the product type when the device reported no SKU', () => {
+    fixture.componentRef.setInput('device', {
+      ...baseDevice,
+      deviceInfo: { fwVersion: '', fwBuild: '', fwSku: '', currentMode: '', features: '', ipAddress: '', cpuModel: 'x' }
+    })
+    fixture.detectChanges()
+    const amt = component.sections().find((s) => s.title === 'devices.discoveredPane.sectionAmt.value')
+    expect(amt?.rows[0]).toEqual(
+      expect.objectContaining({
+        label: 'devices.discoveredPane.productType.value',
+        value: { key: 'common.unknown.value' }
+      })
+    )
+    expect(fixture.nativeElement.textContent).toContain('common.unknown.value')
+  })
+
+  // Devices with no usable SKU, so the pane shows Unknown and, when it can, says why.
+  const renderWithoutType = (info: Partial<DeviceInfo>): void => {
+    fixture.componentRef.setInput('device', {
+      ...baseDevice,
+      deviceInfo: { fwVersion: '', fwBuild: '', fwSku: '', currentMode: '', features: '', ipAddress: '', ...info }
+    })
+    fixture.detectChanges()
+  }
+  const productTypeRow = () =>
+    component.sections().find((s) => s.title === 'devices.discoveredPane.sectionAmt.value')?.rows[0]
+
+  it.each([
+    [
+      'an elevated run found no HECI',
+      { heciAvailable: false, isElevated: true },
+      'devices.productType.hintNoIntelMe.value'
+    ],
+    [
+      'rpc-go ran without admin rights',
+      { heciAvailable: false, isElevated: false },
+      'devices.productType.hintNotElevated.value'
+    ]
+  ])('shows Unknown with a hint when the device reported no SKU and %s', (_, info, hint) => {
+    renderWithoutType(info)
+    expect(productTypeRow()).toEqual(
+      expect.objectContaining({
+        label: 'devices.discoveredPane.productType.value',
+        value: { key: 'common.unknown.value', hint }
+      })
+    )
+    expect(fixture.nativeElement.querySelector('[data-cy="deviceInfoHint"]')?.textContent?.trim()).toBe(hint)
+  })
+
+  it('shows Unknown for the product type when the SKU is not a number', () => {
+    renderWithoutType({ fwSku: 'notanumber' })
+    expect(productTypeRow()).toEqual(expect.objectContaining({ value: { key: 'common.unknown.value' } }))
+    expect(fixture.nativeElement.querySelector('[data-cy="deviceInfoHint"]')).toBeNull()
+  })
+
+  it('shows the reported product type when the device reported a SKU', () => {
+    render({
+      ...baseDevice,
+      deviceInfo: { fwVersion: '', fwBuild: '', fwSku: '16392', currentMode: '', features: '', ipAddress: '' }
+    })
+    const amt = component.sections().find((s) => s.title === 'devices.discoveredPane.sectionAmt.value')
+    expect(amt?.rows[0]).toEqual(
+      expect.objectContaining({ label: 'devices.discoveredPane.productType.value', value: 'vPro' })
+    )
+    expect(fixture.nativeElement.textContent).not.toContain('common.unknown.value')
+  })
+
   it('shows whether discovery ran elevated and could reach the MEI driver', () => {
     render({
       ...baseDevice,
@@ -241,11 +329,16 @@ describe('DiscoveredDevicePaneComponent', () => {
       expect.objectContaining({ label: 'devices.discoveredPane.meInterfaceVersion.value', value: '6.17.0-29-generic' }),
       expect.objectContaining({ label: 'devices.discoveredPane.isElevated.value', value: false })
     ])
-    const values = Array.from(
+    const cells = Array.from(
       fixture.nativeElement.querySelectorAll('[data-cy="deviceInfoValue"]') as NodeListOf<HTMLElement>
-    ).map((value) => value.textContent?.trim())
+    )
+    // No SKU from a run without admin rights, so the type shows as Unknown and says why.
+    expect(cells[0].querySelector('[data-cy="deviceInfoHint"]')?.textContent?.trim()).toBe(
+      'devices.productType.hintNotElevated.value'
+    )
+    const values = cells.map((value) => value.textContent?.replace(/\s+/g, ' ').trim())
     expect(values).toEqual([
-      'vPro',
+      'common.unknown.value devices.productType.hintNotElevated.value',
       'common.yes.value',
       '6.17.0-29-generic',
       'common.no.value'

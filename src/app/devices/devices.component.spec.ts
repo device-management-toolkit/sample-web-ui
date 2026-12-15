@@ -18,6 +18,8 @@ import { DevicesService } from './devices.service'
 import { Device } from '../../models/models'
 import { AddDeviceEnterpriseComponent } from '../shared/add-device-enterprise/add-device-enterprise.component'
 import { MatSelectChange } from '@angular/material/select'
+import { MatTooltip } from '@angular/material/tooltip'
+import { By } from '@angular/platform-browser'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideTranslateService, TranslateService } from '@ngx-translate/core'
@@ -308,6 +310,127 @@ describe('DevicesComponent', () => {
     it('should return an empty value when fwSku is not a number', () => {
       const device = { ...device01, deviceInfo: { fwSku: 'notanumber' } } as Device
       expect(component.getProductType(device)).toBe('')
+    })
+
+    it('should return an empty value for a managed device with no SKU and no HECI on an elevated run', () => {
+      component.isCloudMode = false
+      component.onTabChange(0)
+      const device = { ...device01, deviceInfo: { fwSku: '', heciAvailable: false, isElevated: true } } as Device
+      expect(component.getProductType(device)).toBe('')
+    })
+
+    // Unavailable HECI can mean a missing MEI driver on vPro hardware, so it never implies non-vPro.
+    it.each([
+      ['HECI unavailable on an elevated run', { heciAvailable: false, isElevated: true }],
+      ['not elevated', { heciAvailable: false, isElevated: false }],
+      ['elevation not reported', { heciAvailable: false }],
+      ['HECI available', { heciAvailable: true, isElevated: true }]
+    ])('should return an empty value for a discovered device with no SKU when %s', (_, info) => {
+      component.isCloudMode = false
+      component.onTabChange(1)
+      const device = { ...device01, deviceInfo: { fwSku: '', ...info } } as Device
+      expect(component.getProductType(device)).toBe('')
+    })
+  })
+
+  describe('productTypeCell and the product type cell', () => {
+    // The chip's label, without the hint icon's ligature text.
+    const cellText = (): string => {
+      const chip = fixture.nativeElement.querySelector('.product-type-chip') as HTMLElement | null
+      if (!chip) return ''
+      const copy = chip.cloneNode(true) as HTMLElement
+      copy.querySelectorAll('mat-icon').forEach((icon) => icon.remove())
+      return copy.textContent?.trim() ?? ''
+    }
+    const productTypeTooltip = (): string | undefined => {
+      const hint = fixture.debugElement.query(By.css('[data-cy="productTypeHint"]'))
+      return hint?.injector.get(MatTooltip).message
+    }
+
+    const showTab = (tab: number, device: Device): void => {
+      component.isCloudMode = false
+      getDevicesSpy.mockReturnValue(of({ data: [device], totalCount: 1 }))
+      component.onTabChange(tab)
+      fixture.detectChanges()
+    }
+
+    it.each([
+      ['no deviceInfo', undefined],
+      ['an empty SKU', { fwSku: '' }],
+      ['a blank SKU', { fwSku: '  ' }]
+    ])('is Unknown for a discovered device with %s', (_, deviceInfo) => {
+      component.isCloudMode = false
+      component.onTabChange(1)
+      expect(component.productTypeCell({ ...device01, deviceInfo } as Device)).toEqual({ key: 'common.unknown.value' })
+    })
+
+    it('is Unknown for a discovered device whose SKU is not a number', () => {
+      component.isCloudMode = false
+      component.onTabChange(1)
+      expect(component.productTypeCell({ ...device01, deviceInfo: { fwSku: 'notanumber' } } as Device)).toEqual({
+        key: 'common.unknown.value'
+      })
+    })
+
+    it('is the reported type for a discovered device that reported a SKU', () => {
+      component.isCloudMode = false
+      component.onTabChange(1)
+      expect(component.productTypeCell({ ...device01, deviceInfo: { fwSku: '16392' } } as Device)).toBe('vPro')
+    })
+
+    it('is empty for a managed device with no SKU', () => {
+      component.isCloudMode = false
+      component.onTabChange(0)
+      expect(component.productTypeCell({ ...device01, deviceInfo: { fwSku: '' } } as Device)).toBe('')
+    })
+
+    it('shows Unknown for a discovered device with no SKU', () => {
+      showTab(1, { ...device01, deviceInfo: { fwSku: '' } } as Device)
+      expect(cellText()).toBe('common.unknown.value')
+    })
+
+    it('shows the reported type for a discovered device with a SKU', () => {
+      showTab(1, { ...device01, deviceInfo: { fwSku: '16392' } } as Device)
+      expect(cellText()).toBe('vPro')
+    })
+
+    it('shows Unknown for a discovered device with no SKU even when an elevated run found no HECI', () => {
+      showTab(1, { ...device01, deviceInfo: { fwSku: '', heciAvailable: false, isElevated: true } } as Device)
+      expect(component.productTypeCell(component.devices.data[0])).toEqual({
+        key: 'common.unknown.value',
+        hint: 'devices.productType.hintNoIntelMe.value'
+      })
+      expect(cellText()).toBe('common.unknown.value')
+      expect(productTypeTooltip()).toBe('devices.productType.hintNoIntelMe.value')
+    })
+
+    it('explains Unknown for a discovered device whose rpc-go run had no admin rights', () => {
+      showTab(1, { ...device01, deviceInfo: { fwSku: '', heciAvailable: false, isElevated: false } } as Device)
+      expect(cellText()).toBe('common.unknown.value')
+      expect(productTypeTooltip()).toBe('devices.productType.hintNotElevated.value')
+      expect(fixture.nativeElement.querySelector('[data-cy="productTypeHint"]').getAttribute('tabindex')).toBe('0')
+    })
+
+    it('shows Unknown without a hint when the device gave no reason', () => {
+      showTab(1, { ...device01, deviceInfo: { fwSku: '' } } as Device)
+      expect(cellText()).toBe('common.unknown.value')
+      expect(productTypeTooltip()).toBeUndefined()
+    })
+
+    it('shows Unknown for a discovered device whose SKU is not a number', () => {
+      showTab(1, { ...device01, deviceInfo: { fwSku: 'notanumber' } } as Device)
+      expect(cellText()).toBe('common.unknown.value')
+    })
+
+    it('leaves the cell empty for a managed device with no SKU', () => {
+      showTab(0, { ...device01, deviceInfo: { fwSku: '' } } as Device)
+      expect(cellText()).toBe('')
+    })
+
+    it('leaves the cell empty for a managed device with no SKU even when an elevated run found no Intel ME', () => {
+      showTab(0, { ...device01, deviceInfo: { fwSku: '', heciAvailable: false, isElevated: true } } as Device)
+      expect(cellText()).toBe('')
+      expect(productTypeTooltip()).toBeUndefined()
     })
   })
 

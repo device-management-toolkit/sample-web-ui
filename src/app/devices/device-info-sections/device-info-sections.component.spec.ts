@@ -64,6 +64,27 @@ describe('DeviceInfoSectionsComponent', () => {
     expect(el.querySelectorAll('[data-cy="deviceInfoValue"]')[4].querySelector('code')).not.toBeNull()
   })
 
+  it('shows the hint for a label under its value', () => {
+    const el = render([
+      {
+        title: 'S',
+        rows: [
+          {
+            label: 'productType',
+            value: { key: 'common.unknown.value', hint: 'devices.productType.hintNoIntelMe.value' }
+          },
+          { label: 'plain', value: { key: 'devices.discoveredPane.linkStatusUp.value' } }
+        ]
+      }
+    ])
+    const [withHint, plain] = Array.from(el.querySelectorAll('[data-cy="deviceInfoValue"]'))
+    expect(withHint.textContent).toContain('common.unknown.value')
+    expect(withHint.querySelector('[data-cy="deviceInfoHint"]')?.textContent?.trim()).toBe(
+      'devices.productType.hintNoIntelMe.value'
+    )
+    expect(plain.querySelector('[data-cy="deviceInfoHint"]')).toBeNull()
+  })
+
   it('keeps each label with its value for screen readers and lets long values wrap', () => {
     const el = render([{ title: 'S', rows: [{ label: 'devices.discoveredPane.cpuModel.value', value: 'Intel' }] }])
     const group = el.querySelector('[role="group"]')

@@ -149,7 +149,22 @@
       <!-- not sortable: productType is computed, not a real Device property -->
       <mat-header-cell *matHeaderCellDef>{{ 'devices.table.productType.value' | translate }}</mat-header-cell>
       <mat-cell *matCellDef="let element">
-        <span class="product-type-chip">{{ getProductType(element) }}</span>
+        @let type = productTypeCell(element);
+        @if (typeof type === 'string') {
+          <span class="product-type-chip">{{ type }}</span>
+        } @else if (type.hint) {
+          <!-- Focusable so keyboard users can reach the explanation too; the tooltip sets aria-describedby. -->
+          <span
+            class="product-type-chip gap-4"
+            tabindex="0"
+            data-cy="productTypeHint"
+            [matTooltip]="type.hint | translate">
+            {{ type.key | translate }}
+            <mat-icon class="product-type-hint-icon" aria-hidden="true">info_outline</mat-icon>
+          </span>
+        } @else {
+          <span class="product-type-chip">{{ type.key | translate }}</span>
+        }
       </mat-cell>
     </ng-container>
     <!-- controlMode Column: only meaningful for activated devices, so it's hidden on Discovered -->
@@ -283,7 +298,6 @@
   @if (paneDevice(); as device) {
     <app-discovered-device-pane
       [device]="device"
-      [productType]="getProductType(device)"
       [controlMode]="getControlMode(device)"
       [loadError]="paneLoadError()"
       (adopt)="adoptDevice(device)"
