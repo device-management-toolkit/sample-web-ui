@@ -1,3 +1,10 @@
+# [4.12.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.11.0...v4.12.0) (2026-12-15)
+
+
+### Features
+
+* **devices:** add skip AMT certificate check to download rpc ([8db74f5](https://github.com/device-management-toolkit/sample-web-ui/commit/8db74f52a4afaf7e08a0de559931d67c68de02b7))
+
 # [4.11.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.10.0...v4.11.0) (2026-12-15)
 
 
