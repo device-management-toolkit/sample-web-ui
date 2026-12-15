@@ -18,6 +18,8 @@ import { DevicesService } from './devices.service'
 import { Device } from '../../models/models'
 import { AddDeviceEnterpriseComponent } from '../shared/add-device-enterprise/add-device-enterprise.component'
 import { MatSelectChange } from '@angular/material/select'
+import { MatSort } from '@angular/material/sort'
+import { By } from '@angular/platform-browser'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideTranslateService, TranslateService } from '@ngx-translate/core'
@@ -350,6 +352,142 @@ describe('DevicesComponent', () => {
     it('should return unknown for an unrecognized control mode', () => {
       const device = { ...device01, deviceInfo: { currentMode: 'some other mode' } } as Device
       expect(component.getControlMode(device)).toBe('unknown')
+    })
+  })
+
+  describe('server-side sort', () => {
+    beforeEach(() => {
+      getDevicesSpy.mockClear()
+    })
+
+    it.each([
+      [
+        'hostname',
+        'desc',
+        'hostname desc'
+      ],
+      [
+        'guid',
+        'asc',
+        'guid asc'
+      ],
+      [
+        'status',
+        'desc',
+        'connectionStatus desc'
+      ]
+    ] as const)('should request %s %s from the server', (active, direction, orderBy) => {
+      component.sortChanged({ active, direction })
+      expect(component.pageEvent.orderBy).toBe(orderBy)
+      expect(getDevicesSpy).toHaveBeenCalledWith(expect.objectContaining({ orderBy }))
+    })
+
+    it('should return to the server default order when the sort is cleared', () => {
+      component.sortChanged({ active: 'hostname', direction: 'asc' })
+      component.sortChanged({ active: 'hostname', direction: '' })
+      expect(component.pageEvent.orderBy).toBeUndefined()
+      expect(getDevicesSpy).toHaveBeenLastCalledWith(expect.objectContaining({ orderBy: undefined }))
+    })
+
+    it('should ignore a column the server cannot sort', () => {
+      component.sortChanged({ active: 'tags', direction: 'asc' })
+      expect(component.pageEvent.orderBy).toBeUndefined()
+    })
+
+    it('should go back to the first page when the order changes', () => {
+      component.pageEvent.startsFrom = 50
+      component.sortChanged({ active: 'hostname', direction: 'asc' })
+      expect(component.pageEvent.startsFrom).toBe(0)
+      expect(getDevicesSpy).toHaveBeenCalledWith(expect.objectContaining({ startsFrom: 0 }))
+    })
+
+    it('should keep the order when switching tabs', () => {
+      component.sortChanged({ active: 'hostname', direction: 'desc' })
+      component.onTabChange(1)
+      expect(getDevicesSpy).toHaveBeenLastCalledWith(expect.objectContaining({ orderBy: 'hostname desc' }))
+    })
+
+    it('should not reorder the loaded page in the browser', () => {
+      fixture.detectChanges()
+      expect(component.devices.sort).toBeFalsy()
+    })
+
+    const header = (column: string): HTMLElement | null =>
+      fixture.nativeElement.querySelector(`mat-header-cell.mat-column-${column}`)
+    const sortable = (column: string): boolean => header(column)?.classList.contains('mat-sort-header') ?? false
+
+    it('should render sort headers on host name, GUID and status but not tags (cloud mode)', () => {
+      component.isCloudMode = true
+      fixture.detectChanges()
+      expect(sortable('hostname')).toBe(true)
+      expect(sortable('guid')).toBe(true)
+      expect(sortable('status')).toBe(true)
+      expect(header('tags')).not.toBeNull()
+      expect(sortable('tags')).toBe(false)
+    })
+
+    it('should render a sort header on host name (console mode)', () => {
+      component.isCloudMode = false
+      fixture.detectChanges()
+      expect(sortable('hostname')).toBe(true)
+      expect(header('tags')).not.toBeNull()
+      expect(sortable('tags')).toBe(false)
+    })
+
+    it('should keep only the latest list response when sorts overlap', () => {
+      const first = new Subject<{ data: Device[]; totalCount: number }>()
+      const second = new Subject<{ data: Device[]; totalCount: number }>()
+      getDevicesSpy.mockReturnValueOnce(first).mockReturnValueOnce(second)
+
+      component.sortChanged({ active: 'hostname', direction: 'asc' })
+      component.sortChanged({ active: 'hostname', direction: 'desc' })
+      expect(component.isLoading()).toBe(true)
+      second.next({ data: [device02, device01], totalCount: 2 })
+      second.complete()
+      first.next({ data: [device01, device02], totalCount: 2 })
+      first.complete()
+
+      expect(first.observed).toBe(false)
+      expect(component.devices.data.map((d) => d.guid)).toEqual([device02.guid, device01.guid])
+      expect(component.isLoading()).toBe(false)
+    })
+
+    it('should stop a pending list request when destroyed', () => {
+      const pending = new Subject<{ data: Device[]; totalCount: number }>()
+      getDevicesSpy.mockReturnValueOnce(pending)
+      component.getDevices()
+      component.ngOnDestroy()
+      expect(pending.observed).toBe(false)
+    })
+
+    it('should restore the sort arrow when the table is rebuilt', () => {
+      component.isCloudMode = true
+      fixture.detectChanges()
+      component.sortChanged({ active: 'hostname', direction: 'desc' })
+
+      fixture.detectChanges()
+      expect(fixture.debugElement.query(By.directive(MatSort))).not.toBeNull()
+
+      // An empty result replaces the table with the empty state; data brings it back.
+      getDevicesSpy.mockReturnValueOnce(of({ data: [], totalCount: 0 }))
+      component.getDevices()
+      fixture.detectChanges()
+      expect(fixture.debugElement.query(By.directive(MatSort))).toBeNull()
+      component.getDevices()
+      fixture.detectChanges()
+
+      const sort = fixture.debugElement.query(By.directive(MatSort)).injector.get(MatSort)
+      expect(sort.active).toBe('hostname')
+      expect(sort.direction).toBe('desc')
+      expect(header('hostname')?.getAttribute('aria-sort')).toBe('descending')
+    })
+
+    it('should request the server order when a header is clicked', () => {
+      component.isCloudMode = true
+      fixture.detectChanges()
+      getDevicesSpy.mockClear()
+      header('hostname')!.click()
+      expect(getDevicesSpy).toHaveBeenCalledWith(expect.objectContaining({ orderBy: 'hostname asc', startsFrom: 0 }))
     })
   })
 

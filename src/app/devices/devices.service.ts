@@ -448,6 +448,9 @@ export class DevicesService {
     } else if (pageEvent?.status === 'discovered') {
       query += '&discovered=true'
     }
+    if (pageEvent?.orderBy) {
+      query += `&$orderby=${encodeURIComponent(pageEvent.orderBy)}`
+    }
     return this.http.get<DataWithCount<Device>>(query).pipe(
       catchError((err) => {
         throw err

@@ -93,7 +93,14 @@
       (action)="addDevice()" />
   }
 } @else {
-  <mat-table [dataSource]="devices" [trackBy]="trackDevice" matSort [style.--action-count]="actionCount">
+  <mat-table
+    [dataSource]="devices"
+    [trackBy]="trackDevice"
+    matSort
+    [matSortActive]="activeSort().active"
+    [matSortDirection]="activeSort().direction"
+    (matSortChange)="sortChanged($event)"
+    [style.--action-count]="actionCount">
     <!-- select Column -->
     <ng-container matColumnDef="select">
       <mat-header-cell *matHeaderCellDef>
@@ -125,14 +132,17 @@
     </ng-container>
     <!-- guid Column -->
     <ng-container matColumnDef="guid">
-      <mat-header-cell *matHeaderCellDef> {{ 'devices.table.guid.value' | translate }}</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef mat-sort-header> {{ 'devices.table.guid.value' | translate }}</mat-header-cell>
       <mat-cell data-cy="guid" *matCellDef="let element">
         {{ element.guid }}
       </mat-cell>
     </ng-container>
     <!-- status Column -->
     <ng-container matColumnDef="status">
-      <mat-header-cell *matHeaderCellDef> {{ 'devices.table.status.value' | translate }}</mat-header-cell>
+      <!-- sorts on connection status; the column is shown in cloud mode only -->
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        {{ 'devices.table.status.value' | translate }}
+      </mat-header-cell>
       <mat-cell *matCellDef="let element">
         @if (isCloudMode) {
           {{ translateConnectionStatus(element.connectionStatus) }}
@@ -166,7 +176,8 @@
     </ng-container>
     <!-- tags Column -->
     <ng-container matColumnDef="tags">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>
+      <!-- not sortable: a device has several tags -->
+      <mat-header-cell *matHeaderCellDef>
         <!-- include this always hidden icon to match spacing in the cell -->
         <mat-icon class="alwaysHidden">edit</mat-icon>
         {{ 'common.tags.value' | translate }}

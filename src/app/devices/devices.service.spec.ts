@@ -542,6 +542,26 @@ describe('DevicesService', () => {
       req.flush(mockDevices)
     })
 
+    it('should append an encoded $orderby after the filters', () => {
+      service
+        .getDevices({ pageSize: 10, startsFrom: 0, count: 'true', status: 'activated', orderBy: 'hostname desc' })
+        .subscribe()
+
+      const req = httpMock.expectOne(
+        `${mockEnvironment.mpsServer}/api/v1/devices?$top=10&$skip=0&$count=true&activated=true&$orderby=hostname%20desc`
+      )
+      req.flush({ data: [], totalCount: 0 })
+    })
+
+    it('should append $orderby to a tag query', () => {
+      service.getDevices({ pageSize: 10, startsFrom: 0, count: 'true', tags: ['a'], orderBy: 'guid asc' }).subscribe()
+
+      const req = httpMock.expectOne(
+        `${mockEnvironment.mpsServer}/api/v1/devices?tags=a&$top=10&$skip=0&$count=true&$orderby=guid%20asc`
+      )
+      req.flush({ data: [], totalCount: 0 })
+    })
+
     it('should append the discovered filter when status is discovered', () => {
       const mockDevices: DataWithCount<Device> = {
         data: [{ hostname: 'device1', guid: 'guid1', connectionStatus: true }] as any,

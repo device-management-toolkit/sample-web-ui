@@ -59,7 +59,7 @@ import { MatTooltip } from '@angular/material/tooltip'
 import { MatIcon } from '@angular/material/icon'
 import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatToolbar } from '@angular/material/toolbar'
-import { MatSort } from '@angular/material/sort'
+import { MatSort, MatSortHeader, Sort } from '@angular/material/sort'
 import { MatInput } from '@angular/material/input'
 import { MatTabGroup, MatTab, MatTabLabel } from '@angular/material/tabs'
 import { MatDivider } from '@angular/material/divider'
@@ -80,6 +80,7 @@ import { adoptEligibility } from './adopt-eligibility'
     MatPrefix,
     MatIcon,
     MatSort,
+    MatSortHeader,
     MatIconButton,
     MatTooltip,
     MatProgressBar,
@@ -156,6 +157,8 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   private paneTrigger: HTMLElement | null = null
   private paneOverlay?: OverlayRef
   private paneRefresh?: Subscription
+  // The list request in flight; a newer one cancels it so an older response cannot overwrite newer rows.
+  private devicesRequest?: Subscription
   @ViewChild('paneTemplate') paneTemplate!: TemplateRef<unknown>
 
   get allCount(): number {
@@ -196,11 +199,25 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.paneRefresh?.unsubscribe()
     this.paneDevice.set(null)
     // Different tabs return different result sets, so reset paging to the first page.
+    this.resetToFirstPage()
+    this.getDevices()
+  }
+
+  // The server sorts the whole list, so a new order starts again from the first page.
+  sortChanged(sort: Sort): void {
+    // Kept so a rebuilt table (after the empty state) shows the same sort arrow.
+    this.activeSort.set(sort)
+    const field = DevicesComponent.sortFields[sort.active]
+    this.pageEvent.orderBy = field && sort.direction ? `${field} ${sort.direction}` : undefined
+    this.resetToFirstPage()
+    this.getDevices()
+  }
+
+  private resetToFirstPage(): void {
     this.pageEvent.startsFrom = 0
     if (this.paginator) {
       this.paginator.pageIndex = 0
     }
-    this.getDevices()
   }
 
   private currentTabStatus(): DeviceFilterStatus | undefined {
@@ -263,8 +280,16 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     count: 'true'
   }
 
+  // Sortable column ids mapped to the $orderby field the server sorts on.
+  private static readonly sortFields: Record<string, string> = {
+    hostname: 'hostname',
+    guid: 'guid',
+    status: 'connectionStatus'
+  }
+
+  public activeSort = signal<Sort>({ active: '', direction: '' })
+
   @ViewChild(MatPaginator) paginator!: MatPaginator
-  @ViewChild(MatSort) sort!: MatSort
 
   constructor() {
     this.selectedDevices = new SelectionModel<Device>(true, [])
@@ -278,7 +303,6 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.devices.paginator = this.paginator
-    this.devices.sort = this.sort
     // The overlay stays attached; the template's @if decides whether the pane is showing,
     // which lets its leave animation run before it is removed.
     this.paneOverlay = this.overlay.create({
@@ -289,6 +313,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.devicesRequest?.unsubscribe()
     this.paneRefresh?.unsubscribe()
     this.paneOverlay?.dispose()
   }
@@ -338,6 +363,8 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getDevices(): void {
+    // Cancel first: its finalize clears isLoading, which the new request sets again below.
+    this.devicesRequest?.unsubscribe()
     this.isLoading.set(true)
     let responseTotalCount: number | undefined
 
@@ -349,7 +376,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     // Store previous selection before making the request
     const prevSelected = this.selectedDevices.selected.map((d) => d.guid)
 
-    this.devicesService
+    this.devicesRequest = this.devicesService
       .getDevices({ ...this.pageEvent, tags: this.filteredTags(), status: this.currentTabStatus() })
       .pipe(
         switchMap((res) => {
