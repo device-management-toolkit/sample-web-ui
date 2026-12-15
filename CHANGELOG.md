@@ -1,3 +1,10 @@
+# [4.11.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.10.0...v4.11.0) (2026-12-15)
+
+
+### Features
+
+* **devices:** search what devices reported and highlight matches ([#3759](https://github.com/device-management-toolkit/sample-web-ui/issues/3759)) ([757ae17](https://github.com/device-management-toolkit/sample-web-ui/commit/757ae1763ebdb92cb6496c46f4acb15408340c8a))
+
 # [4.10.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.9.0...v4.10.0) (2026-12-14)
 
 
