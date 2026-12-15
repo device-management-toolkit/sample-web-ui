@@ -991,11 +991,11 @@
   },
   "devices.filter.searchHint": {
     "description": "רמז טקסט תחת מכשירים קלט חיפוש",
-    "value": "הזן טקסט כדי לסנן את הדף הנוכחי"
+    "value": "הזן טקסט לחיפוש מכשירים"
   },
   "devices.filter.searchPlaceholder": {
     "description": "טקסט מציין מיקום לתיבת חיפוש למכשירים",
-    "value": "מכשירי פילטר ...."
+    "value": "חיפוש מכשירים..."
   },
   "devices.filter.tags": {
     "description": "תווית לסינון התקנים על ידי תגיות",

@@ -903,11 +903,11 @@
   },
   "devices.filter.searchHint": {
     "description": "Tips under sökfältet för enheter",
-    "value": "Ange text för att filtrera aktuell sida"
+    "value": "Ange text för att söka efter enheter"
   },
   "devices.filter.searchPlaceholder": {
     "description": "Platshållartext för enhetssökrutan",
-    "value": "Filtrera enheter...."
+    "value": "Sök efter enheter..."
   },
   "devices.filter.tags": {
     "description": "Etikett för filtrering av enheter efter taggar",

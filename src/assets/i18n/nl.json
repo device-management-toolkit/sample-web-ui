@@ -999,11 +999,11 @@
   },
   "devices.filter.searchHint": {
     "description": "Hinttekst onder zoekinvoer voor apparaten",
-    "value": "Voer tekst in om de huidige pagina te filteren"
+    "value": "Voer tekst in om apparaten te zoeken"
   },
   "devices.filter.searchPlaceholder": {
     "description": "Plaatshoudertekst voor zoekvak voor apparaten",
-    "value": "Filterapparaten...."
+    "value": "Apparaten zoeken..."
   },
   "devices.filter.tags": {
     "description": "Label voor het filteren van apparaten op tags",

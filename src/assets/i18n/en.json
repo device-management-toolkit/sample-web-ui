@@ -1481,11 +1481,11 @@
   },
   "devices.filter.searchHint": {
     "description": "Hint text under devices search input",
-    "value": "Enter text to filter current page"
+    "value": "Enter text to search devices"
   },
   "devices.filter.searchPlaceholder": {
     "description": "Placeholder text for devices search box",
-    "value": "Filter Devices...."
+    "value": "Search devices..."
   },
   "devices.filter.tags": {
     "description": "Label for filtering devices by tags",

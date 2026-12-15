@@ -995,11 +995,11 @@
   },
   "devices.filter.searchHint": {
     "description": "Vihje teksti laitteiden hakukentän alla",
-    "value": "Kirjoita teksti suodattaaksesi nykyisen sivun"
+    "value": "Kirjoita tekstiä etsiäksesi laitteita"
   },
   "devices.filter.searchPlaceholder": {
     "description": "Paikkamerkki teksti laitteiden hakukenttään",
-    "value": "Suodata laitteet..."
+    "value": "Etsi laitteita..."
   },
   "devices.filter.tags": {
     "description": "Tunniste laitteiden suodattamiseen tunnisteiden avulla",

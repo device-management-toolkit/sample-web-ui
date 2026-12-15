@@ -991,11 +991,11 @@
   },
   "devices.filter.searchHint": {
     "description": "Testo suggerimento sotto il campo di ricerca dei dispositivi",
-    "value": "Inserire il testo per filtrare la pagina corrente"
+    "value": "Inserire il testo per cercare dispositivi"
   },
   "devices.filter.searchPlaceholder": {
     "description": "Testo segnaposto per la casella di ricerca dei dispositivi",
-    "value": "Dispositivi di filtraggio..."
+    "value": "Cerca dispositivi..."
   },
   "devices.filter.tags": {
     "description": "Etichetta per filtrare i dispositivi in base ai tag",

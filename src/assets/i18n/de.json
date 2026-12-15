@@ -995,11 +995,11 @@
   },
   "devices.filter.searchHint": {
     "description": "Hinweistext unter der Gerätesucheingabe",
-    "value": "Geben Sie Text ein, um die aktuelle Seite zu filtern."
+    "value": "Text eingeben, um Geräte zu suchen"
   },
   "devices.filter.searchPlaceholder": {
     "description": "Platzhaltertext für das Suchfeld für Geräte",
-    "value": "Filtergeräte...."
+    "value": "Geräte suchen..."
   },
   "devices.filter.tags": {
     "description": "Bezeichnung zum Filtern von Geräten nach Tags",

@@ -999,11 +999,11 @@
   },
   "devices.filter.searchHint": {
     "description": "Texte d'aide sous le champ de recherche des appareils",
-    "value": "Saisissez du texte pour filtrer la page actuelle"
+    "value": "Saisissez du texte pour rechercher des appareils"
   },
   "devices.filter.searchPlaceholder": {
     "description": "Texte de remplacement pour le champ de recherche des appareils",
-    "value": "Filtrer les appareils..."
+    "value": "Rechercher des appareils..."
   },
   "devices.filter.tags": {
     "description": "Étiquette pour filtrer les appareils par balises",

@@ -999,11 +999,11 @@
   },
   "devices.filter.searchHint": {
     "description": "نص تلميح أسفل إدخال البحث عن الأجهزة",
-    "value": "أدخل النص لتصفية الصفحة الحالية"
+    "value": "أدخل نصًا للبحث عن الأجهزة"
   },
   "devices.filter.searchPlaceholder": {
     "description": "نص مؤقت لمربع البحث عن الأجهزة",
-    "value": "أجهزة التصفية...."
+    "value": "البحث عن الأجهزة..."
   },
   "devices.filter.tags": {
     "description": "تسمية لتصفية الأجهزة حسب العلامات",

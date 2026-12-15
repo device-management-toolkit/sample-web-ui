@@ -165,7 +165,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     const tooltips: Record<string, string> = {}
     for (const device of [...this.pageDevices(), ...this.laterMatches()]) {
       const matches = matchingFields(device, needle, shownFields)
-      if (matches.length) tooltips[device.guid] = searchMatchTooltip(matches)
+      if (matches.length) tooltips[device.guid] = searchMatchTooltip(matches, this.translate)
     }
     return tooltips
   })
@@ -947,8 +947,32 @@ const FILL_BATCH_SIZE = 100
 // Long lists (e.g. a common digit in every cert hash) are cut, so the tooltip stays readable.
 const MAX_TOOLTIP_MATCHES = 8
 
-function searchMatchTooltip(matches: SearchMatch[]): string {
-  const lines = matches.slice(0, MAX_TOOLTIP_MATCHES).map((m) => `${m.key}: ${m.value}`)
+function searchMatchTooltip(matches: SearchMatch[], translate: TranslateService): string {
+  const lines = matches.slice(0, MAX_TOOLTIP_MATCHES).map((match) => {
+    const field = match.key
+      .split('.')
+      .pop()!
+      .replace(/\[\d+\]/g, '')
+    const aliases: Record<string, string> = {
+      lmsVersion: 'lms',
+      lmsInstalled: 'lms',
+      osName: 'os',
+      osDistro: 'os',
+      fwSku: 'sku',
+      osIpAddress: 'ipAddress',
+      dnsSuffixOS: 'dnsSuffix',
+      wired: 'wiredAdapters',
+      wireless: 'wirelessAdapters',
+      csmeId: 'upidCsmeId',
+      oemId: 'upidOemId',
+      oemPlatformIdType: 'upidOemPlatformIdType'
+    }
+    const labelKey = `devices.discoveredPane.${aliases[field] ?? field}.value`
+    const translated = translate.instant(labelKey)
+    const fallback = field === 'guid' ? 'GUID' : field.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ')
+    const label = translated === labelKey ? fallback.charAt(0).toUpperCase() + fallback.slice(1) : translated
+    return `${label}: ${match.value}`
+  })
   if (matches.length > MAX_TOOLTIP_MATCHES) lines.push(`+${matches.length - MAX_TOOLTIP_MATCHES}`)
   return lines.join('; ')
 }

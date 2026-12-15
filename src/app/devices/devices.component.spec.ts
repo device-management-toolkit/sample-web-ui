@@ -25,6 +25,7 @@ import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideTranslateService, TranslateService } from '@ngx-translate/core'
 import { TRANSLATE_HTTP_LOADER_CONFIG } from '@ngx-translate/http-loader'
+import english from '../../assets/i18n/en.json'
 
 describe('DevicesComponent', () => {
   let device01: Device
@@ -295,6 +296,7 @@ describe('DevicesComponent', () => {
     const shown = (): string[] => component.devices.filteredData.map((d) => d.hostname)
 
     beforeEach(() => {
+      translate.setTranslation('en', english, true)
       device02.deviceInfo = {
         fwVersion: '18.1.18',
         fwBuild: '2724',
@@ -308,6 +310,12 @@ describe('DevicesComponent', () => {
         platformAdapters: { wireless: ['Intel Wi-Fi 6E AX211'] }
       }
       fixture.detectChanges()
+    })
+
+    it('describes the input as search rather than a current-page filter', () => {
+      const field: HTMLElement = fixture.nativeElement.querySelector('[data-cy="filterSearch"]')
+      expect(field.querySelector('input')!.placeholder).toBe('Search devices...')
+      expect(field.querySelector('mat-hint')!.textContent).toContain('Enter text to search devices')
     })
 
     it('matches what the device reported in deviceInfo, including nested values', () => {
@@ -330,12 +338,28 @@ describe('DevicesComponent', () => {
       search('windows')
       component.searchTerm.set('windows')
       fixture.detectChanges()
-      expect(component.searchMatchTooltips()).toEqual({ [device02.guid]: 'deviceInfo.osDistro: Windows 11 Enterprise' })
+      const tooltip = `${translate.instant('devices.discoveredPane.os.value')}: Windows 11 Enterprise`
+      expect(component.searchMatchTooltips()).toEqual({ [device02.guid]: tooltip })
       const icons = fixture.nativeElement.querySelectorAll('[data-cy="searchMatchIcon"]')
       expect(icons.length).toBe(1)
       expect(icons[0].getAttribute('aria-hidden')).toBe('false')
       expect(icons[0].getAttribute('tabindex')).toBe('0')
-      expect(icons[0].getAttribute('aria-label')).toContain('deviceInfo.osDistro: Windows 11 Enterprise')
+      expect(icons[0].getAttribute('aria-label')).toContain(tooltip)
+    })
+
+    it('uses the details pane labels for LMS and nested DHCP matches', () => {
+      device02.deviceInfo!.lmsVersion = 'LMS-test-version'
+      device02.deviceInfo!.meNetwork!.wired!.dhcpEnabled = true
+      component.getDevices()
+      component.searchTerm.set('lms-test')
+      expect(component.searchMatchTooltips()[device02.guid]).toBe(
+        `${translate.instant('devices.discoveredPane.lms.value')}: LMS-test-version`
+      )
+      component.searchTerm.set('true')
+      expect(component.searchMatchTooltips()[device02.guid]).toContain(
+        `${translate.instant('devices.discoveredPane.dhcpEnabled.value')}: true`
+      )
+      expect(component.searchMatchTooltips()[device02.guid]).not.toContain('deviceInfo.')
     })
 
     it('shows no match tooltip for matches already visible in the row', () => {
@@ -351,7 +375,7 @@ describe('DevicesComponent', () => {
       component.searchTerm.set('ff')
       const lines = component.searchMatchTooltips()[device02.guid].split('; ')
       expect(lines.length).toBe(9)
-      expect(lines[0]).toBe('deviceInfo.certHashes[0]: ff0')
+      expect(lines[0]).toBe(`${translate.instant('devices.discoveredPane.certHashes.value')}: ff0`)
       expect(lines[8]).toBe('+2')
     })
 
@@ -394,7 +418,7 @@ describe('DevicesComponent', () => {
     it('lists a GUID match in the tooltip when the GUID column is hidden', () => {
       component.isCloudMode = false
       component.searchTerm.set('ewdse')
-      expect(component.searchMatchTooltips()).toEqual({ [device02.guid]: `guid: ${device02.guid}` })
+      expect(component.searchMatchTooltips()).toEqual({ [device02.guid]: `GUID: ${device02.guid}` })
       component.isCloudMode = true
       component.searchTerm.set('ewdsd')
       expect(component.searchMatchTooltips()).toEqual({})
