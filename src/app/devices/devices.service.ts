@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  **********************************************************************/
 
-import { HttpClient } from '@angular/common/http'
+import { HttpClient, HttpContext } from '@angular/common/http'
 import { EventEmitter, Injectable, inject } from '@angular/core'
-import { Observable, Subject, BehaviorSubject, of } from 'rxjs'
+import { Observable, Subject, BehaviorSubject, defer, of } from 'rxjs'
 import { catchError, finalize, map, shareReplay, tap } from 'rxjs/operators'
 import { environment } from '../../environments/environment'
 import {
@@ -45,6 +45,7 @@ import {
 } from '../../models/models'
 import { caseInsensitiveCompare } from '../../utils'
 import { TranslateService } from '@ngx-translate/core'
+import { BACKGROUND_REQUEST } from '../error-handling.interceptor'
 
 @Injectable({
   providedIn: 'root'
@@ -57,6 +58,8 @@ export class DevicesService {
   // general components whose ngOnInit fires together) hit the same response.
   private readonly featuresInflight = new Map<string, Observable<AMTFeaturesResponse>>()
   private readonly powerStateInflight = new Map<string, Observable<PowerState>>()
+  // Power-state reads in flight per device, from any caller, so a poll can skip instead of doubling up.
+  private readonly pendingPowerStateReads = new Map<string, number>()
 
   private getOrCreateFeaturesStream(deviceId: string): BehaviorSubject<AMTFeaturesResponse | null> {
     if (!this.amtFeaturesStreams.has(deviceId)) {
@@ -531,13 +534,26 @@ export class DevicesService {
     stream.next({ ...current, ...patch })
   }
 
-  getPowerState(deviceId: string): Observable<PowerState> {
-    return this.http.get<PowerState>(`${environment.mpsServer}/api/v1/amt/power/state/${deviceId}`).pipe(
+  getPowerState(deviceId: string, options: { background?: boolean } = {}): Observable<PowerState> {
+    const context = new HttpContext().set(BACKGROUND_REQUEST, options.background ?? false)
+    return defer(() => {
+      this.pendingPowerStateReads.set(deviceId, (this.pendingPowerStateReads.get(deviceId) ?? 0) + 1)
+      return this.http.get<PowerState>(`${environment.mpsServer}/api/v1/amt/power/state/${deviceId}`, { context })
+    }).pipe(
+      finalize(() => {
+        const pending = (this.pendingPowerStateReads.get(deviceId) ?? 1) - 1
+        if (pending > 0) this.pendingPowerStateReads.set(deviceId, pending)
+        else this.pendingPowerStateReads.delete(deviceId)
+      }),
       tap((state) => this.getOrCreatePowerStateStream(deviceId).next(state)),
       catchError((err) => {
         throw err
       })
     )
+  }
+
+  isPowerStateReadPending(deviceId: string): boolean {
+    return this.pendingPowerStateReads.has(deviceId)
   }
 
   // Returns the cached power state if the toolbar (or another consumer) has

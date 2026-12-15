@@ -1,4 +1,4 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http'
+import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http'
 import { catchError, of, throwError } from 'rxjs'
 import { DialogContentComponent } from './shared/dialog-content/dialog-content.component'
 import { MatSnackBar } from '@angular/material/snack-bar'
@@ -6,6 +6,9 @@ import { MatDialog } from '@angular/material/dialog'
 import { AuthService, HANDLE_AUTH_FORM_ERRORS } from './auth.service'
 import { inject } from '@angular/core'
 import { TranslateService } from '@ngx-translate/core'
+
+// A request the user did not start (e.g. a poll): its caller handles a 504, so no snackbar.
+export const BACKGROUND_REQUEST = new HttpContextToken<boolean>(() => false)
 
 export const errorHandlingInterceptor: HttpInterceptorFn = (request, next) => {
   const authService = inject(AuthService)
@@ -44,7 +47,7 @@ export const errorHandlingInterceptor: HttpInterceptorFn = (request, next) => {
           dialog.open(DialogContentComponent, {
             data: { name: translate.instant('error.itemModified.value') }
           })
-        } else if (error.status === 504) {
+        } else if (error.status === 504 && !request.context.get(BACKGROUND_REQUEST)) {
           snackbar.open(
             translate.instant('error.deviceNotResponding.value'),
             translate.instant('common.dismiss.value'),

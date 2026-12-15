@@ -9,9 +9,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { DevicesService } from '../devices.service'
 import { DeviceToolbarComponent } from './device-toolbar.component'
 import { ActivatedRoute, RouterModule } from '@angular/router'
-import { Subject, of, throwError } from 'rxjs'
+import { BehaviorSubject, Subject, of, tap, throwError } from 'rxjs'
 import { MatDialog } from '@angular/material/dialog'
-import { BootDetails, Device } from '../../../models/models'
+import { BootDetails, Device, PowerState } from '../../../models/models'
 import { EventEmitter } from '@angular/core'
 import { environment } from '../../../environments/environment'
 import { MatSnackBar } from '@angular/material/snack-bar'
@@ -42,9 +42,13 @@ describe('DeviceToolbarComponent', () => {
       'getAMTFeatures',
       'getAMTFeaturesCached',
       'getAMTVersion',
-      'featuresChanges'
+      'featuresChanges',
+      'powerStateChanges',
+      'isPowerStateReadPending'
     ])
+    devicesService.isPowerStateReadPending.mockReturnValue(false)
     devicesService.featuresChanges.mockReturnValue(of(null))
+    devicesService.powerStateChanges.mockReturnValue(of(null))
     devicesService.deviceState = new EventEmitter<number>()
 
     devicesService.TargetOSMap = { 0: 'Unknown' } as any
@@ -413,6 +417,117 @@ describe('DeviceToolbarComponent', () => {
         action: 107,
         isCCM: true
       }
+    })
+  })
+  describe('power state poll', () => {
+    const POLL_MS = 30_000
+    let states: BehaviorSubject<PowerState | null>
+    let reported: PowerState
+
+    // Mirrors DevicesService: every successful read is broadcast on powerStateChanges.
+    const read = () => of(reported).pipe(tap((state) => states.next(state)))
+
+    beforeEach(() => {
+      fixture.destroy()
+      vi.useFakeTimers()
+      states = new BehaviorSubject<PowerState | null>(null)
+      reported = { powerstate: 2 }
+      devicesService.powerStateChanges.mockReturnValue(states)
+      devicesService.getPowerState.mockImplementation(read)
+      devicesService.getPowerStateCached.mockImplementation(read)
+      fixture = TestBed.createComponent(DeviceToolbarComponent)
+      component = fixture.componentInstance
+      fixture.componentRef.setInput('deviceId', 'guid')
+      fixture.detectChanges()
+      devicesService.getPowerState.mockClear()
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('reads the power state every 30 s', () => {
+      vi.advanceTimersByTime(POLL_MS - 1)
+      expect(devicesService.getPowerState).not.toHaveBeenCalled()
+
+      vi.advanceTimersByTime(1)
+      expect(devicesService.getPowerState).toHaveBeenCalledTimes(1)
+      // Background: a device that does not answer must not raise a snackbar every 30 s.
+      expect(devicesService.getPowerState).toHaveBeenCalledWith('guid', { background: true })
+
+      vi.advanceTimersByTime(POLL_MS)
+      expect(devicesService.getPowerState).toHaveBeenCalledTimes(2)
+    })
+
+    it('shows the state from a poll', () => {
+      reported = { powerstate: 8 }
+      vi.advanceTimersByTime(POLL_MS)
+
+      expect(component.powerState()).toBe('deviceToolbar.power.off.value')
+    })
+
+    it('does not poll while another reader (the KVM session) keeps the state fresh', () => {
+      for (let i = 0; i < 10; i++) {
+        vi.advanceTimersByTime(15_000)
+        states.next({ powerstate: 2 })
+      }
+
+      expect(devicesService.getPowerState).not.toHaveBeenCalled()
+    })
+
+    it('shows the state read by another component', () => {
+      states.next({ powerstate: 4 })
+
+      expect(component.powerState()).toBe('deviceToolbar.power.sleep.value')
+    })
+
+    it('keeps the last state and keeps polling when a read fails', () => {
+      devicesService.getPowerState.mockReturnValue(throwError(() => new Error('timeout')))
+
+      vi.advanceTimersByTime(POLL_MS * 2)
+
+      expect(devicesService.getPowerState).toHaveBeenCalledTimes(2)
+      expect(component.powerState()).toBe('deviceToolbar.power.on.value')
+    })
+
+    it('skips a poll while another read of the device is still pending', () => {
+      devicesService.isPowerStateReadPending.mockReturnValue(true)
+      vi.advanceTimersByTime(POLL_MS)
+      expect(devicesService.isPowerStateReadPending).toHaveBeenCalledWith('guid')
+      expect(devicesService.getPowerState).not.toHaveBeenCalled()
+
+      devicesService.isPowerStateReadPending.mockReturnValue(false)
+      vi.advanceTimersByTime(POLL_MS)
+      expect(devicesService.getPowerState).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not poll while the tab is hidden', () => {
+      const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+      try {
+        vi.advanceTimersByTime(POLL_MS * 3)
+        expect(devicesService.getPowerState).not.toHaveBeenCalled()
+      } finally {
+        visibility.mockRestore()
+      }
+    })
+
+    it('polls the new device when the device id changes', () => {
+      fixture.componentRef.setInput('deviceId', 'other')
+      fixture.detectChanges()
+
+      vi.advanceTimersByTime(POLL_MS)
+
+      expect(devicesService.powerStateChanges).toHaveBeenLastCalledWith('other')
+      expect(devicesService.getPowerState).toHaveBeenCalledTimes(1)
+      expect(devicesService.getPowerState).toHaveBeenCalledWith('other', { background: true })
+    })
+
+    it('stops polling when destroyed', () => {
+      fixture.destroy()
+
+      vi.advanceTimersByTime(POLL_MS * 3)
+
+      expect(devicesService.getPowerState).not.toHaveBeenCalled()
     })
   })
 })

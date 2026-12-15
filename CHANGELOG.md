@@ -1,3 +1,10 @@
+# [4.10.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.9.0...v4.10.0) (2026-12-14)
+
+
+### Features
+
+* **devices:** poll power state every 30 s in the device toolbar ([bbc0aab](https://github.com/device-management-toolkit/sample-web-ui/commit/bbc0aab1099039c80c5c3e83fd99da44f35f7438)), closes [#3333](https://github.com/device-management-toolkit/sample-web-ui/issues/3333)
+
 # [4.9.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.8.1...v4.9.0) (2026-12-14)
 
 
