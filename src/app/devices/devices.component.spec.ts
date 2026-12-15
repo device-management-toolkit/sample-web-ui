@@ -8,8 +8,12 @@ import { createSpyObj } from '../../test-helpers'
 import { ApplicationRef } from '@angular/core'
 import { Dir, Directionality } from '@angular/cdk/bidi'
 import { OverlayContainer, OverlayRef } from '@angular/cdk/overlay'
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { MatButtonHarness } from '@angular/material/button/testing'
 import { MatDialog } from '@angular/material/dialog'
+import { MatInputHarness } from '@angular/material/input/testing'
+import { MatPaginatorHarness } from '@angular/material/paginator/testing'
 import { RouterTestingModule } from '@angular/router/testing'
 import { EMPTY, of, Subject, throwError } from 'rxjs'
 
@@ -170,13 +174,49 @@ describe('DevicesComponent', () => {
     component.addDevice()
     expect(dialogSpy).toHaveBeenCalled()
   })
-  it.skip('should change the page', () => {
-    component.pageChanged({ pageSize: 25, pageIndex: 2, length: 50 })
-    expect(getDevicesSpy.mock.calls.length > 0, 'getDevices called').toBe(true)
-    expect(component.paginator.length).toBe(1)
-    expect(component.paginator.pageSize).toBe(25)
+  it('should show the server page selected in the paginator and reset to page one after filtering', async () => {
+    component.isCloudMode = false
+    const inventory = Array.from({ length: 60 }, (_, index) => ({
+      ...device01,
+      guid: `guid-${index}`,
+      hostname: `host-${index}`,
+      deviceInfo: { osName: index % 2 === 0 ? 'Ubuntu' : 'Windows' }
+    }))
+    const filtered = inventory.filter((device) => device.deviceInfo.osName === 'Ubuntu')
+    getDevicesSpy.mockImplementation(({ startsFrom, pageSize, filter }) => {
+      const matches = filter ? filtered : inventory
+      return of({ data: matches.slice(startsFrom, startsFrom + pageSize), totalCount: matches.length })
+    })
+
+    fixture.autoDetectChanges()
+    await fixture.whenStable()
+    const loader = TestbedHarnessEnvironment.loader(fixture)
+    const paginator = await loader.getHarness(MatPaginatorHarness)
+    const displayedHostnames = () =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('mat-row .mat-column-hostname'), (cell) =>
+        cell.textContent.trim()
+      )
+
+    expect(displayedHostnames()).toEqual(inventory.slice(0, 25).map((device) => device.hostname))
+    await paginator.goToNextPage()
+
+    expect(getDevicesSpy).toHaveBeenLastCalledWith(expect.objectContaining({ startsFrom: 25, pageSize: 25 }))
+    expect(displayedHostnames()).toEqual(inventory.slice(25, 50).map((device) => device.hostname))
+    expect(await paginator.getRangeLabel()).toBe('26 – 50 of 60')
+    expect(component.paginator.pageIndex).toBe(1)
+
+    const panel = (fixture.nativeElement as HTMLElement).querySelector<HTMLDetailsElement>('details.inventory-panel')
+    panel?.querySelector('summary')?.click()
+    const os = await loader.getHarness(MatInputHarness.with({ selector: 'input[formControlName="os"]' }))
+    await os.setValue('Ubuntu')
+    await (await loader.getHarness(MatButtonHarness.with({ selector: 'button[type="submit"]' }))).click()
+
+    expect(getDevicesSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({ startsFrom: 0, pageSize: 25, filter: "contains(os,'Ubuntu')" })
+    )
+    expect(displayedHostnames()).toEqual(filtered.slice(0, 25).map((device) => device.hostname))
+    expect(await paginator.getRangeLabel()).toBe('1 – 25 of 30')
     expect(component.paginator.pageIndex).toBe(0)
-    expect(component.paginator.showFirstLastButtons).toBe(true)
   })
   it('should reset response', () => {
     vi.useFakeTimers()
@@ -419,6 +459,50 @@ describe('DevicesComponent', () => {
       expect(getDevicesSpy).toHaveBeenCalledWith(expect.objectContaining({ status: 'discovered' }))
     })
 
+    it('should apply the inventory query on the first page with the selected tab and tags', () => {
+      component.onTabChange(1)
+      component.pageEvent.startsFrom = 50
+      getTagsSpy.mockReturnValue(of(['lab']))
+      component.filteredTags.set(['lab'])
+      component.inventoryForm.setValue({
+        sku: 'vPro',
+        os: "O'Brien Linux",
+        version: '16.1',
+        mode: 'CCM',
+        lms: 'false',
+        sort: 'amtVersion',
+        direction: 'desc'
+      })
+      fixture.detectChanges()
+      const panel = fixture.nativeElement.querySelector('details.inventory-panel') as HTMLDetailsElement
+      expect(panel.open).toBe(false)
+
+      panel.open = true
+      panel.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))
+      fixture.detectChanges()
+
+      expect(panel.open).toBe(false)
+      expect(panel.querySelector('summary')?.textContent).toContain('(5)')
+
+      expect(getDevicesSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          startsFrom: 0,
+          tags: ['lab'],
+          status: 'discovered',
+          filter:
+            "skuType eq 'vPro' and contains(os,'O''Brien Linux') and startswith(amtVersion,'16.1') and currentMode eq 'CCM' and lmsInstalled eq false",
+          orderBy: 'amtVersion desc'
+        })
+      )
+      expect(component.totalCount()).toBe(1)
+      expect(component.currentTabCount).toBe(3)
+
+      component.clearInventoryQuery()
+      expect(getDevicesSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ filter: undefined, orderBy: undefined, tags: ['lab'], status: 'discovered' })
+      )
+    })
+
     it('should set currentTabCount from the active tab', () => {
       component.onTabChange(0)
       expect(component.currentTabCount).toBe(7)
@@ -615,8 +699,11 @@ describe('DevicesComponent', () => {
     })
 
     it('should show the power state fetched after a power action', async () => {
+      component.isCloudMode = true
       component.powerStates = { 2: 'On', 8: 'Off' }
       fixture.autoDetectChanges()
+      await fixture.whenStable()
+      component.powerStateByGuid.set({ [device01.guid]: 2 })
       await fixture.whenStable()
       expect(renderedText()).toContain('Power: On')
 
