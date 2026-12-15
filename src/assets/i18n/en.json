@@ -1067,7 +1067,7 @@
   },
   "downloadRpc.subtitle": {
     "description": "Download RPC page subtitle",
-    "value": "Build a ready-to-run rpc-go package to activate or deactivate Intel AMT on a device."
+    "value": "Build a ready-to-run rpc-go package to activate, deactivate, discover or health check Intel AMT on a device."
   },
   "downloadRpc.intro.contents": {
     "description": "Explains what the downloaded package contains",
@@ -1075,7 +1075,7 @@
   },
   "downloadRpc.intro.usage": {
     "description": "Explains how to use the downloaded package on the device",
-    "value": "Copy the zip to the device, extract it, and from that folder run \"rpc activate\" or \"rpc deactivate\" (rpc.exe on Windows) as Administrator or root. rpc-go reads config.yaml from the folder it runs in."
+    "value": "Copy the zip to the device, extract it, and from that folder run \"{{command}}\" (rpc.exe on Windows) as Administrator or root. rpc-go reads config.yaml from the folder it runs in."
   },
   "downloadRpc.serverUrl.label": {
     "description": "Console server URL input label",
@@ -1123,7 +1123,7 @@
   },
   "downloadRpc.command.hint": {
     "description": "RPC command selector hint",
-    "value": "Activate provisions Intel AMT on the device using the selected profile. Deactivate removes the AMT configuration."
+    "value": "Activate provisions Intel AMT on the device using the selected profile. Deactivate removes the AMT configuration. Discovery sends the device's AMT information to Console. Health Check reports locally whether the device is ready for activation."
   },
   "downloadRpc.command.activate": {
     "description": "Activate command option",
@@ -1132,6 +1132,14 @@
   "downloadRpc.command.deactivate": {
     "description": "Deactivate command option",
     "value": "Deactivate"
+  },
+  "downloadRpc.command.discovery": {
+    "description": "Discovery command option",
+    "value": "Discovery"
+  },
+  "downloadRpc.command.healthcheck": {
+    "description": "Health check command option",
+    "value": "Health Check"
   },
   "downloadRpc.version.label": {
     "description": "rpc-go version selector label",
@@ -1188,6 +1196,10 @@
   "downloadRpc.auth.noneNote": {
     "description": "Note shown when no credentials will be embedded in the package",
     "value": "The package will not contain credentials. You must provide them on the device by other means: pass --auth-username and --auth-password (or --auth-token) when running rpc, or set the AUTH_USERNAME and AUTH_PASSWORD (or AUTH_TOKEN) environment variables."
+  },
+  "downloadRpc.auth.healthCheckNote": {
+    "description": "Note shown instead of the authentication options for a health check package",
+    "value": "A health check runs locally on the device and reports its readiness. The package contains no credentials, and none are needed."
   },
   "downloadRpc.auth.token": {
     "description": "Generate token auth option",

@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  **********************************************************************/
 
-import { Component, OnInit, inject, signal, input, DestroyRef } from '@angular/core'
-import { catchError, finalize, switchMap } from 'rxjs/operators'
+import { Component, OnInit, inject, signal, input, DestroyRef, DOCUMENT } from '@angular/core'
+import { catchError, exhaustMap, filter, finalize, switchMap, tap } from 'rxjs/operators'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import { Router } from '@angular/router'
 import { Observable, of, forkJoin, EMPTY, timer } from 'rxjs'
@@ -27,10 +27,12 @@ import { DeviceCertDialogComponent } from '../device-cert-dialog/device-cert-dia
 import { UserConsentService } from '../user-consent.service'
 import { HTTPBootDialogComponent } from './http-boot-dialog/http-boot-dialog.component'
 import { PBABootDialogComponent } from './pba-boot-dialog/pba-boot-dialog.component'
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 
 const PROVISIONING_MODE_CCM = 4
+// Longest time the power button goes without a fresh reading.
+const POWER_POLL_MS = 30_000
 
 interface PowerOptions {
   label: string
@@ -64,6 +66,7 @@ export class DeviceToolbarComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef)
   public readonly router = inject(Router)
   private readonly translate = inject(TranslateService)
+  private readonly document = inject(DOCUMENT)
 
   public readonly isLoading = input(signal(false))
 
@@ -154,6 +157,33 @@ export class DeviceToolbarComponent implements OnInit {
         action: 106
       }
     ]
+  }
+
+  constructor() {
+    // Show every power-state reading of this device, and read it ourselves only after POWER_POLL_MS
+    // without one. A reading from anywhere (this toolbar, or the KVM session's own 15 s poll)
+    // restarts the wait, and a tick is skipped while another read of the device is still pending,
+    // so the two never double up.
+    toObservable(this.deviceId)
+      .pipe(
+        filter((id) => id !== ''),
+        switchMap((id) =>
+          this.devicesService.powerStateChanges(id).pipe(
+            tap((state) => {
+              if (state != null) this.setPowerStateLabel(state.powerstate)
+            }),
+            switchMap(() => timer(POWER_POLL_MS, POWER_POLL_MS)),
+            filter(
+              () => this.document.visibilityState === 'visible' && !this.devicesService.isPowerStateReadPending(id)
+            ),
+            // Background, so a device that does not answer raises no snackbar. A failed read keeps
+            // the last state; the next tick tries again.
+            exhaustMap(() => this.devicesService.getPowerState(id, { background: true }).pipe(catchError(() => EMPTY)))
+          )
+        ),
+        takeUntilDestroyed()
+      )
+      .subscribe()
   }
 
   ngOnInit(): void {
