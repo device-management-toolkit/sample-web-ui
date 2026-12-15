@@ -58,6 +58,7 @@ export class DevicesService {
   // general components whose ngOnInit fires together) hit the same response.
   private readonly featuresInflight = new Map<string, Observable<AMTFeaturesResponse>>()
   private readonly powerStateInflight = new Map<string, Observable<PowerState>>()
+  private readonly deviceInflight = new Map<string, Observable<Device>>()
   // Power-state reads in flight per device, from any caller, so a poll can skip instead of doubling up.
   private readonly pendingPowerStateReads = new Map<string, number>()
 
@@ -429,6 +430,21 @@ export class DevicesService {
         throw err
       })
     )
+  }
+
+  // Joins an in-flight getDevice for the same device (e.g. the toolbar and general components'
+  // simultaneous ngOnInit calls) instead of starting a second request. Nothing is cached after it.
+  getDeviceShared(guid: string): Observable<Device> {
+    const existing = this.deviceInflight.get(guid)
+    if (existing) {
+      return existing
+    }
+    const request = this.getDevice(guid).pipe(
+      finalize(() => this.deviceInflight.delete(guid)),
+      shareReplay({ bufferSize: 1, refCount: false })
+    )
+    this.deviceInflight.set(guid, request)
+    return request
   }
 
   getDevice(guid: string): Observable<Device> {

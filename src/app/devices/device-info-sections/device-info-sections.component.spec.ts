@@ -94,4 +94,21 @@ describe('DeviceInfoSectionsComponent', () => {
     expect(panel?.textContent).toContain('(2)')
     expect(panel?.querySelectorAll('[role="listitem"]').length).toBe(2)
   })
+
+  it('shows each section as a card, two to a row, with the subtitle on the first', () => {
+    fixture.componentRef.setInput('cards', true)
+    fixture.componentRef.setInput('subtitle', 'Last synced: today')
+    const el = render(
+      [
+        'A',
+        'B',
+        'C'
+      ].map((title) => ({ title, rows: [{ label: 'x', value: title }] }))
+    )
+    const rows = el.querySelectorAll('.flex-row:has(> mat-card)')
+    expect(Array.from(rows).map((row) => row.querySelectorAll(':scope > mat-card').length)).toEqual([2, 1])
+    const subtitles = el.querySelectorAll('mat-card-subtitle')
+    expect(subtitles.length).toBe(1)
+    expect(subtitles[0].textContent).toContain('Last synced: today')
+  })
 })
