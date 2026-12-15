@@ -497,11 +497,9 @@ export class ProfileDetailComponent implements OnInit {
       this.profileForm.controls.ipSyncEnabled.disable()
       this.profileForm.controls.ipSyncEnabled.setValue(true)
       this.profileForm.controls.ciraConfigName.enable()
-      this.wirelessAutocomplete.reset({ value: '', disabled: false })
     } else {
       this.profileForm.controls.ipSyncEnabled.enable()
       this.profileForm.controls.ciraConfigName.enable()
-      this.wirelessAutocomplete.reset({ value: '', disabled: true })
     }
   }
 
@@ -757,11 +755,7 @@ export class ProfileDetailComponent implements OnInit {
     result.tags = this.tags()
     delete (result as any).connectionMode
 
-    if (result.dhcpEnabled) {
-      result.wifiConfigs = this.selectedWifiConfigs()
-    } else {
-      result.wifiConfigs = []
-    }
+    result.wifiConfigs = this.selectedWifiConfigs()
 
     // Always include proxy configurations
     result.proxyConfigs = this.selectedProxyConfigs()

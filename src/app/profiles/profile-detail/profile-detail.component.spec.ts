@@ -383,10 +383,21 @@ describe('ProfileDetailComponent', () => {
     expect(routerSpy).not.toHaveBeenCalled()
   })
 
-  it('should enable the cira config and disable wifi config when static network is selected', () => {
+  it('should keep the cira config and wifi config enabled when static network is selected', () => {
     component.dhcpEnabledChange(false)
     expect(component.profileForm.controls.ciraConfigName.enabled).toBe(true)
-    // Add check for wifi config disabled or selected wifi config is 0
+    expect(component.wirelessAutocomplete.enabled).toBe(true)
+  })
+
+  it('should send the selected wifi configs for a static network', () => {
+    vi.spyOn(component.router, 'navigate').mockImplementation((() => undefined) as any)
+    const wifiConfigs = [{ priority: 1, profileName: 'home' }]
+    component.isEdit.set(false)
+    component.profileForm.patchValue({ dhcpEnabled: false })
+    component.selectedWifiConfigs.set(wifiConfigs)
+    component.onSubmit()
+
+    expect(profileCreateSpy.mock.lastCall![0].wifiConfigs).toEqual(wifiConfigs)
   })
 
   it('should enable the localWifiSync checkbox', () => {

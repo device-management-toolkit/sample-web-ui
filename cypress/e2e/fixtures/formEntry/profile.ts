@@ -37,9 +37,6 @@ ActivationModes.forEach((activationMode) => {
           profile.tlsMode = 2 //SERVER_NON_TLS
         }
         if ((wifi[0] as any).profileName) {
-          if (!dhcpEnabled) {
-            return
-          }
           ;(profile.profileName as string) += '-WiFi'
           profile.wifiConfigs = wifi
         }
