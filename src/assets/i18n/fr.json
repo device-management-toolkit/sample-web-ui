@@ -131,6 +131,10 @@
     "description": "Message pour l'utilisation de TLS",
     "value": "Utilisez TLS."
   },
+  "addDevice.ciraReadOnly": {
+    "description": "Notice shown when editing a CIRA device",
+    "value": "Cet appareil se connecte via CIRA et a été enregistré lors de l’activation. Seules ses balises peuvent être modifiées ici."
+  },
   "alarm.errorAdding": {
     "description": "Erreur lors de l'ajout",
     "value": "Erreur lors de l'ajout d'occurrences d'alarme"
@@ -1105,6 +1109,10 @@
     "description": "En-tête de colonne du tableau pour les balises",
     "value": "Balises"
   },
+  "devices.table.connectionType": {
+    "description": "Table column header for the connection type (CIRA or Direct)",
+    "value": "Connexion"
+  },
   "deviceToolbar.power.off": {
     "description": "Info-bulle d'alimentation pour l'état éteint",
     "value": "Alimentation : Éteint"
@@ -1686,6 +1694,26 @@
   "general.deviceInfoDescription": {
     "description": "Subtitle for the device information card on the General tab",
     "value": "Détails signalés par l'appareil"
+  },
+  "general.connectionType": {
+    "description": "Label for how the device connects to Console (CIRA or Direct)",
+    "value": "Type de connexion"
+  },
+  "general.createdDate": {
+    "description": "Label for when the device was added to Console",
+    "value": "Ajouté"
+  },
+  "general.deviceId": {
+    "description": "Label for the Console-generated device ID",
+    "value": "ID de l’appareil"
+  },
+  "general.lastUpdated": {
+    "description": "Label for when the device record was last edited",
+    "value": "Dernière mise à jour"
+  },
+  "general.productType": {
+    "description": "Label for the product type recorded on the device",
+    "value": "Type de produit"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "Étiquette pour le suffixe DNS de confiance AMT",

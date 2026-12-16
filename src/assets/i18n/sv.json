@@ -59,6 +59,10 @@
     "description": "Fel vid radering",
     "value": "Fel vid radering av larmhändelser"
   },
+  "addDevice.ciraReadOnly": {
+    "description": "Notice shown when editing a CIRA device",
+    "value": "Den här enheten ansluter via CIRA och registrerades under aktiveringen. Här kan endast dess taggar redigeras."
+  },
   "alarm.errorRetrieve": {
     "description": "Knapptext för att lägga till ett nytt larm",
     "value": "Lägg till nytt"
@@ -1009,6 +1013,10 @@
     "description": "Tabellkolumnrubrik för taggar",
     "value": "Taggar"
   },
+  "devices.table.connectionType": {
+    "description": "Table column header for the connection type (CIRA or Direct)",
+    "value": "Anslutning"
+  },
   "deviceToolbar.power.off": {
     "description": "Strömverktygstips för av",
     "value": "Ström: Av"
@@ -1590,6 +1598,26 @@
   "general.deviceInfoDescription": {
     "description": "Subtitle for the device information card on the General tab",
     "value": "Uppgifter som enheten har rapporterat"
+  },
+  "general.connectionType": {
+    "description": "Label for how the device connects to Console (CIRA or Direct)",
+    "value": "Anslutningstyp"
+  },
+  "general.createdDate": {
+    "description": "Label for when the device was added to Console",
+    "value": "Tillagd"
+  },
+  "general.deviceId": {
+    "description": "Label for the Console-generated device ID",
+    "value": "Enhets-ID"
+  },
+  "general.lastUpdated": {
+    "description": "Label for when the device record was last edited",
+    "value": "Senast uppdaterad"
+  },
+  "general.productType": {
+    "description": "Label for the product type recorded on the device",
+    "value": "Produkttyp"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "Etikett för AMT Trusted DNS Suffix",

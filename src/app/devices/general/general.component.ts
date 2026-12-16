@@ -4,6 +4,7 @@
  **********************************************************************/
 
 import { Component, LOCALE_ID, OnDestroy, OnInit, computed, inject, signal, input } from '@angular/core'
+import { DatePipe } from '@angular/common'
 import { MatCardModule } from '@angular/material/card'
 import { MatCheckboxModule } from '@angular/material/checkbox'
 import { MatSelectModule } from '@angular/material/select'
@@ -34,6 +35,7 @@ import { MatButton } from '@angular/material/button'
 import { TranslatePipe, TranslateService } from '@ngx-translate/core'
 import { DeviceInfoSectionsComponent } from '../device-info-sections/device-info-sections.component'
 import { buildDeviceInfoSections, deviceTimestamp } from '../device-info-sections/device-info-sections'
+import { connectionTypeOf, productTypeOf } from '../../shared/device-connection'
 
 @Component({
   selector: 'app-general',
@@ -48,7 +50,8 @@ import { buildDeviceInfoSections, deviceTimestamp } from '../device-info-section
     TranslatePipe,
     MatIcon,
     MatButton,
-    DeviceInfoSectionsComponent
+    DeviceInfoSectionsComponent,
+    DatePipe
   ],
   templateUrl: './general.component.html',
   styleUrl: './general.component.scss'
@@ -119,6 +122,9 @@ export class GeneralComponent implements OnInit, OnDestroy {
   public readonly deviceInfoLastSynced = computed(() =>
     deviceTimestamp(this.device()?.deviceInfo?.lastSynced, this.locale)
   )
+  // Stored on the device record by Console (connection type, product type).
+  public readonly connectionType = computed(() => connectionTypeOf(this.device()))
+  public readonly productType = computed(() => productTypeOf(this.device()))
   public userConsentValues = [
     'none',
     'kvm',

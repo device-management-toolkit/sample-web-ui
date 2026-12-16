@@ -131,6 +131,10 @@
     "description": "הודעה לשימוש ב- TLS",
     "value": "השתמש ב- TLS"
   },
+  "addDevice.ciraReadOnly": {
+    "description": "Notice shown when editing a CIRA device",
+    "value": "מכשיר זה מתחבר דרך CIRA ונרשם במהלך ההפעלה. ניתן לערוך כאן רק את התגיות שלו."
+  },
   "alarm.errorAdding": {
     "description": "שגיאה להוספת",
     "value": "שגיאה הוספת התרחשויות אזעקה"
@@ -1097,6 +1101,10 @@
     "description": "כותרת עמודות טבלה לתגיות",
     "value": "תגיות"
   },
+  "devices.table.connectionType": {
+    "description": "Table column header for the connection type (CIRA or Direct)",
+    "value": "חיבור"
+  },
   "deviceToolbar.power.off": {
     "description": "רמז מצב צריכת חשמל עבור כבוי",
     "value": "חשמל: כבוי"
@@ -1678,6 +1686,26 @@
   "general.deviceInfoDescription": {
     "description": "Subtitle for the device information card on the General tab",
     "value": "פרטים שהמכשיר דיווח"
+  },
+  "general.connectionType": {
+    "description": "Label for how the device connects to Console (CIRA or Direct)",
+    "value": "סוג חיבור"
+  },
+  "general.createdDate": {
+    "description": "Label for when the device was added to Console",
+    "value": "נוסף"
+  },
+  "general.deviceId": {
+    "description": "Label for the Console-generated device ID",
+    "value": "מזהה מכשיר"
+  },
+  "general.lastUpdated": {
+    "description": "Label for when the device record was last edited",
+    "value": "עודכן לאחרונה"
+  },
+  "general.productType": {
+    "description": "Label for the product type recorded on the device",
+    "value": "סוג מוצר"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "תווית עבור סיומת DNS מהימנים של AMT",

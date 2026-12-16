@@ -131,6 +131,10 @@
     "description": "Bericht voor het gebruik van TLS",
     "value": "Gebruik TLS."
   },
+  "addDevice.ciraReadOnly": {
+    "description": "Notice shown when editing a CIRA device",
+    "value": "Dit apparaat maakt verbinding via CIRA en is tijdens de activering geregistreerd. Hier kunnen alleen de tags worden bewerkt."
+  },
   "alarm.errorAdding": {
     "description": "Fout bij toevoegen",
     "value": "Fout bij het toevoegen van alarmmeldingen"
@@ -1105,6 +1109,10 @@
     "description": "Tabelkolomkop voor tags",
     "value": "Tags"
   },
+  "devices.table.connectionType": {
+    "description": "Table column header for the connection type (CIRA or Direct)",
+    "value": "Verbinding"
+  },
   "deviceToolbar.power.off": {
     "description": "Energie-tooltip voor uitgeschakeld",
     "value": "Stroom: Uit"
@@ -1686,6 +1694,26 @@
   "general.deviceInfoDescription": {
     "description": "Subtitle for the device information card on the General tab",
     "value": "Door het apparaat gemelde gegevens"
+  },
+  "general.connectionType": {
+    "description": "Label for how the device connects to Console (CIRA or Direct)",
+    "value": "Verbindingstype"
+  },
+  "general.createdDate": {
+    "description": "Label for when the device was added to Console",
+    "value": "Toegevoegd"
+  },
+  "general.deviceId": {
+    "description": "Label for the Console-generated device ID",
+    "value": "Apparaat-ID"
+  },
+  "general.lastUpdated": {
+    "description": "Label for when the device record was last edited",
+    "value": "Laatst bijgewerkt"
+  },
+  "general.productType": {
+    "description": "Label for the product type recorded on the device",
+    "value": "Producttype"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "Label voor AMT Trusted DNS Suffix",

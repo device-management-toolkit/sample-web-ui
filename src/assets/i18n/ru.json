@@ -131,6 +131,10 @@
     "description": "Сообщение об использовании TLS",
     "value": "Используйте TLS."
   },
+  "addDevice.ciraReadOnly": {
+    "description": "Notice shown when editing a CIRA device",
+    "value": "Это устройство подключается через CIRA и было зарегистрировано при активации. Здесь можно изменить только его теги."
+  },
   "alarm.errorAdding": {
     "description": "Ошибка при добавлении",
     "value": "Ошибка при добавлении событий тревоги"
@@ -1105,6 +1109,10 @@
     "description": "Заголовок столбца таблицы для тегов",
     "value": "Теги"
   },
+  "devices.table.connectionType": {
+    "description": "Table column header for the connection type (CIRA or Direct)",
+    "value": "Подключение"
+  },
   "deviceToolbar.power.off": {
     "description": "Подсказка питания для состояния выключено",
     "value": "Питание: Выключено"
@@ -1686,6 +1694,26 @@
   "general.deviceInfoDescription": {
     "description": "Subtitle for the device information card on the General tab",
     "value": "Сведения, переданные устройством"
+  },
+  "general.connectionType": {
+    "description": "Label for how the device connects to Console (CIRA or Direct)",
+    "value": "Тип подключения"
+  },
+  "general.createdDate": {
+    "description": "Label for when the device was added to Console",
+    "value": "Добавлено"
+  },
+  "general.deviceId": {
+    "description": "Label for the Console-generated device ID",
+    "value": "Идентификатор устройства"
+  },
+  "general.lastUpdated": {
+    "description": "Label for when the device record was last edited",
+    "value": "Последнее обновление"
+  },
+  "general.productType": {
+    "description": "Label for the product type recorded on the device",
+    "value": "Тип продукта"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "Метка для доверенного DNS-суффикса AMT",
