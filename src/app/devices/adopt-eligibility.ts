@@ -4,6 +4,7 @@
  **********************************************************************/
 
 import { Device } from '../../models/models'
+import { deviceProductType } from './device-info-sections/device-info-sections'
 
 export interface AdoptEligibility {
   eligible: boolean
@@ -20,10 +21,11 @@ export function adoptEligibility(device: Device): AdoptEligibility {
   if (management?.eligible && !management.reason) return { eligible: true }
   switch (management?.reason) {
     case 'unsupported':
+      // With no usable SKU the device's support is unknown, matching the Unknown product type it shows.
+      if (!deviceProductType(device)) break
       return { eligible: false, reasonKey: 'devices.adopt.ineligible.unsupported.value' }
     case 'notActivated':
       return { eligible: false, reasonKey: 'devices.adopt.ineligible.notActivated.value' }
-    default:
-      return { eligible: false, reasonKey: 'devices.adopt.ineligible.unknown.value' }
   }
+  return { eligible: false, reasonKey: 'devices.adopt.ineligible.unknown.value' }
 }

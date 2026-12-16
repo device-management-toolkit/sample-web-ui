@@ -45,7 +45,7 @@
             {{ (row.value ? 'common.yes.value' : 'common.no.value') | translate }}
           } @else if (isLabel(row.value)) {
             @if (row.value.hint) {
-              <span class="flex-col items-end">
+              <span class="flex-col items-end text-end">
                 <span>{{ row.value.key | translate }}</span>
                 <span class="mat-font-body-sm mat-text-on-surface-variant" data-cy="deviceInfoHint">
                   {{ row.value.hint | translate }}

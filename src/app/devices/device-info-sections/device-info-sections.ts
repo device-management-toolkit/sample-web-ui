@@ -80,7 +80,13 @@ export function productTypeHint(device: Device): string {
   const info = device.deviceInfo
   // Checked first: re-running with admin rights is the fix to try, whatever heciAvailable says.
   if (info?.isElevated === false) return 'devices.productType.hintNotElevated.value'
-  if (info?.isElevated === true && info.heciAvailable === false) return 'devices.productType.hintNoIntelMe.value'
+  if (info?.isElevated === true && info.heciAvailable === false) {
+    // Only Windows reports a real driver version; on Linux rpc-go falls back to the kernel release.
+    const driverInstalled = !!info.meInterfaceVersion && info.osName?.toLowerCase() === 'windows'
+    return driverInstalled
+      ? 'devices.productType.hintNoIntelMeWithDriver.value'
+      : 'devices.productType.hintNoIntelMe.value'
+  }
   return ''
 }
 

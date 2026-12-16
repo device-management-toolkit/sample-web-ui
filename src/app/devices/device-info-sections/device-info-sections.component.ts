@@ -17,6 +17,7 @@ import { PaneLabel, PaneSection, PaneValue } from './device-info-sections'
 @Component({
   selector: 'app-device-info-sections',
   templateUrl: './device-info-sections.component.html',
+  styles: '.text-end { text-align: end; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet,

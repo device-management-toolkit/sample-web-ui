@@ -1129,6 +1129,10 @@
     "description": "Explains why a discovered device's product type is Unknown: rpc-go ran with admin/root rights but could not reach Intel ME, so it reported no firmware SKU. Shown as a tooltip in the devices table and under the value in the device details pane.",
     "value": "Intel ME non è stato rilevato. Questo dispositivo probabilmente non è vPro oppure il driver Intel MEI non è installato."
   },
+  "devices.productType.hintNoIntelMeWithDriver": {
+    "description": "Explains why a discovered device's product type is Unknown: rpc-go ran with admin/root rights and the Intel MEI driver is installed, but it could not reach Intel ME, so it reported no firmware SKU. Shown as a tooltip in the devices table and under the value in the device details pane.",
+    "value": "Intel ME non è stato rilevato. Questo dispositivo probabilmente non è vPro."
+  },
   "devices.discoveredPane.close": {
     "description": "Accessible label for the button that closes the discovered device pane",
     "value": "Chiudi dettagli dispositivo"

@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest'
 import { Device } from '../../models/models'
 import { adoptEligibility } from './adopt-eligibility'
 
-const device = (management?: Device['management']): Device => ({ guid: 'guid1', management }) as Device
+const device = (management?: Device['management'], fwSku = '2'): Device =>
+  ({ guid: 'guid1', management, deviceInfo: { fwSku } }) as Device
 
 describe('adoptEligibility', () => {
   it('treats an eligible device with no reason as plainly adoptable', () => {
@@ -25,6 +26,13 @@ describe('adoptEligibility', () => {
     expect(adoptEligibility(device({ eligible: false, reason: 'unsupported' }))).toEqual({
       eligible: false,
       reasonKey: 'devices.adopt.ineligible.unsupported.value'
+    })
+  })
+
+  it('says the capability is unknown instead of unsupported when the device reported no SKU', () => {
+    expect(adoptEligibility(device({ eligible: false, reason: 'unsupported' }, ''))).toEqual({
+      eligible: false,
+      reasonKey: 'devices.adopt.ineligible.unknown.value'
     })
   })
 

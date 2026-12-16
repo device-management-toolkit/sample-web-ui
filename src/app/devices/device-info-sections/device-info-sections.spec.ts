@@ -57,6 +57,34 @@ describe('device info sections', () => {
       )
     })
 
+    it('leaves the missing driver out when Windows reported an MEI driver version', () => {
+      expect(
+        productTypeHint(
+          device({
+            fwSku: '',
+            isElevated: true,
+            heciAvailable: false,
+            meInterfaceVersion: '2229.3.2.0',
+            osName: 'windows'
+          })
+        )
+      ).toBe('devices.productType.hintNoIntelMeWithDriver.value')
+    })
+
+    it('keeps the missing driver in on Linux, where the version can be the kernel release', () => {
+      expect(
+        productTypeHint(
+          device({
+            fwSku: '',
+            isElevated: true,
+            heciAvailable: false,
+            meInterfaceVersion: '6.8.0-149-generic',
+            osName: 'linux'
+          })
+        )
+      ).toBe('devices.productType.hintNoIntelMe.value')
+    })
+
     it.each([
       ['a usable SKU', { fwSku: '16392', isElevated: false }],
       ['no elevation info', { fwSku: '', heciAvailable: false }],
