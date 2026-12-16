@@ -190,7 +190,17 @@
     <!-- connectionType Column: CIRA or Direct, as recorded by Console -->
     <ng-container matColumnDef="connectionType">
       <mat-header-cell *matHeaderCellDef>{{ 'devices.table.connectionType.value' | translate }}</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-cy="connectionType">{{ getConnectionType(element) }}</mat-cell>
+      <mat-cell *matCellDef="let element" data-cy="connectionType">
+        @if (getConnectionState(element); as state) {
+          <!-- A whole or broken chain link, so the state reads without relying on colour. -->
+          <mat-icon aria-hidden="true" data-cy="connectionState" [class.mat-text-primary]="state === 'connected'">{{
+            state === 'connected' ? 'link' : 'link_off'
+          }}</mat-icon>
+          <span>&nbsp;{{ getConnectionType(element) }} · {{ translateConnectionStatus(state === 'connected') }}</span>
+        } @else {
+          {{ getConnectionType(element) }}
+        }
+      </mat-cell>
     </ng-container>
     <!-- controlMode Column: only meaningful for activated devices, so it's hidden on Discovered -->
     <ng-container matColumnDef="controlMode">

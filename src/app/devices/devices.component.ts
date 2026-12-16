@@ -173,7 +173,13 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   // Labels the table works out for a device rather than storing; searched only where their column shows.
   private readonly columnLabels: Record<string, (device: Device) => string> = {
     productType: (device) => productTypeOf(device),
-    controlMode: (device) => this.translate.instant(controlModeKey(deviceControlMode(device)))
+    controlMode: (device) => this.translate.instant(controlModeKey(deviceControlMode(device))),
+    // The cell's text: the type and, for a CIRA device, its translated state.
+    connectionType: (device) => {
+      const type = connectionTypeOf(device)
+      const state = this.getConnectionState(device)
+      return state ? `${type} · ${this.translateConnectionStatus(state === 'connected')}` : type
+    }
   }
   // Per-device state that changes after the list has loaded, keyed by guid.
   public readonly powerStateByGuid = signal<Record<string, number>>({})
@@ -825,17 +831,25 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     return connectionTypeOf(device)
   }
 
+  // Only a CIRA device holds a standing connection to Console, so only it has a
+  // connected or disconnected state to show. A Direct device has none.
+  getConnectionState(device: Device): 'connected' | 'disconnected' | '' {
+    if (connectionTypeOf(device) !== 'CIRA') return ''
+    return device.connectionStatus === true ? 'connected' : 'disconnected'
+  }
+
   readonly getControlMode = deviceControlMode
   protected readonly controlModeKey = controlModeKey
 
+  // The one label for a connection state, shared by the cloud Status and Console Connection columns.
   translateConnectionStatus(status?: boolean): string {
     switch (status) {
       case false:
-        return 'Disconnected'
+        return this.translate.instant('common.disconnected.value')
       case true:
-        return 'Connected'
+        return this.translate.instant('common.connected.value')
       default:
-        return 'Unknown'
+        return this.translate.instant('common.unknown.value')
     }
   }
 
