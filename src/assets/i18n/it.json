@@ -133,7 +133,27 @@
   },
   "addDevice.ciraReadOnly": {
     "description": "Notice shown when editing a CIRA device",
-    "value": "Questo dispositivo si connette tramite CIRA ed è stato registrato durante l’attivazione. Qui è possibile modificare solo i tag."
+    "value": "Questo dispositivo si connette tramite CIRA ed è stato registrato durante l’attivazione. Qui è possibile modificare solo il nome descrittivo e i tag."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Questo dispositivo è già in Scoperto. Spostarlo in Gestito?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Sposta in Gestito"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Verifica della connessione al dispositivo…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Aggiungi comunque"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Correggi i dati e riprova, oppure seleziona Aggiungi comunque per verificare in seguito."
   },
   "addDevice.alreadyDiscovered": {
     "description": "Question shown when the device being added already has a record in Discovered",

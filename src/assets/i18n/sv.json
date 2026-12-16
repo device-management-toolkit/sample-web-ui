@@ -61,7 +61,27 @@
   },
   "addDevice.ciraReadOnly": {
     "description": "Notice shown when editing a CIRA device",
-    "value": "Den här enheten ansluter via CIRA och registrerades under aktiveringen. Här kan endast dess taggar redigeras."
+    "value": "Den här enheten ansluter via CIRA och registrerades under aktiveringen. Här kan endast dess vänliga namn och taggar redigeras."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Den här enheten finns redan under Upptäckt. Flytta den till Hanterad?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Flytta till Hanterad"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Testar anslutningen till enheten…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Lägg till ändå"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Rätta uppgifterna och försök igen, eller välj Lägg till ändå för att verifiera senare."
   },
   "addDevice.alreadyDiscovered": {
     "description": "Question shown when the device being added already has a record in Discovered",

@@ -133,7 +133,27 @@
   },
   "addDevice.ciraReadOnly": {
     "description": "Notice shown when editing a CIRA device",
-    "value": "Это устройство подключается через CIRA и было зарегистрировано при активации. Здесь можно изменить только его теги."
+    "value": "Это устройство подключается через CIRA и было зарегистрировано при активации. Здесь можно изменить только его дружественное имя и теги."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Это устройство уже есть в разделе «Обнаружен». Переместить его в «Управляемый»?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Переместить в «Управляемый»"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Проверка подключения к устройству…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Все равно добавить"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Исправьте данные и повторите попытку или выберите «Все равно добавить», чтобы проверить позже."
   },
   "addDevice.alreadyDiscovered": {
     "description": "Question shown when the device being added already has a record in Discovered",

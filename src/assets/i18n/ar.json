@@ -133,7 +133,27 @@
   },
   "addDevice.ciraReadOnly": {
     "description": "Notice shown when editing a CIRA device",
-    "value": "يتصل هذا الجهاز عبر CIRA وتم تسجيله أثناء التفعيل. يمكن تعديل علاماته فقط من هنا."
+    "value": "يتصل هذا الجهاز عبر CIRA وتم تسجيله أثناء التفعيل. يمكن تعديل اسمه المألوف وعلاماته فقط من هنا."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "هذا الجهاز موجود بالفعل ضمن «مكتشَف». هل تريد نقله إلى «مُدار»؟"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "نقل إلى «مُدار»"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "جارٍ اختبار الاتصال بالجهاز…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "إضافة على أي حال"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "صحّح البيانات وأعد المحاولة، أو اختر «إضافة على أي حال» للتحقق لاحقًا."
   },
   "addDevice.alreadyDiscovered": {
     "description": "Question shown when the device being added already has a record in Discovered",

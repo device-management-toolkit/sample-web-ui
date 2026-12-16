@@ -133,7 +133,27 @@
   },
   "addDevice.ciraReadOnly": {
     "description": "Notice shown when editing a CIRA device",
-    "value": "מכשיר זה מתחבר דרך CIRA ונרשם במהלך ההפעלה. ניתן לערוך כאן רק את התגיות שלו."
+    "value": "מכשיר זה מתחבר דרך CIRA ונרשם במהלך ההפעלה. ניתן לערוך כאן רק את השם הידידותי ואת התגיות שלו."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "מכשיר זה כבר נמצא תחת ״התגלה״. להעביר אותו אל ״מנוהל״?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "העבר אל ״מנוהל״"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "בודק את החיבור למכשיר…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "הוסף בכל זאת"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "תקן את הפרטים ונסה שוב, או בחר ״הוסף בכל זאת״ כדי לאמת מאוחר יותר."
   },
   "addDevice.alreadyDiscovered": {
     "description": "Question shown when the device being added already has a record in Discovered",
