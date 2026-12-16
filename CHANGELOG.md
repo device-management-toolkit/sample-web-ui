@@ -1,3 +1,10 @@
+# [4.13.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.12.0...v4.13.0) (2026-12-16)
+
+
+### Features
+
+* **devices:** add direct devices, tag-only CIRA edits, and record fields ([#3689](https://github.com/device-management-toolkit/sample-web-ui/issues/3689)) ([301c2ae](https://github.com/device-management-toolkit/sample-web-ui/commit/301c2aeb2b7f4b32fd7708d9a894d475f0fc949f)), closes [device-management-toolkit/console#1382](https://github.com/device-management-toolkit/console/issues/1382) [device-management-toolkit/console#1382](https://github.com/device-management-toolkit/console/issues/1382)
+
 # [4.12.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.11.0...v4.12.0) (2026-12-15)
 
 

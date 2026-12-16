@@ -155,6 +155,26 @@
     "description": "Warning shown with the Add anyway button",
     "value": "Исправьте данные и повторите попытку или выберите «Все равно добавить», чтобы проверить позже."
   },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Это устройство уже есть в разделе «Обнаружен». Переместить его в «Управляемый»?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Переместить в «Управляемый»"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Проверка подключения к устройству…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Все равно добавить"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Исправьте данные и повторите попытку или выберите «Все равно добавить», чтобы проверить позже."
+  },
   "alarm.errorAdding": {
     "description": "Ошибка при добавлении",
     "value": "Ошибка при добавлении событий тревоги"

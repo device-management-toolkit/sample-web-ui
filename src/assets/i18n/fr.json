@@ -155,6 +155,26 @@
     "description": "Warning shown with the Add anyway button",
     "value": "Corrigez les informations et réessayez, ou sélectionnez Ajouter quand même pour vérifier plus tard."
   },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Cet appareil figure déjà dans Découvert. Le déplacer vers Géré ?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Déplacer vers Géré"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Test de la connexion à l’appareil…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Ajouter quand même"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Corrigez les informations et réessayez, ou sélectionnez Ajouter quand même pour vérifier plus tard."
+  },
   "alarm.errorAdding": {
     "description": "Erreur lors de l'ajout",
     "value": "Erreur lors de l'ajout d'occurrences d'alarme"
