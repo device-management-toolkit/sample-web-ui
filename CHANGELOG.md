@@ -1,3 +1,10 @@
+# [4.14.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.13.0...v4.14.0) (2026-12-16)
+
+
+### Features
+
+* **devices:** add an unreachable device anyway and verify it later ([#3737](https://github.com/device-management-toolkit/sample-web-ui/issues/3737)) ([9f33b08](https://github.com/device-management-toolkit/sample-web-ui/commit/9f33b08f22675eec23c35d3975f9b29c172b1f5c)), closes [device-management-toolkit/console#1382](https://github.com/device-management-toolkit/console/issues/1382)
+
 # [4.13.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.12.0...v4.13.0) (2026-12-16)
 
 
