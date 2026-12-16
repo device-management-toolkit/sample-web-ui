@@ -61,6 +61,8 @@ export class DiscoveredDevicePaneComponent implements AfterViewInit {
   public readonly controlMode = input<ControlMode | ''>('')
   // The fetch for the latest copy failed, so what is shown may be out of date or missing.
   public readonly loadError = input(false)
+  // What is typed in the devices search box, so a matching certificate hash opens its panel.
+  public readonly searchTerm = input('')
   public readonly closed = output<void>()
   public readonly adopt = output<void>()
 

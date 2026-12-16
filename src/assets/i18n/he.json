@@ -131,6 +131,50 @@
     "description": "הודעה לשימוש ב- TLS",
     "value": "השתמש ב- TLS"
   },
+  "addDevice.ciraReadOnly": {
+    "description": "Notice shown when editing a CIRA device",
+    "value": "מכשיר זה מתחבר דרך CIRA ונרשם במהלך ההפעלה. ניתן לערוך כאן רק את השם הידידותי ואת התגיות שלו."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "מכשיר זה כבר נמצא תחת ״התגלה״. להעביר אותו אל ״מנוהל״?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "העבר אל ״מנוהל״"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "בודק את החיבור למכשיר…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "הוסף בכל זאת"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "תקן את הפרטים ונסה שוב, או בחר ״הוסף בכל זאת״ כדי לאמת מאוחר יותר."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "מכשיר זה כבר נמצא תחת ״התגלה״. להעביר אותו אל ״מנוהל״?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "העבר אל ״מנוהל״"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "בודק את החיבור למכשיר…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "הוסף בכל זאת"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "תקן את הפרטים ונסה שוב, או בחר ״הוסף בכל זאת״ כדי לאמת מאוחר יותר."
+  },
   "alarm.errorAdding": {
     "description": "שגיאה להוספת",
     "value": "שגיאה הוספת התרחשויות אזעקה"
@@ -981,13 +1025,21 @@
     "description": "שגיאה פעולות חשמל שנכשלו",
     "value": "פעולת חשמל נכשלה"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "שדות תואמים"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "מחפש מכשירים נוספים…"
+  },
   "devices.filter.searchHint": {
     "description": "רמז טקסט תחת מכשירים קלט חיפוש",
-    "value": "הזן טקסט כדי לסנן את הדף הנוכחי"
+    "value": "הזן טקסט לחיפוש מכשירים"
   },
   "devices.filter.searchPlaceholder": {
     "description": "טקסט מציין מיקום לתיבת חיפוש למכשירים",
-    "value": "מכשירי פילטר ...."
+    "value": "חיפוש מכשירים..."
   },
   "devices.filter.tags": {
     "description": "תווית לסינון התקנים על ידי תגיות",
@@ -1088,6 +1140,30 @@
   "devices.table.tags": {
     "description": "כותרת עמודות טבלה לתגיות",
     "value": "תגיות"
+  },
+  "devices.table.connectionType": {
+    "description": "Table column header for the connection type (CIRA or Direct)",
+    "value": "חיבור"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "לא מאומת"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "Console לא הצליח להגיע למכשיר זה כשנוסף. הוא מאומת כשפותחים אותו."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "המכשיר אומת"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "מכשיר זה כבר רשום ברשומה משלו. למחוק את הרשומה הכפולה הזו?"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} כבר רשום בתור {{existing}}. למחוק את הרשומה הכפולה {{duplicate}}?"
   },
   "deviceToolbar.power.off": {
     "description": "רמז מצב צריכת חשמל עבור כבוי",
@@ -1666,6 +1742,30 @@
   "general.amtSummaryDescription": {
     "description": "תיאור לכרטיס סיכום AMT",
     "value": "סיכום מידע AMT"
+  },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "פרטים שהמכשיר דיווח"
+  },
+  "general.connectionType": {
+    "description": "Label for how the device connects to Console (CIRA or Direct)",
+    "value": "סוג חיבור"
+  },
+  "general.createdDate": {
+    "description": "Label for when the device was added to Console",
+    "value": "נוסף"
+  },
+  "general.deviceId": {
+    "description": "Label for the Console-generated device ID",
+    "value": "מזהה מכשיר"
+  },
+  "general.lastUpdated": {
+    "description": "Label for when the device record was last edited",
+    "value": "עודכן לאחרונה"
+  },
+  "general.productType": {
+    "description": "Label for the product type recorded on the device",
+    "value": "סוג מוצר"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "תווית עבור סיומת DNS מהימנים של AMT",
@@ -3846,6 +3946,14 @@
   "downloadRpc.auth.token": {
     "description": "אפשרות האימות יצירת אסימון",
     "value": "צור אסימון"
+  },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "תווית האפשרות לדילוג על בדיקת אישור AMT",
+    "value": "דלג על בדיקת אישור AMT"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "רמז מתחת לאפשרות לדילוג על בדיקת אישור AMT",
+    "value": "התחבר ל-AMT דרך TLS בלי לאמת את האישור של AMT, למשל כאשר AMT משתמש באישור בחתימה עצמית. השאר לא מסומן אלא אם החיבור נכשל."
   },
   "downloadRpc.download": {
     "description": "תווית לחצן ההורדה",

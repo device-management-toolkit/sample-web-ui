@@ -131,6 +131,50 @@
     "description": "Messaggio per l'utilizzo di TLS",
     "value": "Utilizzare TLS."
   },
+  "addDevice.ciraReadOnly": {
+    "description": "Notice shown when editing a CIRA device",
+    "value": "Questo dispositivo si connette tramite CIRA ed è stato registrato durante l’attivazione. Qui è possibile modificare solo il nome descrittivo e i tag."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Questo dispositivo è già in Scoperto. Spostarlo in Gestito?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Sposta in Gestito"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Verifica della connessione al dispositivo…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Aggiungi comunque"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Correggi i dati e riprova, oppure seleziona Aggiungi comunque per verificare in seguito."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Questo dispositivo è già in Scoperto. Spostarlo in Gestito?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Sposta in Gestito"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Verifica della connessione al dispositivo…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Aggiungi comunque"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Correggi i dati e riprova, oppure seleziona Aggiungi comunque per verificare in seguito."
+  },
   "alarm.errorAdding": {
     "description": "Errore durante l'aggiunta",
     "value": "Errore durante l'aggiunta di occorrenze di allarme"
@@ -981,13 +1025,21 @@
     "description": "Errore nelle azioni di alimentazione",
     "value": "Azione di alimentazione non riuscita"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "Campi corrispondenti"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "Ricerca di altri dispositivi…"
+  },
   "devices.filter.searchHint": {
     "description": "Testo suggerimento sotto il campo di ricerca dei dispositivi",
-    "value": "Inserire il testo per filtrare la pagina corrente"
+    "value": "Inserire il testo per cercare dispositivi"
   },
   "devices.filter.searchPlaceholder": {
     "description": "Testo segnaposto per la casella di ricerca dei dispositivi",
-    "value": "Dispositivi di filtraggio..."
+    "value": "Cerca dispositivi..."
   },
   "devices.filter.tags": {
     "description": "Etichetta per filtrare i dispositivi in base ai tag",
@@ -1088,6 +1140,30 @@
   "devices.table.tags": {
     "description": "Intestazione della colonna della tabella per i tag",
     "value": "Tag"
+  },
+  "devices.table.connectionType": {
+    "description": "Table column header for the connection type (CIRA or Direct)",
+    "value": "Connessione"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "Non verificato"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "Console non è riuscito a raggiungere questo dispositivo quando è stato aggiunto. Viene verificato quando lo apri."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "Dispositivo verificato"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "Questo dispositivo è già registrato con un proprio record. Eliminare questa voce duplicata?"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} è già registrato come {{existing}}. Eliminare la voce duplicata {{duplicate}}?"
   },
   "deviceToolbar.power.off": {
     "description": "Tooltip di alimentazione per spento",
@@ -1666,6 +1742,30 @@
   "general.amtSummaryDescription": {
     "description": "Descrizione per la scheda di riepilogo AMT",
     "value": "Riepilogo delle informazioni AMT"
+  },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "Dettagli segnalati dal dispositivo"
+  },
+  "general.connectionType": {
+    "description": "Label for how the device connects to Console (CIRA or Direct)",
+    "value": "Tipo di connessione"
+  },
+  "general.createdDate": {
+    "description": "Label for when the device was added to Console",
+    "value": "Aggiunto"
+  },
+  "general.deviceId": {
+    "description": "Label for the Console-generated device ID",
+    "value": "ID dispositivo"
+  },
+  "general.lastUpdated": {
+    "description": "Label for when the device record was last edited",
+    "value": "Ultimo aggiornamento"
+  },
+  "general.productType": {
+    "description": "Label for the product type recorded on the device",
+    "value": "Tipo di prodotto"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "Etichetta per suffisso DNS affidabile AMT",
@@ -3846,6 +3946,14 @@
   "downloadRpc.auth.token": {
     "description": "Opzione di autenticazione Genera token",
     "value": "Genera token"
+  },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "Etichetta dell’opzione per ignorare il controllo del certificato AMT",
+    "value": "Ignora il controllo del certificato AMT"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "Suggerimento sotto l’opzione per ignorare il controllo del certificato AMT",
+    "value": "Connettersi ad AMT tramite TLS senza verificarne il certificato, ad esempio quando AMT usa un certificato autofirmato. Lasciare deselezionato salvo in caso di errore di connessione."
   },
   "downloadRpc.download": {
     "description": "Etichetta del pulsante Scarica",

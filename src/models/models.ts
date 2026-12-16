@@ -23,6 +23,14 @@ export interface Device {
   useTLS?: boolean
   allowSelfSigned?: boolean
   certHash?: string
+  // Server-managed identity and lifecycle fields (read-only).
+  id?: string
+  createdDate?: string
+  lastUpdated?: string
+  // CIRA or Direct; derived by Console from the MPS credentials when omitted.
+  connectionType?: string
+  // Optional client-supplied manageability SKU (vPro/ISM).
+  productType?: string
   // Set by Console on discovered devices.
   management?: Management
 }
@@ -39,6 +47,9 @@ export interface DeviceInfo {
   features: string
   ipAddress: string
   discovered?: boolean
+  // Set by Console when the device was added while its AMT UUID could not be read,
+  // so guid is a placeholder until the lookup succeeds.
+  guidUnresolved?: boolean
   firstDiscovered?: Date
   lastSynced?: Date
   // Reported by rpc-go during discovery; console stores and returns them as-is.
@@ -722,4 +733,5 @@ export interface PackageRequest {
   tokenTtl?: string // token auth only
   profile?: string // activate only
   domain?: string // activate + ACM only
+  skipAmtCertCheck?: boolean // sent only when checked
 }

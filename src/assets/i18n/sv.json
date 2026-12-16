@@ -59,6 +59,50 @@
     "description": "Fel vid radering",
     "value": "Fel vid radering av larmhändelser"
   },
+  "addDevice.ciraReadOnly": {
+    "description": "Notice shown when editing a CIRA device",
+    "value": "Den här enheten ansluter via CIRA och registrerades under aktiveringen. Här kan endast dess vänliga namn och taggar redigeras."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Den här enheten finns redan under Upptäckt. Flytta den till Hanterad?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Flytta till Hanterad"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Testar anslutningen till enheten…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Lägg till ändå"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Rätta uppgifterna och försök igen, eller välj Lägg till ändå för att verifiera senare."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Den här enheten finns redan under Upptäckt. Flytta den till Hanterad?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Flytta till Hanterad"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Testar anslutningen till enheten…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Lägg till ändå"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Rätta uppgifterna och försök igen, eller välj Lägg till ändå för att verifiera senare."
+  },
   "alarm.errorRetrieve": {
     "description": "Knapptext för att lägga till ett nytt larm",
     "value": "Lägg till nytt"
@@ -893,13 +937,21 @@
     "description": "Fel vid strömförsörjningsåtgärder",
     "value": "Strömåtgärden misslyckades"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "Matchande fält"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "Söker efter fler enheter…"
+  },
   "devices.filter.searchHint": {
     "description": "Tips under sökfältet för enheter",
-    "value": "Ange text för att filtrera aktuell sida"
+    "value": "Ange text för att söka efter enheter"
   },
   "devices.filter.searchPlaceholder": {
     "description": "Platshållartext för enhetssökrutan",
-    "value": "Filtrera enheter...."
+    "value": "Sök efter enheter..."
   },
   "devices.filter.tags": {
     "description": "Etikett för filtrering av enheter efter taggar",
@@ -1000,6 +1052,30 @@
   "devices.table.tags": {
     "description": "Tabellkolumnrubrik för taggar",
     "value": "Taggar"
+  },
+  "devices.table.connectionType": {
+    "description": "Table column header for the connection type (CIRA or Direct)",
+    "value": "Anslutning"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "Ej verifierad"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "Console kunde inte nå den här enheten när den lades till. Den verifieras när du öppnar den."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "Enheten har verifierats"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "Den här enheten är redan registrerad under en egen post. Ta bort den här dubblettposten?"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} är redan registrerad som {{existing}}. Ta bort dubblettposten {{duplicate}}?"
   },
   "deviceToolbar.power.off": {
     "description": "Strömverktygstips för av",
@@ -1578,6 +1654,30 @@
   "general.amtSummaryDescription": {
     "description": "Beskrivning för AMT-sammanfattningskort",
     "value": "Sammanfattning av AMT-information"
+  },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "Uppgifter som enheten har rapporterat"
+  },
+  "general.connectionType": {
+    "description": "Label for how the device connects to Console (CIRA or Direct)",
+    "value": "Anslutningstyp"
+  },
+  "general.createdDate": {
+    "description": "Label for when the device was added to Console",
+    "value": "Tillagd"
+  },
+  "general.deviceId": {
+    "description": "Label for the Console-generated device ID",
+    "value": "Enhets-ID"
+  },
+  "general.lastUpdated": {
+    "description": "Label for when the device record was last edited",
+    "value": "Senast uppdaterad"
+  },
+  "general.productType": {
+    "description": "Label for the product type recorded on the device",
+    "value": "Produkttyp"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "Etikett för AMT Trusted DNS Suffix",
@@ -3554,6 +3654,14 @@
   "downloadRpc.auth.token": {
     "description": "Autentiseringsalternativet Generera token",
     "value": "Generera token"
+  },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "Etikett för alternativet att hoppa över kontroll av AMT-certifikat",
+    "value": "Hoppa över kontroll av AMT-certifikat"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "Tips under alternativet att hoppa över kontroll av AMT-certifikat",
+    "value": "Anslut till AMT via TLS utan att verifiera AMT:s certifikat, till exempel när AMT använder ett självsignerat certifikat. Lämna avmarkerat om inte anslutningen misslyckas."
   },
   "downloadRpc.download": {
     "description": "Etikett för knappen Ladda ned",

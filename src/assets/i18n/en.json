@@ -275,6 +275,50 @@
     "description": "Message for using TLS",
     "value": "Use TLS"
   },
+  "addDevice.ciraReadOnly": {
+    "description": "Notice shown when editing a CIRA device",
+    "value": "This device connects through CIRA and was registered during activation. Only its friendly name and tags can be edited here."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "This device is already in Discovered. Move it to Managed?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Move to Managed"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Testing connection to the device…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Add anyway"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Fix the details and retry, or select Add anyway to verify later."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "This device is already in Discovered. Move it to Managed?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Move to Managed"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Testing connection to the device…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Add anyway"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Fix the details and retry, or select Add anyway to verify later."
+  },
   "alarm.errorAdding": {
     "description": "Error for adding",
     "value": "Error adding Alarm Occurrences"
@@ -1205,6 +1249,14 @@
     "description": "Generate token auth option",
     "value": "Generate token"
   },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "Skip AMT certificate check option label",
+    "value": "Skip AMT certificate check"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "Hint under the skip AMT certificate check option",
+    "value": "Connect to AMT over TLS without verifying AMT's certificate, for example when AMT uses a self-signed certificate. Leave unchecked unless the connection fails."
+  },
   "downloadRpc.download": {
     "description": "Download button label",
     "value": "Download"
@@ -1471,13 +1523,21 @@
     "description": "Error failed power actions",
     "value": "Power action failed"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "Matched fields"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "Searching more devices…"
+  },
   "devices.filter.searchHint": {
     "description": "Hint text under devices search input",
-    "value": "Enter text to filter current page"
+    "value": "Enter text to search devices"
   },
   "devices.filter.searchPlaceholder": {
     "description": "Placeholder text for devices search box",
-    "value": "Filter Devices...."
+    "value": "Search devices..."
   },
   "devices.filter.tags": {
     "description": "Label for filtering devices by tags",
@@ -1578,6 +1638,30 @@
   "devices.table.tags": {
     "description": "Table column header for tags",
     "value": "Tags"
+  },
+  "devices.table.connectionType": {
+    "description": "Table column header for the connection type (CIRA or Direct)",
+    "value": "Connection"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "Unverified"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "Console could not reach this device when it was added. It is verified when you open it."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "Device verified"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "This device is already registered under its own record. Delete this duplicate entry?"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} is already registered as {{existing}}. Delete the duplicate entry {{duplicate}}?"
   },
   "deviceToolbar.power.off": {
     "description": "Power tooltip for Off",
@@ -2156,6 +2240,30 @@
   "general.amtSummaryDescription": {
     "description": "Description for AMT Summary card",
     "value": "Summary of AMT information"
+  },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "Details the device reported"
+  },
+  "general.connectionType": {
+    "description": "Label for how the device connects to Console (CIRA or Direct)",
+    "value": "Connection Type"
+  },
+  "general.createdDate": {
+    "description": "Label for when the device was added to Console",
+    "value": "Added"
+  },
+  "general.deviceId": {
+    "description": "Label for the Console-generated device ID",
+    "value": "Device ID"
+  },
+  "general.lastUpdated": {
+    "description": "Label for when the device record was last edited",
+    "value": "Last Updated"
+  },
+  "general.productType": {
+    "description": "Label for the product type recorded on the device",
+    "value": "Product Type"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "Label for AMT Trusted DNS Suffix",

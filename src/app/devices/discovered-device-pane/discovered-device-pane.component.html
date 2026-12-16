@@ -1,13 +1,13 @@
 <header class="pane-header">
   <div class="pane-heading">
-    <h2 id="discovered-pane-title" #title tabindex="-1" data-cy="discoveredPaneTitle">
+    <h2 id="discovered-pane-title" #title tabindex="-1" data-cy="discoveredPaneTitle" appHighlightTarget>
       {{ device().hostname || device().guid }}
     </h2>
     @if (device().hostname) {
-      <p class="subtitle mono" data-cy="discoveredPaneGuid">{{ device().guid }}</p>
+      <p class="subtitle mono" data-cy="discoveredPaneGuid" appHighlightTarget>{{ device().guid }}</p>
     }
     @if (device().friendlyName) {
-      <p class="subtitle">{{ device().friendlyName }}</p>
+      <p class="subtitle" appHighlightTarget>{{ device().friendlyName }}</p>
     }
   </div>
   <button
@@ -59,7 +59,7 @@
   }
 
   @if (sections().length) {
-    <app-device-info-sections [sections]="sections()" idPrefix="discovered-section" />
+    <app-device-info-sections [sections]="sections()" [searchTerm]="searchTerm()" idPrefix="discovered-section" />
   } @else if (!loadError()) {
     <p class="empty" data-cy="discoveredPaneEmpty">{{ 'devices.discoveredPane.empty.value' | translate }}</p>
   }

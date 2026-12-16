@@ -1,0 +1,35 @@
+.add-notice {
+  margin: 8px 0 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+
+  p {
+    margin: 0;
+  }
+}
+
+.add-testing {
+  margin: 8px 0 16px;
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
+.add-failure {
+  margin: 8px 0 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+
+  p {
+    margin: 0 0 8px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}

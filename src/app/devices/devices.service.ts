@@ -58,6 +58,7 @@ export class DevicesService {
   // general components whose ngOnInit fires together) hit the same response.
   private readonly featuresInflight = new Map<string, Observable<AMTFeaturesResponse>>()
   private readonly powerStateInflight = new Map<string, Observable<PowerState>>()
+  private readonly deviceInflight = new Map<string, Observable<Device>>()
   // Power-state reads in flight per device, from any caller, so a poll can skip instead of doubling up.
   private readonly pendingPowerStateReads = new Map<string, number>()
 
@@ -415,8 +416,21 @@ export class DevicesService {
     )
   }
 
-  addDevice(device: Device): Observable<Device> {
-    return this.http.post<Device>(`${environment.mpsServer}/api/v1/devices`, device).pipe(
+  // allowUnresolved asks Console to save the device under a placeholder GUID when it
+  // cannot read the AMT UUID from the device, instead of rejecting the add.
+  addDevice(device: Device, allowUnresolved = false): Observable<Device> {
+    const url = `${environment.mpsServer}/api/v1/devices${allowUnresolved ? '?allowUnresolved=true' : ''}`
+    return this.http.post<Device>(url, device).pipe(
+      catchError((err) => {
+        throw err
+      })
+    )
+  }
+
+  // Retries the AMT UUID lookup for a device saved under a placeholder GUID. The returned
+  // device carries the real GUID once the lookup works; 409 means that GUID already has a record.
+  resolveDeviceGUID(guid: string): Observable<Device> {
+    return this.http.post<Device>(`${environment.mpsServer}/api/v1/devices/resolve/${guid}`, null).pipe(
       catchError((err) => {
         throw err
       })
@@ -429,6 +443,21 @@ export class DevicesService {
         throw err
       })
     )
+  }
+
+  // Joins an in-flight getDevice for the same device (e.g. the toolbar and general components'
+  // simultaneous ngOnInit calls) instead of starting a second request. Nothing is cached after it.
+  getDeviceShared(guid: string): Observable<Device> {
+    const existing = this.deviceInflight.get(guid)
+    if (existing) {
+      return existing
+    }
+    const request = this.getDevice(guid).pipe(
+      finalize(() => this.deviceInflight.delete(guid)),
+      shareReplay({ bufferSize: 1, refCount: false })
+    )
+    this.deviceInflight.set(guid, request)
+    return request
   }
 
   getDevice(guid: string): Observable<Device> {

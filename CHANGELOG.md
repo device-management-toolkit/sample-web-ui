@@ -1,3 +1,38 @@
+# [4.15.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.14.0...v4.15.0) (2026-12-16)
+
+
+### Features
+
+* **devices:** edit the friendly name of a CIRA device ([#3755](https://github.com/device-management-toolkit/sample-web-ui/issues/3755)) ([d3b1716](https://github.com/device-management-toolkit/sample-web-ui/commit/d3b1716a34dab4e0c2b76f9a64d5fcb2a2321e4d)), closes [device-management-toolkit/console#1382](https://github.com/device-management-toolkit/console/issues/1382)
+
+# [4.14.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.13.0...v4.14.0) (2026-12-16)
+
+
+### Features
+
+* **devices:** add an unreachable device anyway and verify it later ([#3737](https://github.com/device-management-toolkit/sample-web-ui/issues/3737)) ([9f33b08](https://github.com/device-management-toolkit/sample-web-ui/commit/9f33b08f22675eec23c35d3975f9b29c172b1f5c)), closes [device-management-toolkit/console#1382](https://github.com/device-management-toolkit/console/issues/1382)
+
+# [4.13.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.12.0...v4.13.0) (2026-12-16)
+
+
+### Features
+
+* **devices:** add direct devices, tag-only CIRA edits, and record fields ([#3689](https://github.com/device-management-toolkit/sample-web-ui/issues/3689)) ([301c2ae](https://github.com/device-management-toolkit/sample-web-ui/commit/301c2aeb2b7f4b32fd7708d9a894d475f0fc949f)), closes [device-management-toolkit/console#1382](https://github.com/device-management-toolkit/console/issues/1382) [device-management-toolkit/console#1382](https://github.com/device-management-toolkit/console/issues/1382)
+
+# [4.12.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.11.0...v4.12.0) (2026-12-15)
+
+
+### Features
+
+* **devices:** add skip AMT certificate check to download rpc ([8db74f5](https://github.com/device-management-toolkit/sample-web-ui/commit/8db74f52a4afaf7e08a0de559931d67c68de02b7))
+
+# [4.11.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.10.0...v4.11.0) (2026-12-15)
+
+
+### Features
+
+* **devices:** search what devices reported and highlight matches ([#3759](https://github.com/device-management-toolkit/sample-web-ui/issues/3759)) ([757ae17](https://github.com/device-management-toolkit/sample-web-ui/commit/757ae1763ebdb92cb6496c46f4acb15408340c8a))
+
 # [4.10.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.9.0...v4.10.0) (2026-12-14)
 
 

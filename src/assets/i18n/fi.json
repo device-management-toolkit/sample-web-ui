@@ -131,6 +131,50 @@
     "description": "Viesti TLS:n käytöstä",
     "value": "Käytä TLS:ää."
   },
+  "addDevice.ciraReadOnly": {
+    "description": "Notice shown when editing a CIRA device",
+    "value": "Tämä laite muodostaa yhteyden CIRA:n kautta ja se rekisteröitiin aktivoinnin aikana. Tässä voi muokata vain sen ystävällistä nimeä ja tunnisteita."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Tämä laite on jo Löydetty-luettelossa. Siirretäänkö se Hallittu-luetteloon?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Siirrä hallittuihin"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Testataan yhteyttä laitteeseen…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Lisää silti"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Korjaa tiedot ja yritä uudelleen, tai valitse Lisää silti ja vahvista myöhemmin."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Tämä laite on jo Löydetty-luettelossa. Siirretäänkö se Hallittu-luetteloon?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Siirrä hallittuihin"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Testataan yhteyttä laitteeseen…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Lisää silti"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Korjaa tiedot ja yritä uudelleen, tai valitse Lisää silti ja vahvista myöhemmin."
+  },
   "alarm.errorAdding": {
     "description": "Virhe lisätty",
     "value": "Virhe hälytystapahtumien lisäämisessä"
@@ -985,13 +1029,21 @@
     "description": "Virhe epäonnistui virranhallintatoiminnot",
     "value": "Toiminto epäonnistui"
   },
+  "devices.search.matchedFields": {
+    "description": "Label for the icon whose tooltip lists the device values the search matched that have no table column",
+    "value": "Täsmäävät kentät"
+  },
+  "devices.filter.searchingMore": {
+    "description": "Hint under the devices search box while later pages are searched to fill the page with matches",
+    "value": "Haetaan lisää laitteita…"
+  },
   "devices.filter.searchHint": {
     "description": "Vihje teksti laitteiden hakukentän alla",
-    "value": "Kirjoita teksti suodattaaksesi nykyisen sivun"
+    "value": "Kirjoita tekstiä etsiäksesi laitteita"
   },
   "devices.filter.searchPlaceholder": {
     "description": "Paikkamerkki teksti laitteiden hakukenttään",
-    "value": "Suodata laitteet..."
+    "value": "Etsi laitteita..."
   },
   "devices.filter.tags": {
     "description": "Tunniste laitteiden suodattamiseen tunnisteiden avulla",
@@ -1092,6 +1144,30 @@
   "devices.table.tags": {
     "description": "Taulukon sarakkeen otsikko tunnisteille",
     "value": "Tunnisteet"
+  },
+  "devices.table.connectionType": {
+    "description": "Table column header for the connection type (CIRA or Direct)",
+    "value": "Yhteys"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "Vahvistamaton"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "Console ei saanut yhteyttä tähän laitteeseen, kun se lisättiin. Laite vahvistetaan, kun avaat sen."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "Laite vahvistettu"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "Tämä laite on jo rekisteröity omana tietueenaan. Poistetaanko tämä kaksoiskappale?"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} on jo rekisteröity nimellä {{existing}}. Poistetaanko kaksoiskappale {{duplicate}}?"
   },
   "deviceToolbar.power.off": {
     "description": "Virtatilan vihjeteksti tilalle pois päältä",
@@ -1670,6 +1746,30 @@
   "general.amtSummaryDescription": {
     "description": "Kuvaus AMT-yhteenvetokortille",
     "value": "Yhteenveto AMT-tiedoista"
+  },
+  "general.deviceInfoDescription": {
+    "description": "Subtitle for the device information card on the General tab",
+    "value": "Laitteen ilmoittamat tiedot"
+  },
+  "general.connectionType": {
+    "description": "Label for how the device connects to Console (CIRA or Direct)",
+    "value": "Yhteystyyppi"
+  },
+  "general.createdDate": {
+    "description": "Label for when the device was added to Console",
+    "value": "Lisätty"
+  },
+  "general.deviceId": {
+    "description": "Label for the Console-generated device ID",
+    "value": "Laitetunnus"
+  },
+  "general.lastUpdated": {
+    "description": "Label for when the device record was last edited",
+    "value": "Viimeksi päivitetty"
+  },
+  "general.productType": {
+    "description": "Label for the product type recorded on the device",
+    "value": "Tuotetyyppi"
   },
   "general.amtTrustedDNSSuffix": {
     "description": "AMT Trusted DNS Suffix -merkki",
@@ -3850,6 +3950,14 @@
   "downloadRpc.auth.token": {
     "description": "Luo tunnus -todentamisvaihtoehto",
     "value": "Luo tunnus"
+  },
+  "downloadRpc.skipAmtCertCheck.label": {
+    "description": "AMT-varmenteen tarkistuksen ohitusvaihtoehdon nimi",
+    "value": "Ohita AMT-varmenteen tarkistus"
+  },
+  "downloadRpc.skipAmtCertCheck.hint": {
+    "description": "Vihje AMT-varmenteen tarkistuksen ohitusvaihtoehdon alla",
+    "value": "Yhdistä AMT:hen TLS:n kautta tarkistamatta AMT:n varmennetta, esimerkiksi kun AMT käyttää itse allekirjoitettua varmennetta. Jätä valitsematta, ellei yhteys epäonnistu."
   },
   "downloadRpc.download": {
     "description": "Lataa-painikkeen teksti",

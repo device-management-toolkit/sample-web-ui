@@ -30,7 +30,7 @@
               @if (amtVersion()) {
                 {{ amtVersion() }}
               } @else {
-                {{ this.device?.deviceInfo?.fwVersion }}
+                {{ device()?.deviceInfo?.fwVersion }}
               }
             </span>
           }
@@ -54,6 +54,36 @@
               {{ amtSKU() }}
             </span>
           }
+        </div>
+        <div class="flex flex-50">
+          <p>{{ 'general.connectionType.value' | translate }}</p>
+        </div>
+        <div class="flex flex-50 justify-end">
+          <span class="mat-font-body-lg" data-cy="connectionType">{{ connectionType() }}</span>
+        </div>
+        <div class="flex flex-50">
+          <p>{{ 'general.productType.value' | translate }}</p>
+        </div>
+        <div class="flex flex-50 justify-end">
+          <span class="mat-font-body-lg" data-cy="productType">{{ productType() }}</span>
+        </div>
+        <div class="flex flex-50">
+          <p>{{ 'general.deviceId.value' | translate }}</p>
+        </div>
+        <div class="flex flex-50 justify-end">
+          <span class="mat-font-body-sm" data-cy="deviceId">{{ device()?.id }}</span>
+        </div>
+        <div class="flex flex-50">
+          <p>{{ 'general.createdDate.value' | translate }}</p>
+        </div>
+        <div class="flex flex-50 justify-end">
+          <span class="mat-font-body-lg" data-cy="createdDate">{{ device()?.createdDate | date: 'medium' }}</span>
+        </div>
+        <div class="flex flex-50">
+          <p>{{ 'general.lastUpdated.value' | translate }}</p>
+        </div>
+        <div class="flex flex-50 justify-end">
+          <span class="mat-font-body-lg" data-cy="lastUpdated">{{ device()?.lastUpdated | date: 'medium' }}</span>
         </div>
       </div>
     </mat-card-content>
@@ -215,3 +245,22 @@
     </mat-card-content>
   </mat-card>
 </div>
+@if (deviceInfoSections().length) {
+  <!-- Everything the device reported, one card per section, after the AMT cards. -->
+  <div data-cy="deviceInfoCard">
+    <app-device-info-sections
+      [sections]="deviceInfoSections()"
+      [cards]="true"
+      [subtitle]="
+        deviceInfoLastSynced()
+          ? ('general.deviceInfoDescription.value' | translate) +
+            ' (' +
+            ('devices.discoveredPane.lastSynced.value' | translate) +
+            ': ' +
+            deviceInfoLastSynced() +
+            ')'
+          : ('general.deviceInfoDescription.value' | translate)
+      "
+      idPrefix="general-device-info" />
+  </div>
+}

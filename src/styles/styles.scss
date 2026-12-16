@@ -32,6 +32,14 @@ mat-sidenav-container {
   white-space: break-spaces;
 }
 
+// Search matches in the devices table and the device pane (appHighlight). The CSS Custom Highlight
+// API paints these ranges without changing the DOM, so it has to be a global rule.
+::highlight(devices-filter),
+::highlight(device-pane-filter) {
+  background-color: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
 // Long values with no spaces (CSME ID, hashes, DNS names) wrap instead of overflowing their column.
 .break-anywhere {
   overflow-wrap: anywhere;

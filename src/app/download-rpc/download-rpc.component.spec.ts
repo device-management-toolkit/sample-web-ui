@@ -292,7 +292,8 @@ describe('DownloadRpcComponent', () => {
       os: 'linux',
       authMode: 'token',
       profile: 'ccmProfile',
-      domain: ''
+      domain: '',
+      skipAmtCertCheck: false
     })
     component.onProfileOrCommandChange()
     component.onSubmit()
@@ -321,7 +322,8 @@ describe('DownloadRpcComponent', () => {
       os: 'linux',
       authMode: 'none',
       profile: 'acmProfile',
-      domain: 'dom1'
+      domain: 'dom1',
+      skipAmtCertCheck: false
     })
     component.onProfileOrCommandChange()
     component.onSubmit()
@@ -356,7 +358,8 @@ describe('DownloadRpcComponent', () => {
       os: 'linux',
       authMode: 'token',
       profile: '',
-      domain: ''
+      domain: '',
+      skipAmtCertCheck: false
     })
     component.onProfileOrCommandChange()
     component.onSubmit()
@@ -391,7 +394,8 @@ describe('DownloadRpcComponent', () => {
       os: 'linux',
       authMode: 'token',
       profile: 'acmProfile',
-      domain: 'dom1'
+      domain: 'dom1',
+      skipAmtCertCheck: false
     })
     component.onProfileOrCommandChange()
     expect(component.form.valid).toBe(true)
@@ -418,7 +422,8 @@ describe('DownloadRpcComponent', () => {
       os: 'windows',
       authMode: 'token',
       profile: 'acmProfile',
-      domain: 'dom1'
+      domain: 'dom1',
+      skipAmtCertCheck: false
     })
     component.onProfileOrCommandChange()
     component.onSubmit()
@@ -431,6 +436,33 @@ describe('DownloadRpcComponent', () => {
       arch: 'x64',
       auth: { mode: 'none' }
     })
+  })
+
+  it('offers an unchecked skip AMT certificate check box for every command', () => {
+    for (const command of [
+      'activate',
+      'deactivate',
+      'discovery',
+      'healthcheck'
+    ]) {
+      component.form.get('command')?.setValue(command)
+      component.onProfileOrCommandChange()
+      fixture.detectChanges()
+      expect(fixture.nativeElement.querySelector('[data-cy="skipAmtCertCheck"]')).toBeTruthy()
+    }
+    expect(component.form.get('skipAmtCertCheck')?.value).toBe(false)
+  })
+
+  it('sends skipAmtCertCheck only when the box is checked', () => {
+    vi.spyOn(component as any, 'saveBlob').mockImplementation(() => undefined)
+    component.form.patchValue({ command: 'deactivate', version: 'v3.0.1', os: 'linux' })
+    component.onProfileOrCommandChange()
+    component.onSubmit()
+    expect(downloadServiceSpy.buildPackage.mock.calls[0][0].skipAmtCertCheck).toBeUndefined()
+
+    component.form.get('skipAmtCertCheck')?.setValue(true)
+    component.onSubmit()
+    expect(downloadServiceSpy.buildPackage.mock.calls[1][0].skipAmtCertCheck).toBe(true)
   })
 
   it('shows only the fields each command uses', () => {
@@ -482,7 +514,8 @@ describe('DownloadRpcComponent', () => {
       os: 'linux',
       authMode: 'token',
       profile: '',
-      domain: ''
+      domain: '',
+      skipAmtCertCheck: false
     })
     component.onProfileOrCommandChange()
     component.onSubmit()
@@ -503,7 +536,8 @@ describe('DownloadRpcComponent', () => {
       os: 'linux',
       authMode: 'token',
       profile: '',
-      domain: ''
+      domain: '',
+      skipAmtCertCheck: false
     })
     component.onProfileOrCommandChange()
     component.onSubmit()
