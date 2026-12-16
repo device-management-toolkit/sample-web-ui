@@ -687,7 +687,78 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.refreshPaneDevice(device.guid)
       return
     }
+    if (device.deviceInfo?.guidUnresolved) {
+      this.resolveThenOpen(device)
+      return
+    }
     await this.navigateTo(device.guid)
+  }
+
+  // The device was added while Console could not reach it, so its GUID is a placeholder.
+  // Ask Console to read the real AMT UUID before opening the device page.
+  private resolveThenOpen(device: Device): void {
+    this.isLoading.set(true)
+    this.devicesService
+      .resolveDeviceGUID(device.guid)
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: (resolved) => {
+          if (resolved.guid !== device.guid) {
+            this.snackBar.open(
+              this.translate.instant('devices.unresolved.resolved.value'),
+              undefined,
+              SnackbarDefaults.defaultSuccess
+            )
+          }
+          void this.navigateTo(resolved.guid)
+        },
+        error: (err) => {
+          // 409: the AMT UUID already has its own record, so this entry is a duplicate.
+          if (err?.status === 409) {
+            this.offerToDeleteDuplicate(device, err?.error?.message)
+            return
+          }
+          // 400: Console still could not read the AMT UUID. Say why and stay on the list: the
+          // device page could not reach the device either, and its own notice would hide the reason.
+          if (err?.status === 400 && err?.error?.message) {
+            this.snackBar.open(err.error.message, undefined, SnackbarDefaults.longError)
+            return
+          }
+          void this.navigateTo(device.guid)
+        }
+      })
+  }
+
+  // Console's 409 names the AMT UUID of the record the device already has. Name both
+  // records in the question, so the user can see which entry goes and which one stays.
+  private offerToDeleteDuplicate(device: Device, reason?: string): void {
+    const existingGuid = reason?.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i)?.[0].toLowerCase()
+    const existing = this.devices.data.find((d) => d.guid?.toLowerCase() === existingGuid)
+    const data = existingGuid
+      ? {
+          message: 'devices.unresolved.duplicateOf',
+          params: {
+            duplicate: this.describeRecord(device),
+            existing: existing ? this.describeRecord(existing) : existingGuid
+          }
+        }
+      : { message: 'devices.unresolved.duplicate' }
+    this.dialog
+      .open(AreYouSureDialogComponent, { data })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result !== true) return
+        this.devicesService.sendDeactivate(device.guid).subscribe({
+          next: () => this.getDevices(),
+          error: (err) => console.error(err)
+        })
+      })
+  }
+
+  // A record as the user knows it from the list: its name, with the address when it has both.
+  private describeRecord(device: Device): string {
+    const name = device.friendlyName || device.hostname || device.guid
+    return device.hostname && device.hostname !== name ? `${name} (${device.hostname})` : name
   }
 
   // rpc-go may have synced since the list was loaded, so fetch the latest copy while the

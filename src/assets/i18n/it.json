@@ -135,6 +135,26 @@
     "description": "Notice shown when editing a CIRA device",
     "value": "Questo dispositivo si connette tramite CIRA ed è stato registrato durante l’attivazione. Qui è possibile modificare solo i tag."
   },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Questo dispositivo è già in Scoperto. Spostarlo in Gestito?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Sposta in Gestito"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Verifica della connessione al dispositivo…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Aggiungi comunque"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Correggi i dati e riprova, oppure seleziona Aggiungi comunque per verificare in seguito."
+  },
   "alarm.errorAdding": {
     "description": "Errore durante l'aggiunta",
     "value": "Errore durante l'aggiunta di occorrenze di allarme"
@@ -1104,6 +1124,26 @@
   "devices.table.connectionType": {
     "description": "Table column header for the connection type (CIRA or Direct)",
     "value": "Connessione"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "Non verificato"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "Console non è riuscito a raggiungere questo dispositivo quando è stato aggiunto. Viene verificato quando lo apri."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "Dispositivo verificato"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "Questo dispositivo è già registrato con un proprio record. Eliminare questa voce duplicata?"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} è già registrato come {{existing}}. Eliminare la voce duplicata {{duplicate}}?"
   },
   "deviceToolbar.power.off": {
     "description": "Tooltip di alimentazione per spento",

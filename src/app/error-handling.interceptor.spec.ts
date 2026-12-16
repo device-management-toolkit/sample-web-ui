@@ -144,6 +144,19 @@ describe('ErrorHandlingInterceptor', () => {
     req.flush({}, { status: 409, statusText: 'Conflict' })
   })
 
+  it('leaves a 409 from the device GUID check to the caller', () => {
+    let status = 0
+    httpClient.post('/api/v1/devices/resolve/guid-1', null).subscribe({
+      error: (err) => (status = err.status)
+    })
+
+    const req = httpMock.expectOne('/api/v1/devices/resolve/guid-1')
+    req.flush({}, { status: 409, statusText: 'Conflict' })
+
+    expect(status).toBe(409)
+    expect(dialog.open).not.toHaveBeenCalled()
+  })
+
   it('should handle 504 error and show snackbar', () => {
     httpClient.get('/test').subscribe()
 

@@ -135,6 +135,26 @@
     "description": "Notice shown when editing a CIRA device",
     "value": "מכשיר זה מתחבר דרך CIRA ונרשם במהלך ההפעלה. ניתן לערוך כאן רק את התגיות שלו."
   },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "מכשיר זה כבר נמצא תחת ״התגלה״. להעביר אותו אל ״מנוהל״?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "העבר אל ״מנוהל״"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "בודק את החיבור למכשיר…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "הוסף בכל זאת"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "תקן את הפרטים ונסה שוב, או בחר ״הוסף בכל זאת״ כדי לאמת מאוחר יותר."
+  },
   "alarm.errorAdding": {
     "description": "שגיאה להוספת",
     "value": "שגיאה הוספת התרחשויות אזעקה"
@@ -1104,6 +1124,26 @@
   "devices.table.connectionType": {
     "description": "Table column header for the connection type (CIRA or Direct)",
     "value": "חיבור"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "לא מאומת"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "Console לא הצליח להגיע למכשיר זה כשנוסף. הוא מאומת כשפותחים אותו."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "המכשיר אומת"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "מכשיר זה כבר רשום ברשומה משלו. למחוק את הרשומה הכפולה הזו?"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} כבר רשום בתור {{existing}}. למחוק את הרשומה הכפולה {{duplicate}}?"
   },
   "deviceToolbar.power.off": {
     "description": "רמז מצב צריכת חשמל עבור כבוי",

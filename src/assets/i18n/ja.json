@@ -135,6 +135,26 @@
     "description": "Notice shown when editing a CIRA device",
     "value": "このデバイスは CIRA 経由で接続し、アクティベーション時に登録されました。ここで編集できるのはタグのみです。"
   },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "このデバイスはすでに「検出済み」にあります。「管理対象」に移動しますか？"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "管理対象に移動"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "デバイスへの接続をテストしています…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "このまま追加"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "内容を修正して再試行するか、「このまま追加」を選択して後で確認してください。"
+  },
   "alarm.errorAdding": {
     "description": "エラーの追加について",
     "value": "アラーム発生の追加に失敗しました"
@@ -1104,6 +1124,26 @@
   "devices.table.connectionType": {
     "description": "Table column header for the connection type (CIRA or Direct)",
     "value": "接続"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "未確認"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "追加時に Console はこのデバイスに接続できませんでした。デバイスを開くと確認されます。"
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "デバイスを確認しました"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "このデバイスはすでに別のレコードとして登録されています。この重複エントリを削除しますか？"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} はすでに {{existing}} として登録されています。重複エントリ {{duplicate}} を削除しますか？"
   },
   "deviceToolbar.power.off": {
     "description": "電源オフのツールチップ",

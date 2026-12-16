@@ -135,6 +135,26 @@
     "description": "Notice shown when editing a CIRA device",
     "value": "Dit apparaat maakt verbinding via CIRA en is tijdens de activering geregistreerd. Hier kunnen alleen de tags worden bewerkt."
   },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Dit apparaat staat al in Ontdekt. Verplaatsen naar Beheerd?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Verplaatsen naar Beheerd"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Verbinding met het apparaat wordt getest…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Toch toevoegen"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Corrigeer de gegevens en probeer het opnieuw, of selecteer Toch toevoegen om later te verifiëren."
+  },
   "alarm.errorAdding": {
     "description": "Fout bij toevoegen",
     "value": "Fout bij het toevoegen van alarmmeldingen"
@@ -1112,6 +1132,26 @@
   "devices.table.connectionType": {
     "description": "Table column header for the connection type (CIRA or Direct)",
     "value": "Verbinding"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "Niet geverifieerd"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "Console kon dit apparaat niet bereiken toen het werd toegevoegd. Het wordt geverifieerd wanneer u het opent."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "Apparaat geverifieerd"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "Dit apparaat is al geregistreerd onder een eigen record. Deze dubbele vermelding verwijderen?"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} is al geregistreerd als {{existing}}. De dubbele vermelding {{duplicate}} verwijderen?"
   },
   "deviceToolbar.power.off": {
     "description": "Energie-tooltip voor uitgeschakeld",
