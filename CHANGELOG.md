@@ -1,3 +1,10 @@
+# [4.15.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.14.0...v4.15.0) (2026-12-16)
+
+
+### Features
+
+* **devices:** edit the friendly name of a CIRA device ([#3755](https://github.com/device-management-toolkit/sample-web-ui/issues/3755)) ([d3b1716](https://github.com/device-management-toolkit/sample-web-ui/commit/d3b1716a34dab4e0c2b76f9a64d5fcb2a2321e4d)), closes [device-management-toolkit/console#1382](https://github.com/device-management-toolkit/console/issues/1382)
+
 # [4.14.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.13.0...v4.14.0) (2026-12-16)
 
 
