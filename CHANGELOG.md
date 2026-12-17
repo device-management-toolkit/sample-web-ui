@@ -1,3 +1,10 @@
+# [4.16.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.15.0...v4.16.0) (2026-12-17)
+
+
+### Features
+
+* **devices:** show whether a CIRA device is connected in the list ([#3779](https://github.com/device-management-toolkit/sample-web-ui/issues/3779)) ([6ca3fc3](https://github.com/device-management-toolkit/sample-web-ui/commit/6ca3fc3a5ff1cc7c29c0a61dd7d63c639002f518))
+
 # [4.15.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.14.0...v4.15.0) (2026-12-16)
 
 
