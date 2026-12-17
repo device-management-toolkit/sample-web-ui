@@ -175,6 +175,14 @@
     "description": "Warning shown with the Add anyway button",
     "value": "Correggi i dati e riprova, oppure seleziona Aggiungi comunque per verificare in seguito."
   },
+  "addDevice.adoptAnyway": {
+    "description": "Label the submit button takes after Console could not reach a discovered device being adopted; adopts it anyway",
+    "value": "Adotta comunque"
+  },
+  "addDevice.adoptAnywayWarning": {
+    "description": "Warning shown with the Adopt anyway button",
+    "value": "Correggi i dati e riprova, oppure seleziona Adotta comunque per adottare il dispositivo senza test."
+  },
   "alarm.errorAdding": {
     "description": "Errore durante l'aggiunta",
     "value": "Errore durante l'aggiunta di occorrenze di allarme"

@@ -175,6 +175,14 @@
     "description": "Warning shown with the Add anyway button",
     "value": "תקן את הפרטים ונסה שוב, או בחר ״הוסף בכל זאת״ כדי לאמת מאוחר יותר."
   },
+  "addDevice.adoptAnyway": {
+    "description": "Label the submit button takes after Console could not reach a discovered device being adopted; adopts it anyway",
+    "value": "אמץ בכל זאת"
+  },
+  "addDevice.adoptAnywayWarning": {
+    "description": "Warning shown with the Adopt anyway button",
+    "value": "תקן את הפרטים ונסה שוב, או בחר ״אמץ בכל זאת״ כדי לאמץ את המכשיר ללא בדיקה."
+  },
   "alarm.errorAdding": {
     "description": "שגיאה להוספת",
     "value": "שגיאה הוספת התרחשויות אזעקה"

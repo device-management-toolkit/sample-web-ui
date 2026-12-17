@@ -175,6 +175,14 @@
     "description": "Warning shown with the Add anyway button",
     "value": "Corrigeer de gegevens en probeer het opnieuw, of selecteer Toch toevoegen om later te verifiëren."
   },
+  "addDevice.adoptAnyway": {
+    "description": "Label the submit button takes after Console could not reach a discovered device being adopted; adopts it anyway",
+    "value": "Toch overnemen"
+  },
+  "addDevice.adoptAnywayWarning": {
+    "description": "Warning shown with the Adopt anyway button",
+    "value": "Corrigeer de gegevens en probeer het opnieuw, of selecteer Toch overnemen om het apparaat zonder test over te nemen."
+  },
   "alarm.errorAdding": {
     "description": "Fout bij toevoegen",
     "value": "Fout bij het toevoegen van alarmmeldingen"

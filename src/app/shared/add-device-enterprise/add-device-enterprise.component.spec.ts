@@ -169,6 +169,15 @@ describe('AddDeviceEnterpriseComponent with existing device', () => {
     expect(component.form.get('allowSelfSigned')?.value).toBe(false)
   })
 
+  it('should save an edit of a managed device without a connection test', () => {
+    const editDeviceSpy = TestBed.inject(DevicesService).editDevice as unknown as MockInstance
+
+    component.submitForm()
+
+    expect(editDeviceSpy).toHaveBeenCalledTimes(1)
+    expect(editDeviceSpy.mock.calls[0]).toHaveLength(1)
+  })
+
   it('should keep every field editable for a direct-connect device', () => {
     expect(component.isEdit).toBe(true)
     expect(component.isCIRA).toBe(false)
@@ -290,8 +299,90 @@ describe('AddDeviceEnterpriseComponent with CIRA device', () => {
     component.submitForm()
 
     expect(editDeviceSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ guid: 'discovered-guid', username: 'admin', password: 'P@ssw0rd' })
+      expect.objectContaining({ guid: 'discovered-guid', username: 'admin', password: 'P@ssw0rd' }),
+      true
     )
+  })
+
+  describe('adopting a discovered device', () => {
+    beforeEach(() => {
+      TestBed.resetTestingModule()
+      configure({
+        hostname: '10.0.0.7',
+        friendlyName: 'Discovered',
+        guid: 'discovered-guid',
+        deviceInfo: { discovered: true },
+        tags: []
+      })
+      component.form.patchValue({ username: 'admin', password: 'P@ssw0rd' })
+    })
+
+    it('tests the connection and moves the device to Managed when it works', () => {
+      component.submitForm()
+
+      expect(editDeviceSpy).toHaveBeenCalledWith(expect.objectContaining({ guid: 'discovered-guid' }), true)
+      expect(dialogCloseSpy).toHaveBeenCalledWith({ submitted: true })
+    })
+
+    it('shows the reason when the test fails and offers Adopt anyway', () => {
+      editDeviceSpy.mockReturnValue(
+        throwError(() => ({ status: 400, error: { message: '10.0.0.7 could not be reached.' } }))
+      )
+
+      component.submitForm()
+      fixture.detectChanges()
+
+      expect(dialogCloseSpy).not.toHaveBeenCalled()
+      expect(fixture.nativeElement.querySelector('[data-cy="addFailureReason"]').textContent).toContain(
+        '10.0.0.7 could not be reached.'
+      )
+      expect(fixture.nativeElement.querySelector('[data-cy="addFailureWarning"]').textContent).toContain(
+        'addDevice.adoptAnywayWarning.value'
+      )
+      expect(fixture.nativeElement.querySelector('[data-cy="adoptAnyway"]').textContent).toContain(
+        'addDevice.adoptAnyway.value'
+      )
+      expect(fixture.nativeElement.querySelector('[data-cy="addAnyway"]')).toBeNull()
+    })
+
+    it('moves the device to Managed without a test on Adopt anyway', () => {
+      editDeviceSpy.mockReturnValue(throwError(() => ({ status: 400, error: { message: 'no answer' } })))
+      component.submitForm()
+      const pending = new Subject<object>()
+      editDeviceSpy.mockReturnValue(pending)
+
+      component.submitForm()
+      fixture.detectChanges()
+
+      expect(editDeviceSpy).toHaveBeenLastCalledWith(expect.objectContaining({ guid: 'discovered-guid' }), false)
+      expect(component.saving()).toBe(true)
+      expect(fixture.nativeElement.querySelector('[data-cy="testingConnection"]')).toBeNull()
+
+      component.submitForm()
+      expect(editDeviceSpy).toHaveBeenCalledTimes(2)
+
+      pending.next({})
+      expect(dialogCloseSpy).toHaveBeenCalledWith({ submitted: true })
+    })
+
+    it('shows the connection test while Console checks the device', () => {
+      editDeviceSpy.mockReturnValue(new Subject<never>())
+
+      component.submitForm()
+      fixture.detectChanges()
+
+      expect(fixture.nativeElement.querySelector('[data-cy="testingConnection"]')).not.toBeNull()
+    })
+
+    it('tests again when a field changes after a failed test', () => {
+      editDeviceSpy.mockReturnValue(throwError(() => ({ status: 400, error: { message: 'no answer' } })))
+      component.submitForm()
+
+      component.form.patchValue({ password: 'An0therP@ss' })
+      component.submitForm()
+
+      expect(editDeviceSpy).toHaveBeenLastCalledWith(expect.objectContaining({ password: 'An0therP@ss' }), true)
+    })
   })
 
   it('should treat a legacy row with an MPS username but no connectionType as CIRA', () => {

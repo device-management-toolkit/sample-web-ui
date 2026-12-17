@@ -175,6 +175,14 @@
     "description": "Warning shown with the Add anyway button",
     "value": "صحّح البيانات وأعد المحاولة، أو اختر «إضافة على أي حال» للتحقق لاحقًا."
   },
+  "addDevice.adoptAnyway": {
+    "description": "Label the submit button takes after Console could not reach a discovered device being adopted; adopts it anyway",
+    "value": "تبنّي على أي حال"
+  },
+  "addDevice.adoptAnywayWarning": {
+    "description": "Warning shown with the Adopt anyway button",
+    "value": "صحّح البيانات وأعد المحاولة، أو اختر «تبنّي على أي حال» لتبنّي الجهاز دون اختبار."
+  },
   "alarm.errorAdding": {
     "description": "خطأ في الإضافة",
     "value": "خطأ في إضافة حالات الإنذار"

@@ -190,7 +190,9 @@
       <!-- not sortable: productType is computed, not a real Device property -->
       <mat-header-cell *matHeaderCellDef>{{ 'devices.table.productType.value' | translate }}</mat-header-cell>
       <mat-cell *matCellDef="let element">
-        <span class="product-type-chip" appHighlightTarget>{{ getProductType(element) }}</span>
+        @if (getProductType(element); as productType) {
+          <span class="product-type-chip" appHighlightTarget>{{ productType }}</span>
+        }
       </mat-cell>
     </ng-container>
     <!-- connectionType Column: CIRA or Direct, as recorded by Console -->

@@ -175,6 +175,14 @@
     "description": "Warning shown with the Add anyway button",
     "value": "Corrija los datos y vuelva a intentarlo, o seleccione Agregar de todos modos para verificarlo más tarde."
   },
+  "addDevice.adoptAnyway": {
+    "description": "Label the submit button takes after Console could not reach a discovered device being adopted; adopts it anyway",
+    "value": "Adoptar de todos modos"
+  },
+  "addDevice.adoptAnywayWarning": {
+    "description": "Warning shown with the Adopt anyway button",
+    "value": "Corrija los datos y vuelva a intentarlo, o seleccione Adoptar de todos modos para adoptar el dispositivo sin prueba."
+  },
   "alarm.errorAdding": {
     "description": "Error al añadir",
     "value": "Error al añadir ocurrencias de alarma"
