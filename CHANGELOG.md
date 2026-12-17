@@ -1,3 +1,10 @@
+## [4.17.2](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.17.1...v4.17.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **devices:** test the connection on submit only, not on add anyway ([#3780](https://github.com/device-management-toolkit/sample-web-ui/issues/3780)) ([daaae9a](https://github.com/device-management-toolkit/sample-web-ui/commit/daaae9ad75ca4ca688a0a199abd5e9475801a25d)), closes [console#1504](https://github.com/console/issues/1504)
+
 ## [4.17.1](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.17.0...v4.17.1) (2026-12-17)
 
 
