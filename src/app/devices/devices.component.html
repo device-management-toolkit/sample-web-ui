@@ -105,6 +105,9 @@
     [dataSource]="devices"
     [trackBy]="trackDevice"
     matSort
+    [matSortActive]="activeSort().active"
+    [matSortDirection]="activeSort().direction"
+    (matSortChange)="sortChanged($event)"
     [style.--action-count]="actionCount"
     [appHighlight]="searchTerm()"
     highlightName="devices-filter">
@@ -148,18 +151,29 @@
             >manage_search</mat-icon
           >
         }
+        @if (element.deviceInfo?.guidUnresolved) {
+          <span
+            class="unresolved-guid"
+            data-cy="unresolvedGuid"
+            [matTooltip]="'devices.unresolved.tooltip.value' | translate"
+            >{{ 'devices.unresolved.label.value' | translate }}</span
+          >
+        }
       </mat-cell>
     </ng-container>
     <!-- guid Column -->
     <ng-container matColumnDef="guid">
-      <mat-header-cell *matHeaderCellDef> {{ 'devices.table.guid.value' | translate }}</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef mat-sort-header> {{ 'devices.table.guid.value' | translate }}</mat-header-cell>
       <mat-cell data-cy="guid" *matCellDef="let element" appHighlightTarget>
         {{ element.guid }}
       </mat-cell>
     </ng-container>
     <!-- status Column -->
     <ng-container matColumnDef="status">
-      <mat-header-cell *matHeaderCellDef> {{ 'devices.table.status.value' | translate }}</mat-header-cell>
+      <!-- sorts on connection status; the column is shown in cloud mode only -->
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        {{ 'devices.table.status.value' | translate }}
+      </mat-header-cell>
       <mat-cell *matCellDef="let element">
         @if (isCloudMode) {
           {{ translateConnectionStatus(element.connectionStatus) }}
@@ -182,7 +196,17 @@
     <!-- connectionType Column: CIRA or Direct, as recorded by Console -->
     <ng-container matColumnDef="connectionType">
       <mat-header-cell *matHeaderCellDef>{{ 'devices.table.connectionType.value' | translate }}</mat-header-cell>
-      <mat-cell *matCellDef="let element" data-cy="connectionType">{{ getConnectionType(element) }}</mat-cell>
+      <mat-cell *matCellDef="let element" data-cy="connectionType">
+        @if (getConnectionState(element); as state) {
+          <!-- A whole or broken chain link, so the state reads without relying on colour. -->
+          <mat-icon aria-hidden="true" data-cy="connectionState" [class.mat-text-primary]="state === 'connected'">{{
+            state === 'connected' ? 'link' : 'link_off'
+          }}</mat-icon>
+          <span>&nbsp;{{ getConnectionType(element) }} · {{ translateConnectionStatus(state === 'connected') }}</span>
+        } @else {
+          {{ getConnectionType(element) }}
+        }
+      </mat-cell>
     </ng-container>
     <!-- controlMode Column: only meaningful for activated devices, so it's hidden on Discovered -->
     <ng-container matColumnDef="controlMode">
@@ -199,7 +223,8 @@
     </ng-container>
     <!-- tags Column -->
     <ng-container matColumnDef="tags">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>
+      <!-- not sortable: a device has several tags -->
+      <mat-header-cell *matHeaderCellDef>
         <!-- include this always hidden icon to match spacing in the cell -->
         <mat-icon class="alwaysHidden">edit</mat-icon>
         {{ 'common.tags.value' | translate }}

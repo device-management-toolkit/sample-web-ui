@@ -416,8 +416,21 @@ export class DevicesService {
     )
   }
 
-  addDevice(device: Device): Observable<Device> {
-    return this.http.post<Device>(`${environment.mpsServer}/api/v1/devices`, device).pipe(
+  // allowUnresolved asks Console to save the device under a placeholder GUID when it
+  // cannot read the AMT UUID from the device, instead of rejecting the add.
+  addDevice(device: Device, allowUnresolved = false): Observable<Device> {
+    const url = `${environment.mpsServer}/api/v1/devices${allowUnresolved ? '?allowUnresolved=true' : ''}`
+    return this.http.post<Device>(url, device).pipe(
+      catchError((err) => {
+        throw err
+      })
+    )
+  }
+
+  // Retries the AMT UUID lookup for a device saved under a placeholder GUID. The returned
+  // device carries the real GUID once the lookup works; 409 means that GUID already has a record.
+  resolveDeviceGUID(guid: string): Observable<Device> {
+    return this.http.post<Device>(`${environment.mpsServer}/api/v1/devices/resolve/${guid}`, null).pipe(
       catchError((err) => {
         throw err
       })
@@ -466,6 +479,9 @@ export class DevicesService {
       query += '&activated=true'
     } else if (pageEvent?.status === 'discovered') {
       query += '&discovered=true'
+    }
+    if (pageEvent?.orderBy) {
+      query += `&$orderby=${encodeURIComponent(pageEvent.orderBy)}`
     }
     return this.http.get<DataWithCount<Device>>(query).pipe(
       catchError((err) => {

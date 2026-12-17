@@ -133,7 +133,47 @@
   },
   "addDevice.ciraReadOnly": {
     "description": "Notice shown when editing a CIRA device",
-    "value": "Cet appareil se connecte via CIRA et a été enregistré lors de l’activation. Seules ses balises peuvent être modifiées ici."
+    "value": "Cet appareil se connecte via CIRA et a été enregistré lors de l’activation. Seuls son nom convivial et ses balises peuvent être modifiés ici."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Cet appareil figure déjà dans Découvert. Le déplacer vers Géré ?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Déplacer vers Géré"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Test de la connexion à l’appareil…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Ajouter quand même"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Corrigez les informations et réessayez, ou sélectionnez Ajouter quand même pour vérifier plus tard."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Cet appareil figure déjà dans Découvert. Le déplacer vers Géré ?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Déplacer vers Géré"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Test de la connexion à l’appareil…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Ajouter quand même"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Corrigez les informations et réessayez, ou sélectionnez Ajouter quand même pour vérifier plus tard."
   },
   "alarm.errorAdding": {
     "description": "Erreur lors de l'ajout",
@@ -1112,6 +1152,26 @@
   "devices.table.connectionType": {
     "description": "Table column header for the connection type (CIRA or Direct)",
     "value": "Connexion"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "Non vérifié"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "Console n’a pas pu joindre cet appareil lors de son ajout. Il est vérifié lorsque vous l’ouvrez."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "Appareil vérifié"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "Cet appareil est déjà enregistré sous sa propre entrée. Supprimer cette entrée en double ?"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} est déjà enregistré en tant que {{existing}}. Supprimer l’entrée en double {{duplicate}} ?"
   },
   "deviceToolbar.power.off": {
     "description": "Info-bulle d'alimentation pour l'état éteint",

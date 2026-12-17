@@ -71,7 +71,7 @@ import { MatTooltip } from '@angular/material/tooltip'
 import { MatIcon } from '@angular/material/icon'
 import { MatButton, MatIconButton } from '@angular/material/button'
 import { MatToolbar } from '@angular/material/toolbar'
-import { MatSort } from '@angular/material/sort'
+import { MatSort, MatSortHeader, Sort } from '@angular/material/sort'
 import { MatInput } from '@angular/material/input'
 import { MatTabGroup, MatTab, MatTabLabel } from '@angular/material/tabs'
 import { MatDivider } from '@angular/material/divider'
@@ -94,6 +94,7 @@ import { adoptEligibility } from './adopt-eligibility'
     MatPrefix,
     MatIcon,
     MatSort,
+    MatSortHeader,
     MatIconButton,
     MatTooltip,
     MatProgressBar,
@@ -173,7 +174,13 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   // Labels the table works out for a device rather than storing; searched only where their column shows.
   private readonly columnLabels: Record<string, (device: Device) => string> = {
     productType: (device) => productTypeOf(device),
-    controlMode: (device) => this.translate.instant(controlModeKey(deviceControlMode(device)))
+    controlMode: (device) => this.translate.instant(controlModeKey(deviceControlMode(device))),
+    // The cell's text: the type and, for a CIRA device, its translated state.
+    connectionType: (device) => {
+      const type = connectionTypeOf(device)
+      const state = this.getConnectionState(device)
+      return state ? `${type} · ${this.translateConnectionStatus(state === 'connected')}` : type
+    }
   }
   // Per-device state that changes after the list has loaded, keyed by guid.
   public readonly powerStateByGuid = signal<Record<string, number>>({})
@@ -199,6 +206,8 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   private paneTrigger: HTMLElement | null = null
   private paneOverlay?: OverlayRef
   private paneRefresh?: Subscription
+  // The list request in flight; a newer one cancels it so an older response cannot overwrite newer rows.
+  private devicesRequest?: Subscription
   @ViewChild('paneTemplate') paneTemplate!: TemplateRef<unknown>
 
   get allCount(): number {
@@ -239,11 +248,25 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.paneRefresh?.unsubscribe()
     this.paneDevice.set(null)
     // Different tabs return different result sets, so reset paging to the first page.
+    this.resetToFirstPage()
+    this.getDevices()
+  }
+
+  // The server sorts the whole list, so a new order starts again from the first page.
+  sortChanged(sort: Sort): void {
+    // Kept so a rebuilt table (after the empty state) shows the same sort arrow.
+    this.activeSort.set(sort)
+    const field = DevicesComponent.sortFields[sort.active]
+    this.pageEvent.orderBy = field && sort.direction ? `${field} ${sort.direction}` : undefined
+    this.resetToFirstPage()
+    this.getDevices()
+  }
+
+  private resetToFirstPage(): void {
     this.pageEvent.startsFrom = 0
     if (this.paginator) {
       this.paginator.pageIndex = 0
     }
-    this.getDevices()
   }
 
   private currentTabStatus(): DeviceFilterStatus | undefined {
@@ -307,8 +330,16 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     count: 'true'
   }
 
+  // Sortable column ids mapped to the $orderby field the server sorts on.
+  private static readonly sortFields: Record<string, string> = {
+    hostname: 'hostname',
+    guid: 'guid',
+    status: 'connectionStatus'
+  }
+
+  public activeSort = signal<Sort>({ active: '', direction: '' })
+
   @ViewChild(MatPaginator) paginator!: MatPaginator
-  @ViewChild(MatSort) sort!: MatSort
 
   constructor() {
     this.selectedDevices = new SelectionModel<Device>(true, [])
@@ -329,7 +360,6 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this.devices.sort = this.sort
     this.devices.filterPredicate = (device, needle) => this.matchesSearch(device, needle)
     // The overlay stays attached; the template's @if decides whether the pane is showing,
     // which lets its leave animation run before it is removed.
@@ -341,6 +371,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.devicesRequest?.unsubscribe()
     this.paneRefresh?.unsubscribe()
     this.fillRequest?.unsubscribe()
     this.paneOverlay?.dispose()
@@ -404,6 +435,8 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getDevices(): void {
+    // Cancel first: its finalize clears isLoading, which the new request sets again below.
+    this.devicesRequest?.unsubscribe()
     this.searchPageReloadPending = false
     this.isLoading.set(true)
     // Later-page matches belong to the page being replaced.
@@ -418,7 +451,7 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     // Store previous selection before making the request
     const prevSelected = this.selectedDevices.selected.map((d) => d.guid)
 
-    this.devicesService
+    this.devicesRequest = this.devicesService
       .getDevices({ ...this.pageEvent, ...this.serverFilters() })
       .pipe(
         switchMap((res) => {
@@ -572,8 +605,12 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // The server-side filters of the current view, shared by page loads and the later-page search.
-  private serverFilters(): Pick<PageEventOptions, 'tags' | 'status'> {
-    return { tags: this.filteredTags(), status: this.currentTabStatus() }
+  private serverFilters(): Pick<PageEventOptions, 'tags' | 'status' | 'orderBy'> {
+    return {
+      tags: this.filteredTags(),
+      status: this.currentTabStatus(),
+      ...(this.pageEvent.orderBy ? { orderBy: this.pageEvent.orderBy } : {})
+    }
   }
 
   // The single writer of the table's rows: the loaded page, then any matches from later pages.
@@ -687,7 +724,78 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.refreshPaneDevice(device.guid)
       return
     }
+    if (device.deviceInfo?.guidUnresolved) {
+      this.resolveThenOpen(device)
+      return
+    }
     await this.navigateTo(device.guid)
+  }
+
+  // The device was added while Console could not reach it, so its GUID is a placeholder.
+  // Ask Console to read the real AMT UUID before opening the device page.
+  private resolveThenOpen(device: Device): void {
+    this.isLoading.set(true)
+    this.devicesService
+      .resolveDeviceGUID(device.guid)
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: (resolved) => {
+          if (resolved.guid !== device.guid) {
+            this.snackBar.open(
+              this.translate.instant('devices.unresolved.resolved.value'),
+              undefined,
+              SnackbarDefaults.defaultSuccess
+            )
+          }
+          void this.navigateTo(resolved.guid)
+        },
+        error: (err) => {
+          // 409: the AMT UUID already has its own record, so this entry is a duplicate.
+          if (err?.status === 409) {
+            this.offerToDeleteDuplicate(device, err?.error?.message)
+            return
+          }
+          // 400: Console still could not read the AMT UUID. Say why and stay on the list: the
+          // device page could not reach the device either, and its own notice would hide the reason.
+          if (err?.status === 400 && err?.error?.message) {
+            this.snackBar.open(err.error.message, undefined, SnackbarDefaults.longError)
+            return
+          }
+          void this.navigateTo(device.guid)
+        }
+      })
+  }
+
+  // Console's 409 names the AMT UUID of the record the device already has. Name both
+  // records in the question, so the user can see which entry goes and which one stays.
+  private offerToDeleteDuplicate(device: Device, reason?: string): void {
+    const existingGuid = reason?.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i)?.[0].toLowerCase()
+    const existing = this.devices.data.find((d) => d.guid?.toLowerCase() === existingGuid)
+    const data = existingGuid
+      ? {
+          message: 'devices.unresolved.duplicateOf',
+          params: {
+            duplicate: this.describeRecord(device),
+            existing: existing ? this.describeRecord(existing) : existingGuid
+          }
+        }
+      : { message: 'devices.unresolved.duplicate' }
+    this.dialog
+      .open(AreYouSureDialogComponent, { data })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result !== true) return
+        this.devicesService.sendDeactivate(device.guid).subscribe({
+          next: () => this.getDevices(),
+          error: (err) => console.error(err)
+        })
+      })
+  }
+
+  // A record as the user knows it from the list: its name, with the address when it has both.
+  private describeRecord(device: Device): string {
+    const name = device.friendlyName || device.hostname || device.guid
+    return device.hostname && device.hostname !== name ? `${name} (${device.hostname})` : name
   }
 
   // rpc-go may have synced since the list was loaded, so fetch the latest copy while the
@@ -754,17 +862,25 @@ export class DevicesComponent implements OnInit, AfterViewInit, OnDestroy {
     return connectionTypeOf(device)
   }
 
+  // Only a CIRA device holds a standing connection to Console, so only it has a
+  // connected or disconnected state to show. A Direct device has none.
+  getConnectionState(device: Device): 'connected' | 'disconnected' | '' {
+    if (connectionTypeOf(device) !== 'CIRA') return ''
+    return device.connectionStatus === true ? 'connected' : 'disconnected'
+  }
+
   readonly getControlMode = deviceControlMode
   protected readonly controlModeKey = controlModeKey
 
+  // The one label for a connection state, shared by the cloud Status and Console Connection columns.
   translateConnectionStatus(status?: boolean): string {
     switch (status) {
       case false:
-        return 'Disconnected'
+        return this.translate.instant('common.disconnected.value')
       case true:
-        return 'Connected'
+        return this.translate.instant('common.connected.value')
       default:
-        return 'Unknown'
+        return this.translate.instant('common.unknown.value')
     }
   }
 

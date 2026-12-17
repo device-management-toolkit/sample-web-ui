@@ -1,3 +1,31 @@
+# [4.17.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.16.0...v4.17.0) (2026-12-17)
+
+
+### Features
+
+* **devices:** sort the device table on the server ([#3774](https://github.com/device-management-toolkit/sample-web-ui/issues/3774)) ([21a8263](https://github.com/device-management-toolkit/sample-web-ui/commit/21a826392efbe913295dda36e69f0fa9547abff1))
+
+# [4.16.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.15.0...v4.16.0) (2026-12-17)
+
+
+### Features
+
+* **devices:** show whether a CIRA device is connected in the list ([#3779](https://github.com/device-management-toolkit/sample-web-ui/issues/3779)) ([6ca3fc3](https://github.com/device-management-toolkit/sample-web-ui/commit/6ca3fc3a5ff1cc7c29c0a61dd7d63c639002f518))
+
+# [4.15.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.14.0...v4.15.0) (2026-12-16)
+
+
+### Features
+
+* **devices:** edit the friendly name of a CIRA device ([#3755](https://github.com/device-management-toolkit/sample-web-ui/issues/3755)) ([d3b1716](https://github.com/device-management-toolkit/sample-web-ui/commit/d3b1716a34dab4e0c2b76f9a64d5fcb2a2321e4d)), closes [device-management-toolkit/console#1382](https://github.com/device-management-toolkit/console/issues/1382)
+
+# [4.14.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.13.0...v4.14.0) (2026-12-16)
+
+
+### Features
+
+* **devices:** add an unreachable device anyway and verify it later ([#3737](https://github.com/device-management-toolkit/sample-web-ui/issues/3737)) ([9f33b08](https://github.com/device-management-toolkit/sample-web-ui/commit/9f33b08f22675eec23c35d3975f9b29c172b1f5c)), closes [device-management-toolkit/console#1382](https://github.com/device-management-toolkit/console/issues/1382)
+
 # [4.13.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.12.0...v4.13.0) (2026-12-16)
 
 

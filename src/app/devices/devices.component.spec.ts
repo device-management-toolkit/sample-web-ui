@@ -12,6 +12,7 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { MatDialog } from '@angular/material/dialog'
 import { MatPaginatorHarness } from '@angular/material/paginator/testing'
+import { MatSnackBar } from '@angular/material/snack-bar'
 import { RouterTestingModule } from '@angular/router/testing'
 import { EMPTY, of, Subject, throwError } from 'rxjs'
 
@@ -21,6 +22,8 @@ import { DevicesService } from './devices.service'
 import { Device } from '../../models/models'
 import { AddDeviceEnterpriseComponent } from '../shared/add-device-enterprise/add-device-enterprise.component'
 import { MatSelectChange } from '@angular/material/select'
+import { MatSort } from '@angular/material/sort'
+import { By } from '@angular/platform-browser'
 import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideTranslateService, TranslateService } from '@ngx-translate/core'
@@ -38,6 +41,7 @@ describe('DevicesComponent', () => {
   let getTagsSpy: MockInstance
   let sendPowerActionSpy: MockInstance
   let sendDeactivateSpy: MockInstance
+  let resolveSpy: MockInstance
   let translate: TranslateService
   let directionality: Dir
   // Read when the table's highlight directive is created; the search highlight tests set a fake.
@@ -82,6 +86,7 @@ describe('DevicesComponent', () => {
       'bulkPowerAction',
       'sendDeactivate',
       'sendBulkDeactivate',
+      'resolveDeviceGUID',
       'getStats'
     ])
     devicesService.PowerStates.mockReturnValue({
@@ -108,6 +113,7 @@ describe('DevicesComponent', () => {
     )
     sendPowerActionSpy = devicesService.sendPowerAction.mockReturnValue(of({ Body: { ReturnValueStr: 'SUCCESS' } }))
     sendDeactivateSpy = devicesService.sendDeactivate.mockReturnValue(of({ status: 'SUCCESS' }))
+    resolveSpy = devicesService.resolveDeviceGUID.mockReturnValue(of(device01))
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes([{ path: 'devices', component: DevicesComponent }]),
@@ -155,14 +161,17 @@ describe('DevicesComponent', () => {
     expect(result).toBe(true)
   })
   it('should translate connection status - true', () => {
+    translate.setTranslation('en', english, true)
     const result = component.translateConnectionStatus(true)
     expect(result).toBe('Connected')
   })
   it('should translate connection status - false', () => {
+    translate.setTranslation('en', english, true)
     const result = component.translateConnectionStatus(false)
     expect(result).toBe('Disconnected')
   })
   it('should translate connection status - null', () => {
+    translate.setTranslation('en', english, true)
     const result = component.translateConnectionStatus()
     expect(result).toBe('Unknown')
   })
@@ -401,6 +410,23 @@ describe('DevicesComponent', () => {
       expect(shown()).toEqual(['device02'])
     })
 
+    it('matches the connection type and state the table shows', () => {
+      component.isCloudMode = false
+      const [row01, row02] = component.devices.data
+      // row01 has no stored connection type; its MPS username makes it CIRA.
+      Object.assign(row01, { connectionType: undefined, mpsusername: 'admin', connectionStatus: false })
+      Object.assign(row02, { connectionType: 'Direct', mpsusername: '', connectionStatus: true })
+      search('disconnected')
+      expect(shown()).toEqual([row01.hostname])
+      search('cira · disc')
+      expect(shown()).toEqual([row01.hostname])
+      search('direct')
+      expect(shown()).toEqual([row02.hostname])
+      // A Direct device shows no state, so its connectionStatus is not searched as one.
+      search('connected')
+      expect(shown()).toEqual([row01.hostname])
+    })
+
     it('does not match labels of columns that are hidden', () => {
       component.isCloudMode = false
       component.devices.data.forEach(
@@ -477,6 +503,19 @@ describe('DevicesComponent', () => {
       ])
       // Their tags are shown like the page's own.
       expect(component.tagsByGuid()['later-guid-1']).toEqual(['tag-1'])
+    })
+
+    it('uses the selected server order when searching later pages', () => {
+      laterDevices = [later(1, 'device01-twin')]
+      component.sortChanged({ active: 'hostname', direction: 'desc' })
+      getDevicesSpy.mockClear()
+
+      searchFor('device01')
+
+      expect(fillCalls()).toEqual([
+        expect.objectContaining({ pageSize: 100, startsFrom: 25, status: 'activated', orderBy: 'hostname desc' })
+      ])
+      expect(component.devices.filteredData.map((device) => device.hostname)).toEqual(['device01', 'device01-twin'])
     })
 
     it('enriches connected cloud matches before publishing them', () => {
@@ -1037,6 +1076,48 @@ describe('DevicesComponent', () => {
     })
   })
 
+  describe('getConnectionState', () => {
+    it('should report whether a CIRA device is connected', () => {
+      const cira = { ...device01, connectionType: 'CIRA' } as Device
+      expect(component.getConnectionState({ ...cira, connectionStatus: true })).toBe('connected')
+      expect(component.getConnectionState({ ...cira, connectionStatus: false })).toBe('disconnected')
+    })
+
+    it('should report no state for a Direct device', () => {
+      const direct = { ...device01, connectionType: 'Direct', connectionStatus: true } as Device
+      expect(component.getConnectionState(direct)).toBe('')
+    })
+
+    it('should render the icon and state for CIRA rows and only the type for a Direct row', () => {
+      translate.setTranslation('en', english, true)
+      component.isCloudMode = false
+      const rows = [
+        { ...device01, guid: 'cira-up', connectionType: 'CIRA', connectionStatus: true },
+        { ...device01, guid: 'cira-down', connectionType: 'CIRA', connectionStatus: false },
+        { ...device01, guid: 'direct', connectionType: 'Direct', connectionStatus: true }
+      ] as Device[]
+      getDevicesSpy.mockReturnValue(of({ data: rows, totalCount: rows.length }))
+      component.getDevices()
+      fixture.detectChanges()
+
+      const cells: HTMLElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll('mat-cell[data-cy="connectionType"]')
+      )
+      const text = cells.map((cell) => cell.textContent!.replace(/\s+/g, ' ').trim())
+      const icons = cells.map((cell) => cell.querySelector<HTMLElement>('[data-cy="connectionState"]'))
+
+      expect(cells.length).toBe(3)
+      expect(icons[0]!.textContent!.trim()).toBe('link')
+      expect(icons[0]!.classList).toContain('mat-text-primary')
+      expect(text[0]).toContain('CIRA · Connected')
+      expect(icons[1]!.textContent!.trim()).toBe('link_off')
+      expect(icons[1]!.classList).not.toContain('mat-text-primary')
+      expect(text[1]).toContain('CIRA · Disconnected')
+      expect(icons[2]).toBeNull()
+      expect(text[2]).toBe('Direct')
+    })
+  })
+
   describe('getControlMode', () => {
     it('should return acm for admin control mode', () => {
       const device = { ...device01, deviceInfo: { currentMode: 'admin control mode' } } as Device
@@ -1076,6 +1157,142 @@ describe('DevicesComponent', () => {
     it('should return unknown for an unrecognized control mode', () => {
       const device = { ...device01, deviceInfo: { currentMode: 'some other mode' } } as Device
       expect(component.getControlMode(device)).toBe('unknown')
+    })
+  })
+
+  describe('server-side sort', () => {
+    beforeEach(() => {
+      getDevicesSpy.mockClear()
+    })
+
+    it.each([
+      [
+        'hostname',
+        'desc',
+        'hostname desc'
+      ],
+      [
+        'guid',
+        'asc',
+        'guid asc'
+      ],
+      [
+        'status',
+        'desc',
+        'connectionStatus desc'
+      ]
+    ] as const)('should request %s %s from the server', (active, direction, orderBy) => {
+      component.sortChanged({ active, direction })
+      expect(component.pageEvent.orderBy).toBe(orderBy)
+      expect(getDevicesSpy).toHaveBeenCalledWith(expect.objectContaining({ orderBy }))
+    })
+
+    it('should return to the server default order when the sort is cleared', () => {
+      component.sortChanged({ active: 'hostname', direction: 'asc' })
+      component.sortChanged({ active: 'hostname', direction: '' })
+      expect(component.pageEvent.orderBy).toBeUndefined()
+      expect(getDevicesSpy).toHaveBeenLastCalledWith(expect.objectContaining({ orderBy: undefined }))
+    })
+
+    it('should ignore a column the server cannot sort', () => {
+      component.sortChanged({ active: 'tags', direction: 'asc' })
+      expect(component.pageEvent.orderBy).toBeUndefined()
+    })
+
+    it('should go back to the first page when the order changes', () => {
+      component.pageEvent.startsFrom = 50
+      component.sortChanged({ active: 'hostname', direction: 'asc' })
+      expect(component.pageEvent.startsFrom).toBe(0)
+      expect(getDevicesSpy).toHaveBeenCalledWith(expect.objectContaining({ startsFrom: 0 }))
+    })
+
+    it('should keep the order when switching tabs', () => {
+      component.sortChanged({ active: 'hostname', direction: 'desc' })
+      component.onTabChange(1)
+      expect(getDevicesSpy).toHaveBeenLastCalledWith(expect.objectContaining({ orderBy: 'hostname desc' }))
+    })
+
+    it('should not reorder the loaded page in the browser', () => {
+      fixture.detectChanges()
+      expect(component.devices.sort).toBeFalsy()
+    })
+
+    const header = (column: string): HTMLElement | null =>
+      fixture.nativeElement.querySelector(`mat-header-cell.mat-column-${column}`)
+    const sortable = (column: string): boolean => header(column)?.classList.contains('mat-sort-header') ?? false
+
+    it('should render sort headers on host name, GUID and status but not tags (cloud mode)', () => {
+      component.isCloudMode = true
+      fixture.detectChanges()
+      expect(sortable('hostname')).toBe(true)
+      expect(sortable('guid')).toBe(true)
+      expect(sortable('status')).toBe(true)
+      expect(header('tags')).not.toBeNull()
+      expect(sortable('tags')).toBe(false)
+    })
+
+    it('should render a sort header on host name (console mode)', () => {
+      component.isCloudMode = false
+      fixture.detectChanges()
+      expect(sortable('hostname')).toBe(true)
+      expect(header('tags')).not.toBeNull()
+      expect(sortable('tags')).toBe(false)
+    })
+
+    it('should keep only the latest list response when sorts overlap', () => {
+      const first = new Subject<{ data: Device[]; totalCount: number }>()
+      const second = new Subject<{ data: Device[]; totalCount: number }>()
+      getDevicesSpy.mockReturnValueOnce(first).mockReturnValueOnce(second)
+
+      component.sortChanged({ active: 'hostname', direction: 'asc' })
+      component.sortChanged({ active: 'hostname', direction: 'desc' })
+      expect(component.isLoading()).toBe(true)
+      second.next({ data: [device02, device01], totalCount: 2 })
+      second.complete()
+      first.next({ data: [device01, device02], totalCount: 2 })
+      first.complete()
+
+      expect(first.observed).toBe(false)
+      expect(component.devices.data.map((d) => d.guid)).toEqual([device02.guid, device01.guid])
+      expect(component.isLoading()).toBe(false)
+    })
+
+    it('should stop a pending list request when destroyed', () => {
+      const pending = new Subject<{ data: Device[]; totalCount: number }>()
+      getDevicesSpy.mockReturnValueOnce(pending)
+      component.getDevices()
+      component.ngOnDestroy()
+      expect(pending.observed).toBe(false)
+    })
+
+    it('should restore the sort arrow when the table is rebuilt', () => {
+      component.isCloudMode = true
+      fixture.detectChanges()
+      component.sortChanged({ active: 'hostname', direction: 'desc' })
+
+      fixture.detectChanges()
+      expect(fixture.debugElement.query(By.directive(MatSort))).not.toBeNull()
+
+      // An empty result replaces the table with the empty state; data brings it back.
+      getDevicesSpy.mockReturnValueOnce(of({ data: [], totalCount: 0 }))
+      component.getDevices()
+      fixture.detectChanges()
+      expect(fixture.debugElement.query(By.directive(MatSort))).toBeNull()
+      component.getDevices()
+      fixture.detectChanges()
+
+      const sort = fixture.debugElement.query(By.directive(MatSort)).injector.get(MatSort)
+      expect(sort.active).toBe('hostname')
+      expect(sort.direction).toBe('desc')
+      expect(header('hostname')?.getAttribute('aria-sort')).toBe('descending')
+    })
+
+    it('should request the server order when a header is clicked', () => {
+      component.isCloudMode = true
+      fixture.detectChanges()
+      getDevicesSpy.mockClear()
+      header('hostname')!.click()
+      expect(getDevicesSpy).toHaveBeenCalledWith(expect.objectContaining({ orderBy: 'hostname asc', startsFrom: 0 }))
     })
   })
 
@@ -1443,6 +1660,92 @@ describe('DevicesComponent', () => {
       await component.openDevice(device01)
       expect(navigateSpy).toHaveBeenCalledWith(['/devices/12324-4243-ewdsd'])
       expect(component.paneDevice()).toBeNull()
+      expect(resolveSpy).not.toHaveBeenCalled()
+    })
+
+    describe('a device added while Console could not reach it', () => {
+      let unresolved: Device
+
+      beforeEach(() => {
+        unresolved = { ...device01, deviceInfo: { ...device01.deviceInfo, guidUnresolved: true } } as Device
+        component.onTabChange(0)
+      })
+
+      it('asks Console for the real GUID and opens the device under it', async () => {
+        resolveSpy.mockReturnValue(of({ ...device01, guid: 'amt-uuid' }))
+        await component.openDevice(unresolved)
+        expect(resolveSpy).toHaveBeenCalledWith(device01.guid)
+        expect(navigateSpy).toHaveBeenCalledWith(['/devices/amt-uuid'])
+      })
+
+      it('opens the device as it is when it is still a placeholder', async () => {
+        resolveSpy.mockReturnValue(of(unresolved))
+        await component.openDevice(unresolved)
+        expect(navigateSpy).toHaveBeenCalledWith([`/devices/${device01.guid}`])
+      })
+
+      it('shows why the check failed and stays on the list', async () => {
+        const message = '10.0.0.5 could not be reached. Check the hostname and the network.'
+        resolveSpy.mockReturnValue(throwError(() => ({ status: 400, error: { message } })))
+        const snackSpy = vi.spyOn(TestBed.inject(MatSnackBar), 'open')
+
+        await component.openDevice(unresolved)
+
+        expect(snackSpy).toHaveBeenCalledWith(message, undefined, expect.anything())
+        expect(navigateSpy).not.toHaveBeenCalled()
+      })
+
+      it('opens the device as it is when the check itself fails', async () => {
+        resolveSpy.mockReturnValue(throwError(() => ({ status: 500 })))
+        await component.openDevice(unresolved)
+        expect(navigateSpy).toHaveBeenCalledWith([`/devices/${device01.guid}`])
+      })
+
+      it('offers to delete the entry when the device is already registered', async () => {
+        resolveSpy.mockReturnValue(throwError(() => ({ status: 409 })))
+        const dialogRefSpyObj = createSpyObj({ afterClosed: of(true), close: null })
+        const dialogSpy = vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue(dialogRefSpyObj)
+        sendDeactivateSpy.mockClear()
+
+        await component.openDevice(unresolved)
+
+        expect(dialogSpy).toHaveBeenCalled()
+        expect(sendDeactivateSpy).toHaveBeenCalledWith(device01.guid)
+        expect(navigateSpy).not.toHaveBeenCalled()
+      })
+
+      it('names both records when Console says which one the device already has', async () => {
+        const existing = { ...device01, guid: 'b002e188-57fb-6c79-f3b6-48210b8764b2', friendlyName: 'amt-21' }
+        component.devices.data = [existing]
+        resolveSpy.mockReturnValue(
+          throwError(() => ({
+            status: 409,
+            error: { message: 'this device is already registered as B002E188-57FB-6C79-F3B6-48210B8764B2' }
+          }))
+        )
+        const dialogRefSpyObj = createSpyObj({ afterClosed: of(false), close: null })
+        const dialogSpy = vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue(dialogRefSpyObj)
+
+        await component.openDevice({ ...unresolved, friendlyName: 'lab-pc', hostname: '10.0.0.5' })
+
+        expect(dialogSpy).toHaveBeenCalledWith(expect.anything(), {
+          data: {
+            message: 'devices.unresolved.duplicateOf',
+            params: { duplicate: 'lab-pc (10.0.0.5)', existing: `amt-21 (${existing.hostname})` }
+          }
+        })
+      })
+
+      it('keeps the entry when the user declines', async () => {
+        resolveSpy.mockReturnValue(throwError(() => ({ status: 409 })))
+        const dialogRefSpyObj = createSpyObj({ afterClosed: of(false), close: null })
+        vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue(dialogRefSpyObj)
+        sendDeactivateSpy.mockClear()
+
+        await component.openDevice(unresolved)
+
+        expect(sendDeactivateSpy).not.toHaveBeenCalled()
+      })
     })
 
     it('opens the pane instead of the device page for a discovered device', async () => {

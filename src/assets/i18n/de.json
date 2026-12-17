@@ -133,7 +133,47 @@
   },
   "addDevice.ciraReadOnly": {
     "description": "Notice shown when editing a CIRA device",
-    "value": "Dieses Gerät verbindet sich über CIRA und wurde bei der Aktivierung registriert. Hier können nur seine Tags bearbeitet werden."
+    "value": "Dieses Gerät verbindet sich über CIRA und wurde bei der Aktivierung registriert. Hier können nur sein Anzeigename und seine Tags bearbeitet werden."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Dieses Gerät befindet sich bereits unter „Entdeckt“. Nach „Verwaltet“ verschieben?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Nach „Verwaltet“ verschieben"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Verbindung zum Gerät wird getestet…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Trotzdem hinzufügen"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Korrigieren Sie die Angaben und versuchen Sie es erneut, oder wählen Sie „Trotzdem hinzufügen“, um später zu prüfen."
+  },
+  "addDevice.alreadyDiscovered": {
+    "description": "Question shown when the device being added already has a record in Discovered",
+    "value": "Dieses Gerät befindet sich bereits unter „Entdeckt“. Nach „Verwaltet“ verschieben?"
+  },
+  "addDevice.moveToManaged": {
+    "description": "Label the submit button takes when the device being added is already in Discovered",
+    "value": "Nach „Verwaltet“ verschieben"
+  },
+  "addDevice.testingConnection": {
+    "description": "Shown in the Add Device dialog while Console tries to reach the device",
+    "value": "Verbindung zum Gerät wird getestet…"
+  },
+  "addDevice.addAnyway": {
+    "description": "Label the submit button takes after Console could not reach the device; saves it anyway",
+    "value": "Trotzdem hinzufügen"
+  },
+  "addDevice.addAnywayWarning": {
+    "description": "Warning shown with the Add anyway button",
+    "value": "Korrigieren Sie die Angaben und versuchen Sie es erneut, oder wählen Sie „Trotzdem hinzufügen“, um später zu prüfen."
   },
   "alarm.errorAdding": {
     "description": "Fehler beim Hinzufügen",
@@ -1108,6 +1148,26 @@
   "devices.table.connectionType": {
     "description": "Table column header for the connection type (CIRA or Direct)",
     "value": "Verbindung"
+  },
+  "devices.unresolved.label": {
+    "description": "Marker on a device row that Console has not yet verified against the device",
+    "value": "Nicht verifiziert"
+  },
+  "devices.unresolved.tooltip": {
+    "description": "Tooltip for the identity not confirmed marker",
+    "value": "Console konnte dieses Gerät beim Hinzufügen nicht erreichen. Es wird verifiziert, wenn Sie es öffnen."
+  },
+  "devices.unresolved.resolved": {
+    "description": "Message shown after the device identity was confirmed",
+    "value": "Gerät verifiziert"
+  },
+  "devices.unresolved.duplicate": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered",
+    "value": "Dieses Gerät ist bereits unter einem eigenen Eintrag registriert. Diesen doppelten Eintrag löschen?"
+  },
+  "devices.unresolved.duplicateOf": {
+    "description": "Question shown when an unconfirmed device turns out to be already registered; names both records",
+    "value": "{{duplicate}} ist bereits als {{existing}} registriert. Den doppelten Eintrag {{duplicate}} löschen?"
   },
   "deviceToolbar.power.off": {
     "description": "Energie-Tooltip für Ausgeschaltet",
