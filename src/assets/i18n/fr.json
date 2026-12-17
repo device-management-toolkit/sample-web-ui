@@ -3023,7 +3023,7 @@
   },
   "profileDetail.wifiProfilesHint": {
     "description": "Conseil pour le champ des profils WiFi",
-    "value": "Le Wi-Fi ne fonctionnera pas sur un réseau statique."
+    "value": "Le Wi-Fi utilise toujours DHCP, même avec un réseau filaire statique."
   },
   "profileDetail.wifiProfilesPlaceholder": {
     "description": "Espace réservé pour la recherche de profils WiFi",

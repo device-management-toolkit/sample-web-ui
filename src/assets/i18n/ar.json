@@ -3023,7 +3023,7 @@
   },
   "profileDetail.wifiProfilesHint": {
     "description": "تلميح لحقل ملفات تعريف WiFi",
-    "value": "لن تعمل شبكة Wi-Fi عبر الشبكة الثابتة"
+    "value": "تستخدم شبكة Wi-Fi بروتوكول DHCP دائمًا، حتى مع شبكة سلكية ثابتة"
   },
   "profileDetail.wifiProfilesPlaceholder": {
     "description": "مكان مخصص للبحث عن ملفات تعريف WiFi",

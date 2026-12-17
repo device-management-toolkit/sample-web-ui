@@ -3019,7 +3019,7 @@
   },
   "profileDetail.wifiProfilesHint": {
     "description": "Hinweis für das Feld „WiFi-Profile”:",
-    "value": "Wi-Fi funktioniert nicht über ein statisches Netzwerk."
+    "value": "Wi-Fi verwendet immer DHCP, auch bei einem statischen kabelgebundenen Netzwerk."
   },
   "profileDetail.wifiProfilesPlaceholder": {
     "description": "Platzhalter für die Suche nach WLAN-Profilen",
