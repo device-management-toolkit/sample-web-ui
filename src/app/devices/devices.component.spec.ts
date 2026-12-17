@@ -1139,9 +1139,9 @@ describe('DevicesComponent', () => {
       expect(component.getControlMode(device)).toBe('ccm')
     })
 
-    it('should return notActivated when currentMode is empty', () => {
+    it('should return unknown when currentMode is empty', () => {
       const device = { ...device01, deviceInfo: { currentMode: '' } } as Device
-      expect(component.getControlMode(device)).toBe('notActivated')
+      expect(component.getControlMode(device)).toBe('unknown')
     })
 
     it('should return notActivated for the literal "not activated" value', () => {
