@@ -77,12 +77,11 @@ export function controlModeKey(mode: ControlMode): string {
   return `devices.controlMode.${mode}.value`
 }
 
-// Control mode from the mode text rpc-go reports.
+// Control mode from the mode text rpc-go reports. An empty mode means nobody has read it from the device.
 export function deviceControlMode(device: Device): ControlMode {
-  const currentMode = device.deviceInfo?.currentMode
-  if (currentMode == null) return 'unknown'
-  const normalized = currentMode.trim().toLowerCase()
-  if (!normalized || normalized === 'not activated' || normalized === 'pre-provisioning state') return 'notActivated'
+  const normalized = device.deviceInfo?.currentMode?.trim().toLowerCase()
+  if (!normalized) return 'unknown'
+  if (normalized === 'not activated' || normalized === 'pre-provisioning state') return 'notActivated'
   if (normalized.includes('admin')) return 'acm'
   if (normalized.includes('client')) return 'ccm'
   return 'unknown'
@@ -127,7 +126,8 @@ function label(raw: string | undefined, labels: Record<string, string>): PaneVal
 
 // An unrecognised mode keeps its reported text rather than collapsing to "unknown".
 function controlModeValue(raw: string | undefined, mode: ControlMode | ''): PaneValue | undefined {
-  return raw && mode && mode !== 'unknown' ? { key: controlModeKey(mode) } : raw
+  const text = raw?.trim()
+  return text && mode && mode !== 'unknown' ? { key: controlModeKey(mode) } : text
 }
 
 function amtSection(

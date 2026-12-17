@@ -1107,7 +1107,7 @@
   },
   "devices.controlMode.unknown": {
     "description": "Control mode chip label when the control mode is not available",
-    "value": "UNKNOWN"
+    "value": "Okänd"
   },
   "devices.discoveredPane.close": {
     "description": "Accessible label for the button that closes the discovered device pane",
