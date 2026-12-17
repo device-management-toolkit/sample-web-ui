@@ -421,6 +421,8 @@ export interface PageEventOptions {
   count: string
   tags?: string[]
   status?: DeviceFilterStatus
+  // OData $orderby value, e.g. 'hostname desc'. Absent means the server's default order.
+  orderBy?: string
 }
 
 export type DeviceFilterStatus = 'activated' | 'discovered'
