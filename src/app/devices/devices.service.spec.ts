@@ -426,6 +426,16 @@ describe('DevicesService', () => {
       req.flush(mockDevice)
     })
 
+    it('should ask for a connection test when told to', () => {
+      const mockDevice: Device = { hostname: 'device1' } as any
+
+      service.addDevice(mockDevice, true).subscribe()
+
+      const req = httpMock.expectOne(`${mockEnvironment.mpsServer}/api/v1/devices?testConnection=true`)
+      expect(req.request.method).toBe('POST')
+      req.flush(mockDevice)
+    })
+
     it('should handle errors', () => {
       const mockDevice: Device = { hostname: 'device1', guid: 'guid1', connectionStatus: true } as any
       const mockError = { status: 500, statusText: 'Internal Server Error' }

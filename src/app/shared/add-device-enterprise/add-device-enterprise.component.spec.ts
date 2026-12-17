@@ -79,16 +79,19 @@ describe('AddDeviceEnterpriseComponent', () => {
     })
     component.submitForm()
 
-    expect(addDeviceSpy).toHaveBeenCalledWith({
-      hostname: 'example.com',
-      friendlyName: 'Test Device',
-      username: 'testuser',
-      password: 'password',
-      tenantId: '',
-      useTLS: true,
-      allowSelfSigned: true,
-      tags: ['']
-    })
+    expect(addDeviceSpy).toHaveBeenCalledWith(
+      {
+        hostname: 'example.com',
+        friendlyName: 'Test Device',
+        username: 'testuser',
+        password: 'password',
+        tenantId: '',
+        useTLS: true,
+        allowSelfSigned: true,
+        tags: ['']
+      },
+      true
+    )
     expect(dialogCloseSpy).toHaveBeenCalledWith({ submitted: true })
   })
 
@@ -303,6 +306,7 @@ describe('AddDeviceEnterpriseComponent with CIRA device', () => {
 
 describe('AddDeviceEnterpriseComponent when Console rejects the device', () => {
   let component: AddDeviceEnterpriseComponent
+  let fixture: ComponentFixture<AddDeviceEnterpriseComponent>
   let dialogCloseSpy: MockInstance
   let snackBarOpenSpy: MockInstance
   let addDeviceSpy: MockInstance
@@ -336,7 +340,7 @@ describe('AddDeviceEnterpriseComponent when Console rejects the device', () => {
         { provide: MatDialogRef, useValue: { close: () => {} } }
       ]
     })
-    const fixture = TestBed.createComponent(AddDeviceEnterpriseComponent)
+    fixture = TestBed.createComponent(AddDeviceEnterpriseComponent)
     component = fixture.componentInstance
     dialogCloseSpy = vi.spyOn(component.dialog, 'close').mockImplementation(() => undefined)
     fixture.detectChanges()
@@ -351,14 +355,14 @@ describe('AddDeviceEnterpriseComponent when Console rejects the device', () => {
     expect(dialogCloseSpy).not.toHaveBeenCalled()
   })
 
-  it('adds the device anyway when asked, with allowUnresolved', () => {
+  it('adds the device anyway when asked, without a connection test', () => {
     component.form.setValue(unreachable)
     component.submitForm()
     addDeviceSpy.mockReturnValue(of({ guid: 'placeholder' }))
 
     component.addAnyway()
 
-    expect(addDeviceSpy).toHaveBeenLastCalledWith(expect.objectContaining({ hostname: '10.0.0.5' }), true)
+    expect(addDeviceSpy).toHaveBeenLastCalledWith(expect.objectContaining({ hostname: '10.0.0.5' }))
     expect(dialogCloseSpy).toHaveBeenCalledWith({ submitted: true })
   })
 
@@ -369,7 +373,7 @@ describe('AddDeviceEnterpriseComponent when Console rejects the device', () => {
 
     component.submitForm()
 
-    expect(addDeviceSpy).toHaveBeenLastCalledWith(expect.objectContaining({ hostname: '10.0.0.5' }), true)
+    expect(addDeviceSpy).toHaveBeenLastCalledWith(expect.objectContaining({ hostname: '10.0.0.5' }))
     expect(dialogCloseSpy).toHaveBeenCalledWith({ submitted: true })
   })
 
@@ -408,6 +412,55 @@ describe('AddDeviceEnterpriseComponent when Console rejects the device', () => {
     expect(component.busy()).toBe(false)
   })
 
+  // The connection-test status the dialog shows, or null when it shows none.
+  const testing = (): HTMLElement | null => fixture.nativeElement.querySelector('[data-cy="testingConnection"]')
+
+  it('scrolls to the end of the form when the result appears, and not when a field is edited', () => {
+    const content: HTMLElement = fixture.nativeElement.querySelector('[mat-dialog-content]')
+    const scroll = vi.fn()
+    content.scrollTo = scroll
+    component.form.setValue(unreachable)
+    fixture.detectChanges()
+
+    expect(scroll).not.toHaveBeenCalled()
+
+    component.submitForm()
+    fixture.detectChanges()
+
+    expect(scroll).toHaveBeenCalledWith({ top: content.scrollHeight })
+
+    scroll.mockClear()
+    component.form.patchValue({ friendlyName: 'Renamed' })
+    fixture.detectChanges()
+
+    expect(scroll).not.toHaveBeenCalled()
+  })
+
+  it('shows the connection test while Console looks the device up', () => {
+    addDeviceSpy.mockReturnValue(new Subject<never>())
+    component.form.setValue(unreachable)
+
+    component.submitForm()
+    fixture.detectChanges()
+
+    expect(testing()!.textContent).toContain('addDevice.testingConnection.value')
+    expect(testing()!.querySelector('mat-progress-bar')).not.toBeNull()
+  })
+
+  it('does not show the connection test again for Add anyway', () => {
+    component.form.setValue(unreachable)
+    component.submitForm()
+    addDeviceSpy.mockReturnValue(new Subject<never>())
+
+    component.submitForm()
+    fixture.detectChanges()
+
+    expect(component.busy()).toBe(true)
+    expect(testing()).toBeNull()
+    expect(fixture.nativeElement.textContent).not.toContain('addDevice.testingConnection.value')
+    expect(fixture.nativeElement.querySelector('mat-progress-bar')).toBeNull()
+  })
+
   it('checks the device again when a field changes after a failed lookup', () => {
     component.form.setValue(unreachable)
     component.submitForm()
@@ -416,7 +469,7 @@ describe('AddDeviceEnterpriseComponent when Console rejects the device', () => {
 
     expect(component.addFailure()).toBeNull()
     component.submitForm()
-    expect(addDeviceSpy).toHaveBeenLastCalledWith(expect.objectContaining({ hostname: '10.0.0.5' }))
+    expect(addDeviceSpy).toHaveBeenLastCalledWith(expect.objectContaining({ hostname: '10.0.0.5' }), true)
   })
 
   it('reports a failed add anyway and clears the offer', () => {
