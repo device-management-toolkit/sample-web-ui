@@ -3799,7 +3799,7 @@
   },
   "profileDetail.wifiProfilesHint": {
     "description": "Hint for WiFi profiles field",
-    "value": "Wi-Fi will not work over static Network"
+    "value": "Wi-Fi always uses DHCP, even with a static wired network"
   },
   "profileDetail.wifiProfilesPlaceholder": {
     "description": "Placeholder for WiFi profiles search",
