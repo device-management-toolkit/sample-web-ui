@@ -4,7 +4,7 @@
  **********************************************************************/
 
 import { COMMA, ENTER } from '@angular/cdk/keycodes'
-import { Component, computed, inject, signal } from '@angular/core'
+import { afterRenderEffect, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms'
 import { MatChipInputEvent, MatChipsModule } from '@angular/material/chips'
@@ -83,10 +83,14 @@ export class AddDeviceEnterpriseComponent {
   // True while Console is reading the AMT UUID from the device being added. The
   // lookup can take several seconds, so the dialog says what it is waiting for.
   public readonly testingConnection = signal(false)
-  // True while a discovered record is being moved to Managed.
+  // True while a discovered record is moving to Managed or an Add anyway is in flight.
+  // Neither is a connection test, so the dialog does not show one.
   public readonly saving = signal(false)
   // A request is in flight, so the submit button must not send another one.
   public readonly busy = computed(() => this.testingConnection() || this.saving())
+  // The dialog's scrolling area. A reason, notice or status appears at the end of the form
+  // and can fall below the visible part together with the submit button.
+  private readonly content = viewChild(MatDialogContent, { read: ElementRef<HTMLElement> })
   // True when the dialog was opened with an existing device.
   public readonly isEdit: boolean
   // CIRA devices are registered by the activation flow, so only their friendly
@@ -116,6 +120,14 @@ export class AddDeviceEnterpriseComponent {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.addFailure.set(null)
       this.discoveredGuid.set(null)
+    })
+    // Runs after the reason, notice or status is rendered. Scrolling to the end, not to the button,
+    // keeps the dialog's padding below the button; nothing moves when the form fits.
+    afterRenderEffect(() => {
+      if (this.addFailure() !== null || this.discoveredGuid() !== null || this.testingConnection()) {
+        const content = this.content()?.nativeElement
+        content?.scrollTo({ top: content.scrollHeight })
+      }
     })
   }
 
@@ -179,7 +191,7 @@ export class AddDeviceEnterpriseComponent {
         if (this.busy()) return
         this.testingConnection.set(true)
         this.deviceService
-          .addDevice(device)
+          .addDevice(device, true)
           .pipe(finalize(() => this.testingConnection.set(false)))
           .subscribe({
             next: () => this.dialog.close({ submitted: true }),
@@ -199,17 +211,17 @@ export class AddDeviceEnterpriseComponent {
     }
   }
 
-  // Saves the device even though Console could not reach it. Console keeps it under a
-  // placeholder GUID and retries the AMT UUID lookup when the device is opened.
+  // Saves the device without a connection test. Console keeps it under a placeholder
+  // GUID and reads the AMT UUID when the device is opened.
   addAnyway(): void {
     if (!this.form.valid || this.busy()) return
     const device: Device = { ...this.form.getRawValue() }
     device.tags = this.tags()
-    // Console tries the lookup once more before it saves the placeholder.
-    this.testingConnection.set(true)
+    // The user has already seen the test fail and chosen to go on, so this is not shown as another test.
+    this.saving.set(true)
     this.deviceService
-      .addDevice(device, true)
-      .pipe(finalize(() => this.testingConnection.set(false)))
+      .addDevice(device)
+      .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: () => this.dialog.close({ submitted: true }),
         error: (err) => {
