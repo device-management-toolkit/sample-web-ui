@@ -1,3 +1,10 @@
+## [4.17.1](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.17.0...v4.17.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **devices:** show an empty control mode as unknown ([#3781](https://github.com/device-management-toolkit/sample-web-ui/issues/3781)) ([09d1d6e](https://github.com/device-management-toolkit/sample-web-ui/commit/09d1d6eee1294d62b89cd480966e9ab69fe66e0a))
+
 # [4.17.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.16.0...v4.17.0) (2026-12-17)
 
 
