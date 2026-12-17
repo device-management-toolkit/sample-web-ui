@@ -1,3 +1,10 @@
+# [4.17.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.16.0...v4.17.0) (2026-12-17)
+
+
+### Features
+
+* **devices:** sort the device table on the server ([#3774](https://github.com/device-management-toolkit/sample-web-ui/issues/3774)) ([21a8263](https://github.com/device-management-toolkit/sample-web-ui/commit/21a826392efbe913295dda36e69f0fa9547abff1))
+
 # [4.16.0](https://github.com/device-management-toolkit/sample-web-ui/compare/v4.15.0...v4.16.0) (2026-12-17)
 
 
