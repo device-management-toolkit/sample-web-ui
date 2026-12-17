@@ -159,14 +159,17 @@ describe('DevicesComponent', () => {
     expect(result).toBe(true)
   })
   it('should translate connection status - true', () => {
+    translate.setTranslation('en', english, true)
     const result = component.translateConnectionStatus(true)
     expect(result).toBe('Connected')
   })
   it('should translate connection status - false', () => {
+    translate.setTranslation('en', english, true)
     const result = component.translateConnectionStatus(false)
     expect(result).toBe('Disconnected')
   })
   it('should translate connection status - null', () => {
+    translate.setTranslation('en', english, true)
     const result = component.translateConnectionStatus()
     expect(result).toBe('Unknown')
   })
@@ -403,6 +406,23 @@ describe('DevicesComponent', () => {
       expect(shown()).toEqual(['device01', 'device02'])
       search('acm')
       expect(shown()).toEqual(['device02'])
+    })
+
+    it('matches the connection type and state the table shows', () => {
+      component.isCloudMode = false
+      const [row01, row02] = component.devices.data
+      // row01 has no stored connection type; its MPS username makes it CIRA.
+      Object.assign(row01, { connectionType: undefined, mpsusername: 'admin', connectionStatus: false })
+      Object.assign(row02, { connectionType: 'Direct', mpsusername: '', connectionStatus: true })
+      search('disconnected')
+      expect(shown()).toEqual([row01.hostname])
+      search('cira · disc')
+      expect(shown()).toEqual([row01.hostname])
+      search('direct')
+      expect(shown()).toEqual([row02.hostname])
+      // A Direct device shows no state, so its connectionStatus is not searched as one.
+      search('connected')
+      expect(shown()).toEqual([row01.hostname])
     })
 
     it('does not match labels of columns that are hidden', () => {
@@ -1038,6 +1058,48 @@ describe('DevicesComponent', () => {
       expect(component.displayedColumns).toContain('connectionType')
       component.isCloudMode = true
       expect(component.displayedColumns).not.toContain('connectionType')
+    })
+  })
+
+  describe('getConnectionState', () => {
+    it('should report whether a CIRA device is connected', () => {
+      const cira = { ...device01, connectionType: 'CIRA' } as Device
+      expect(component.getConnectionState({ ...cira, connectionStatus: true })).toBe('connected')
+      expect(component.getConnectionState({ ...cira, connectionStatus: false })).toBe('disconnected')
+    })
+
+    it('should report no state for a Direct device', () => {
+      const direct = { ...device01, connectionType: 'Direct', connectionStatus: true } as Device
+      expect(component.getConnectionState(direct)).toBe('')
+    })
+
+    it('should render the icon and state for CIRA rows and only the type for a Direct row', () => {
+      translate.setTranslation('en', english, true)
+      component.isCloudMode = false
+      const rows = [
+        { ...device01, guid: 'cira-up', connectionType: 'CIRA', connectionStatus: true },
+        { ...device01, guid: 'cira-down', connectionType: 'CIRA', connectionStatus: false },
+        { ...device01, guid: 'direct', connectionType: 'Direct', connectionStatus: true }
+      ] as Device[]
+      getDevicesSpy.mockReturnValue(of({ data: rows, totalCount: rows.length }))
+      component.getDevices()
+      fixture.detectChanges()
+
+      const cells: HTMLElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll('mat-cell[data-cy="connectionType"]')
+      )
+      const text = cells.map((cell) => cell.textContent!.replace(/\s+/g, ' ').trim())
+      const icons = cells.map((cell) => cell.querySelector<HTMLElement>('[data-cy="connectionState"]'))
+
+      expect(cells.length).toBe(3)
+      expect(icons[0]!.textContent!.trim()).toBe('link')
+      expect(icons[0]!.classList).toContain('mat-text-primary')
+      expect(text[0]).toContain('CIRA · Connected')
+      expect(icons[1]!.textContent!.trim()).toBe('link_off')
+      expect(icons[1]!.classList).not.toContain('mat-text-primary')
+      expect(text[1]).toContain('CIRA · Disconnected')
+      expect(icons[2]).toBeNull()
+      expect(text[2]).toBe('Direct')
     })
   })
 
