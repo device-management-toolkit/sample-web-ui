@@ -436,8 +436,10 @@ export class DevicesService {
     )
   }
 
-  editDevice(device: Device): Observable<Device> {
-    return this.http.patch<Device>(`${environment.mpsServer}/api/v1/devices`, device).pipe(
+  // testConnection asks Console to reach the device with the new details first and reject the edit when it cannot.
+  editDevice(device: Device, testConnection = false): Observable<Device> {
+    const url = `${environment.mpsServer}/api/v1/devices${testConnection ? '?testConnection=true' : ''}`
+    return this.http.patch<Device>(url, device).pipe(
       catchError((err) => {
         throw err
       })

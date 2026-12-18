@@ -181,8 +181,8 @@ describeWhenIsolatedConsole('Discovered device pane', () => {
       statusCode: httpCodes.SUCCESS,
       body: activatedCopy
     }).as('get-activated-device')
-    // Saving a password for a discovered device moves it to Managed in Console.
-    cy.myIntercept('PATCH', /devices$/, {
+    // Saving a password for a discovered device moves it to Managed in Console. Adopt asks for a connection test.
+    cy.myIntercept('PATCH', /devices\?testConnection=true$/, {
       statusCode: httpCodes.SUCCESS,
       body: { ...activatedCopy, deviceInfo: { ...activatedCopy.deviceInfo, discovered: false } }
     }).as('patch-device')

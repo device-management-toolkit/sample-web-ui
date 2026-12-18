@@ -96,6 +96,8 @@ export class AddDeviceEnterpriseComponent {
   // CIRA devices are registered by the activation flow, so only their friendly
   // name and tags can be edited here; every other detail is read-only.
   public readonly isCIRA: boolean
+  // True when the dialog was opened to adopt a discovered device.
+  public readonly isAdopt: boolean
 
   constructor() {
     const device = this.device
@@ -104,7 +106,8 @@ export class AddDeviceEnterpriseComponent {
     this.isEdit = device?.guid != null && device.guid !== ''
     // A discovered device is not managed yet: adopting it means saving its AMT
     // credentials, so it gets the full form even when rpc-go reported it as CIRA.
-    this.isCIRA = this.isEdit && isCIRADevice(device) && device?.deviceInfo?.discovered !== true
+    this.isAdopt = this.isEdit && device?.deviceInfo?.discovered === true
+    this.isCIRA = this.isEdit && isCIRADevice(device) && !this.isAdopt
     if (device != null) {
       this.tags.set(device.tags || [])
       this.form.patchValue(device)
@@ -162,7 +165,10 @@ export class AddDeviceEnterpriseComponent {
     if (this.form.valid) {
       const device: Device = { ...this.form.getRawValue() }
       device.tags = this.tags()
-      if (this.isEdit) {
+      if (this.isAdopt) {
+        device.guid = this.deviceOrig.guid
+        this.adopt(device)
+      } else if (this.isEdit) {
         device.guid = this.deviceOrig.guid
         this.deviceService.editDevice(device).subscribe({
           next: () => this.dialog.close({ submitted: true }),
@@ -209,6 +215,29 @@ export class AddDeviceEnterpriseComponent {
           })
       }
     }
+  }
+
+  // Saving the AMT credentials moves a discovered device to Managed. The connection is tested
+  // first; once the reason for a failed test is on screen, the next submit saves without one.
+  private adopt(device: Device): void {
+    if (this.busy()) return
+    const test = this.addFailure() === null
+    const state = test ? this.testingConnection : this.saving
+    state.set(true)
+    this.deviceService
+      .editDevice(device, test)
+      .pipe(finalize(() => state.set(false)))
+      .subscribe({
+        next: () => this.dialog.close({ submitted: true }),
+        error: (err) => {
+          if (test && err?.status === 400) {
+            this.addFailure.set(err?.error?.message || this.translate.instant('error.deviceNotResponding.value'))
+          } else {
+            this.addFailure.set(null)
+            this.showError(err)
+          }
+        }
+      })
   }
 
   // Saves the device without a connection test. Console keeps it under a placeholder

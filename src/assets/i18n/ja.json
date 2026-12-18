@@ -175,6 +175,14 @@
     "description": "Warning shown with the Add anyway button",
     "value": "内容を修正して再試行するか、「このまま追加」を選択して後で確認してください。"
   },
+  "addDevice.adoptAnyway": {
+    "description": "Label the submit button takes after Console could not reach a discovered device being adopted; adopts it anyway",
+    "value": "このまま採用"
+  },
+  "addDevice.adoptAnywayWarning": {
+    "description": "Warning shown with the Adopt anyway button",
+    "value": "内容を修正して再試行するか、「このまま採用」を選択してテストなしでデバイスを採用してください。"
+  },
   "alarm.errorAdding": {
     "description": "エラーの追加について",
     "value": "アラーム発生の追加に失敗しました"

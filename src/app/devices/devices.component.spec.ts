@@ -1018,6 +1018,21 @@ describe('DevicesComponent', () => {
     })
   })
 
+  it('should show a product type chip only for a device that has one', () => {
+    component.isCloudMode = false
+    const rows = [
+      { ...device01, guid: 'with-type', productType: 'vPro' },
+      { ...device01, guid: 'without-type', productType: undefined, deviceInfo: undefined }
+    ] as Device[]
+    getDevicesSpy.mockReturnValue(of({ data: rows, totalCount: rows.length }))
+    component.getDevices()
+    fixture.detectChanges()
+
+    const chips: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.product-type-chip'))
+
+    expect(chips.map((chip) => chip.textContent!.trim())).toEqual(['vPro'])
+  })
+
   describe('getProductType', () => {
     it('should prefer the productType stored on the device record', () => {
       const device = { ...device01, productType: 'ISM', deviceInfo: { fwSku: '8' } } as Device
