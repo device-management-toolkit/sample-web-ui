@@ -30,8 +30,11 @@ describeWhenNotCloud('Test Device Creation', () => {
       body: empty.response
     }).as('get-devices')
 
-    // Stub the post device request
-    cy.myIntercept('POST', 'devices', {
+    // Stub the post device request. Submit asks Console to test the connection first
+    // (POST /api/v1/devices?testConnection=true); "Add anyway" posts without the query.
+    // A plain string URL is a glob that must match the whole path including the query,
+    // so match both forms with a regex.
+    cy.myIntercept('POST', /\/api\/v1\/devices(\?testConnection=true)?$/, {
       statusCode: httpCodes.CREATED,
       body: {
         hostname: Cypress.expose('FQDN'),
@@ -88,20 +91,30 @@ describeWhenNotCloud('Test Device Creation', () => {
       // Submit the form
       cy.get('button[type=submit]').click()
 
-      // Wait for the post request to complete
-      cy.wait('@post-device').then((req) => {
-        expect(req.response?.statusCode).to.eq(httpCodes.CREATED)
-        // Verify the request body contains expected values including TLS settings
-        const { password, ...publicBody } = req.request.body
-        expect(password === AMT_PASSWORD, 'device password matches configured credential').to.eq(true)
-        expect(publicBody).to.include({
-          hostname: Cypress.expose('DEVICE'),
-          friendlyName: 'Test Device',
-          username: 'admin',
-          useTLS: true,
-          allowSelfSigned: true
+      // Wait for the post request to complete. On a live run (ISOLATE=N) the device is not activated
+      // yet, so Console cannot read its AMT UUID and answers the connection test with 400. The dialog
+      // then shows the reason and the submit button adds the device anyway.
+      cy.wait('@post-device')
+        .then((req) => {
+          if (req.response?.statusCode !== httpCodes.BAD_REQUEST) {
+            return cy.wrap(req)
+          }
+          cy.get('button[type=submit]').click()
+          return cy.wait('@post-device')
         })
-      })
+        .then((req) => {
+          expect(req.response?.statusCode).to.eq(httpCodes.CREATED)
+          // Verify the request body contains expected values including TLS settings
+          const { password, ...publicBody } = req.request.body
+          expect(password === AMT_PASSWORD, 'device password matches configured credential').to.eq(true)
+          expect(publicBody).to.include({
+            hostname: Cypress.expose('DEVICE'),
+            friendlyName: 'Test Device',
+            username: 'admin',
+            useTLS: true,
+            allowSelfSigned: true
+          })
+        })
 
       // Wait for the devices list to refresh
       cy.wait('@get-devices-updated').its('response.statusCode').should('eq', httpCodes.SUCCESS)
