@@ -3015,7 +3015,7 @@
   },
   "profileDetail.wifiProfilesHint": {
     "description": "Suggerimento per il campo dei profili WiFi",
-    "value": "Il Wi-Fi non funzionerà su una rete statica."
+    "value": "Il Wi-Fi utilizza sempre DHCP, anche con una rete cablata statica."
   },
   "profileDetail.wifiProfilesPlaceholder": {
     "description": "Segnaposto per la ricerca dei profili WiFi",

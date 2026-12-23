@@ -3015,7 +3015,7 @@
   },
   "profileDetail.wifiProfilesHint": {
     "description": "WiFiプロファイルフィールドに関するヒント",
-    "value": "Wi-Fiは静的ネットワーク上では機能しません"
+    "value": "Wi-Fiは、有線ネットワークが静的な場合でも常にDHCPを使用します"
   },
   "profileDetail.wifiProfilesPlaceholder": {
     "description": "WiFiプロファイル検索用プレースホルダー",

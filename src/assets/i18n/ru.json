@@ -3011,7 +3011,7 @@
   },
   "profileDetail.wifiProfilesHint": {
     "description": "Подсказка для поля «Профили WiFi»",
-    "value": "Wi-Fi не будет работать через статическую сеть."
+    "value": "Wi-Fi всегда использует DHCP, даже при статической проводной сети."
   },
   "profileDetail.wifiProfilesPlaceholder": {
     "description": "Заполнитель для поиска профилей WiFi",

@@ -3019,7 +3019,7 @@
   },
   "profileDetail.wifiProfilesHint": {
     "description": "Vinkki WiFi-profiilien kenttään",
-    "value": "Wi-Fi ei toimi staattisen verkon kautta."
+    "value": "Wi-Fi käyttää aina DHCP:tä, myös staattisen langallisen verkon kanssa."
   },
   "profileDetail.wifiProfilesPlaceholder": {
     "description": "Paikkamerkki WiFi-profiilien hakua varten",

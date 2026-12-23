@@ -2723,7 +2723,7 @@
   },
   "profileDetail.wifiProfilesHint": {
     "description": "Tips för fältet WiFi-profiler",
-    "value": "Wi-Fi fungerar inte över statiska nätverk."
+    "value": "Wi-Fi använder alltid DHCP, även med ett statiskt trådbundet nätverk."
   },
   "profileDetail.wifiProfilesPlaceholder": {
     "description": "Platshållare för sökning efter WiFi-profiler",

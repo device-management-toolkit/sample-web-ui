@@ -3015,7 +3015,7 @@
   },
   "profileDetail.wifiProfilesHint": {
     "description": "רמז לשדה פרופילי WiFi",
-    "value": "Wi-Fi לא יעבוד דרך רשת סטטית"
+    "value": "Wi-Fi משתמש תמיד ב-DHCP, גם עם רשת קווית סטטית"
   },
   "profileDetail.wifiProfilesPlaceholder": {
     "description": "מציין מקום לחיפוש פרופילי WiFi",

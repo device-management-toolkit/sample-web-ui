@@ -3019,7 +3019,7 @@
   },
   "profileDetail.wifiProfilesHint": {
     "description": "Sugerencia para el campo de perfiles WiFi",
-    "value": "El Wi-Fi no funcionará en una red estática."
+    "value": "El Wi-Fi siempre usa DHCP, incluso con una red cableada estática."
   },
   "profileDetail.wifiProfilesPlaceholder": {
     "description": "Marcador de posición para la búsqueda de perfiles WiFi.",

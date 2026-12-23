@@ -3023,7 +3023,7 @@
   },
   "profileDetail.wifiProfilesHint": {
     "description": "Tip voor het veld WiFi-profielen",
-    "value": "Wi-Fi werkt niet via een statisch netwerk."
+    "value": "Wi-Fi gebruikt altijd DHCP, ook bij een statisch bekabeld netwerk."
   },
   "profileDetail.wifiProfilesPlaceholder": {
     "description": "Plaatshouder voor zoeken naar wifi-profielen",
