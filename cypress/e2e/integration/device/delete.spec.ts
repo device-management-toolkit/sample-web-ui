@@ -24,14 +24,15 @@ const TEST_DEVICE_NAME = 'Test Device'
 // hostname cell. A substring match would also select names such as "Test Device Backup".
 const normalizeText = (text: string): string => text.replace(/\s+/g, ' ').trim()
 
+// The cell can also hold the "Unverified" marker (device added anyway) and the search-match icon.
+const hostnameText = (row: HTMLElement): string => {
+  const cell = Cypress.$(row).find('mat-cell.mat-column-hostname').clone()
+  cell.find('[data-cy="unresolvedGuid"], [data-cy="searchMatchIcon"]').remove()
+  return normalizeText(cell.text())
+}
+
 const testDeviceRows = (): Cypress.Chainable<JQuery<HTMLElement>> =>
-  cy
-    .get('mat-row')
-    .filter(
-      (_, row) =>
-        normalizeText(Cypress.$(row).find('mat-cell.mat-column-hostname').text()) ===
-        `${Cypress.expose('DEVICE')} (${TEST_DEVICE_NAME})`
-    )
+  cy.get('mat-row').filter((_, row) => hostnameText(row) === `${Cypress.expose('DEVICE')} (${TEST_DEVICE_NAME})`)
 
 // ---------------------------- Test section ----------------------------
 
@@ -60,7 +61,9 @@ describeWhenNoAutoDelete('Test Device Deletion', () => {
             connectionStatus: 1,
             tags: [],
             useTLS: true,
-            allowSelfSigned: true
+            allowSelfSigned: true,
+            // create.spec.ts adds the device anyway before activation, so the list marks it Unverified
+            deviceInfo: { guidUnresolved: true }
           }
         ],
         totalCount: 1
@@ -144,11 +147,7 @@ describeWhenNoAutoDelete('Test Device Deletion', () => {
     // device is deleted the table has no mat-row at all, and cy.get would fail.
     const deletedDeviceName = `${Cypress.expose('DEVICE')} (${TEST_DEVICE_NAME})`
     cy.get('body').should(($body) => {
-      const remaining = $body
-        .find('mat-row')
-        .filter(
-          (_, row) => normalizeText(Cypress.$(row).find('mat-cell.mat-column-hostname').text()) === deletedDeviceName
-        )
+      const remaining = $body.find('mat-row').filter((_, row) => hostnameText(row) === deletedDeviceName)
       expect(remaining, 'rows of the deleted device').to.have.length(0)
     })
   })
