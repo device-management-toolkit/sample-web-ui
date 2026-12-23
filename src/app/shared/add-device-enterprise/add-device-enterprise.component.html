@@ -83,7 +83,9 @@
     @if (addFailure(); as reason) {
       <div class="add-failure" role="alert" data-cy="addFailure">
         <p class="mat-font-body-sm" data-cy="addFailureReason">{{ reason }}</p>
-        <p class="mat-font-body-sm">{{ 'addDevice.addAnywayWarning.value' | translate }}</p>
+        <p class="mat-font-body-sm" data-cy="addFailureWarning">
+          {{ (isAdopt ? 'addDevice.adoptAnywayWarning.value' : 'addDevice.addAnywayWarning.value') | translate }}
+        </p>
       </div>
     }
 
@@ -104,12 +106,16 @@
       mat-raised-button
       type="submit"
       [disabled]="busy()"
-      [attr.data-cy]="discoveredGuid() ? 'moveToManaged' : addFailure() ? 'addAnyway' : 'submit'">
+      [attr.data-cy]="
+        discoveredGuid() ? 'moveToManaged' : addFailure() ? (isAdopt ? 'adoptAnyway' : 'addAnyway') : 'submit'
+      ">
       {{
         (discoveredGuid()
           ? 'addDevice.moveToManaged.value'
           : addFailure()
-            ? 'addDevice.addAnyway.value'
+            ? isAdopt
+              ? 'addDevice.adoptAnyway.value'
+              : 'addDevice.addAnyway.value'
             : 'common.submit.value'
         ) | translate
       }}

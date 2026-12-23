@@ -319,6 +319,14 @@
     "description": "Warning shown with the Add anyway button",
     "value": "Fix the details and retry, or select Add anyway to verify later."
   },
+  "addDevice.adoptAnyway": {
+    "description": "Label the submit button takes after Console could not reach a discovered device being adopted; adopts it anyway",
+    "value": "Adopt anyway"
+  },
+  "addDevice.adoptAnywayWarning": {
+    "description": "Warning shown with the Adopt anyway button",
+    "value": "Fix the details and retry, or select Adopt anyway to adopt the device without a test."
+  },
   "alarm.errorAdding": {
     "description": "Error for adding",
     "value": "Error adding Alarm Occurrences"

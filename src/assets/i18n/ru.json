@@ -175,6 +175,14 @@
     "description": "Warning shown with the Add anyway button",
     "value": "Исправьте данные и повторите попытку или выберите «Все равно добавить», чтобы проверить позже."
   },
+  "addDevice.adoptAnyway": {
+    "description": "Label the submit button takes after Console could not reach a discovered device being adopted; adopts it anyway",
+    "value": "Все равно принять"
+  },
+  "addDevice.adoptAnywayWarning": {
+    "description": "Warning shown with the Adopt anyway button",
+    "value": "Исправьте данные и повторите попытку или выберите «Все равно принять», чтобы принять устройство без проверки."
+  },
   "alarm.errorAdding": {
     "description": "Ошибка при добавлении",
     "value": "Ошибка при добавлении событий тревоги"

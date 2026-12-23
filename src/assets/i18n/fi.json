@@ -175,6 +175,14 @@
     "description": "Warning shown with the Add anyway button",
     "value": "Korjaa tiedot ja yritä uudelleen, tai valitse Lisää silti ja vahvista myöhemmin."
   },
+  "addDevice.adoptAnyway": {
+    "description": "Label the submit button takes after Console could not reach a discovered device being adopted; adopts it anyway",
+    "value": "Ota silti käyttöön"
+  },
+  "addDevice.adoptAnywayWarning": {
+    "description": "Warning shown with the Adopt anyway button",
+    "value": "Korjaa tiedot ja yritä uudelleen, tai valitse Ota silti käyttöön ja ota laite käyttöön ilman testiä."
+  },
   "alarm.errorAdding": {
     "description": "Virhe lisätty",
     "value": "Virhe hälytystapahtumien lisäämisessä"
