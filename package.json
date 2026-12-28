@@ -55,16 +55,16 @@
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "~22.3.2",
-    "@angular-eslint/builder": "~22.8.0",
-    "@angular-eslint/schematics": "~22.8.0",
-    "@angular-eslint/template-parser": "~22.8.0",
+    "@angular-eslint/builder": "~22.9.0",
+    "@angular-eslint/schematics": "~22.9.0",
+    "@angular-eslint/template-parser": "~22.9.0",
     "@angular/build": "~22.3.2",
     "@angular/cli": "~22.3.2",
     "@angular/compiler-cli": "~22.3.4",
     "@angular/localize": "~22.3.4",
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "angular-eslint": "22.8.0",
+    "angular-eslint": "22.9.0",
     "cypress": "^16.6.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
@@ -76,7 +76,7 @@
     "prettier-plugin-multiline-arrays": "^4.1.11",
     "ts-node": "~10.9.2",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.0"
   }
 }
